@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { MENUS } from '@/lib/nav';
 import Icon from './Icon';
 import MobileMenu from './MobileMenu';
+import { LanguagePicker, useNavigationLocale } from './LanguagePicker';
 import './navbar.css';
 
 function Logo() {
@@ -32,6 +33,7 @@ function Logo() {
 }
 
 export default function Navbar() {
+  const { locale, t } = useNavigationLocale();
   const [open, setOpen] = useState<string | null>(null);
   const [last, setLast] = useState(MENUS[0].id);
   const [cat, setCat] = useState(0);
@@ -74,18 +76,18 @@ export default function Navbar() {
   };
 
   return (
-    <header className="nb" ref={ref}>
+    <header lang={locale} className="nb" ref={ref}>
       <div className="nb-in">
         <Link href="/" className="nb-brand" aria-label="autchat home">
           <Logo />
           <span>autchat</span>
         </Link>
 
-        <nav aria-label="Main">
+        <nav aria-label={t('Main')}>
           <ul className="nb-menu">
             <li>
               <Link href="/pricing" className="nb-link">
-                Pricing
+                {t('Pricing')}
               </Link>
             </li>
             {MENUS.map((m) => (
@@ -97,7 +99,7 @@ export default function Navbar() {
                   aria-controls="nb-panel"
                   onClick={() => toggle(m.id)}
                 >
-                  {m.label} <Icon name="chevron" size={16} />
+                  {t(m.label)} <Icon name="chevron" size={16} />
                 </button>
               </li>
             ))}
@@ -110,23 +112,20 @@ export default function Navbar() {
             className="btn btn-secondary on-dark btn-sm nb-ask hide-m"
           >
             <Icon name="sparkle" size={18} />
-            Ask AI
+            {t('Ask AI')}
           </Link>
-          <Link href="/" className="nb-ico hide-m" aria-label="Language: English">
-            <Icon name="globe" size={20} />
-            EN
-          </Link>
+          <LanguagePicker compact className="nb-ico hide-m" />
           <Link href="/login" className="nb-ico hide-m">
             <Icon name="user" size={20} />
-            Log in
+            {t('Log in')}
           </Link>
           <Link href="/register" className="btn btn-primary btn-sm">
-            Get started
+            {t('Get started')}
           </Link>
           <button
             type="button"
             className="nb-burger"
-            aria-label="Menu"
+            aria-label={t('Menu')}
             aria-expanded={mobile}
             onClick={() => setMobile(!mobile)}
           >
@@ -151,7 +150,7 @@ export default function Navbar() {
                 onClick={() => setCat(i)}
               >
                 <Icon name={c.icon} size={20} />
-                {c.label}
+                {t(c.label)}
               </button>
             ))}
           </div>
@@ -159,7 +158,7 @@ export default function Navbar() {
           <div className="nb-items" role="tabpanel">
             {category.groups.map((g, gi) => (
               <div className="nb-group" key={gi}>
-                {g.label && <p className="nb-glabel">{g.label}</p>}
+                {g.label && <p className="nb-glabel">{t(g.label)}</p>}
                 <div className="nb-grid">
                   {g.items.map((it) => (
                     <Link
@@ -170,10 +169,12 @@ export default function Navbar() {
                       onClick={close}
                     >
                       <strong>
-                        {it.title}
-                        {it.badge && <span className="nb-badge">{it.badge}</span>}
+                        {t(it.title)}
+                        {it.badge && <span className="nb-badge">{t(it.badge)}</span>}
                       </strong>
-                      <span className="d">{it.desc}</span>
+                      <span className="d" lang="en">
+                        {it.desc}
+                      </span>
                     </Link>
                   ))}
                 </div>
@@ -181,7 +182,7 @@ export default function Navbar() {
             ))}
           </div>
 
-          <aside className="nb-promo">
+          <aside className="nb-promo" lang="en">
             <div className="nb-promo-top">
               <span>{menu.promo.eyebrow}</span>
               <Link
@@ -210,7 +211,12 @@ export default function Navbar() {
         </div>
       </div>
 
-      <MobileMenu open={mobile} onClose={() => setMobile(false)} />
+      <MobileMenu
+        open={mobile}
+        onClose={() => setMobile(false)}
+        t={t}
+        langSlot={<LanguagePicker compact className="nb-ico" />}
+      />
     </header>
   );
 }

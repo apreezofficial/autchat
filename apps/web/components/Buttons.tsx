@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import type { ReactNode } from 'react';
+import type { ComponentPropsWithoutRef, ReactNode } from 'react';
 
 type Props = {
   href: string;
@@ -20,6 +20,15 @@ export function PrimaryButton({ href, children, className = '', onClick, small }
       {children}
     </Link>
   );
+}
+
+// Primary action for forms and dialogs that stay on the current page.
+export function PrimaryActionButton({
+  className = '',
+  type = 'button',
+  ...props
+}: ComponentPropsWithoutRef<'button'>) {
+  return <button {...props} type={type} className={`btn btn-primary ${className}`} />;
 }
 
 // Quiet secondary action. `dark` is for black backgrounds.
