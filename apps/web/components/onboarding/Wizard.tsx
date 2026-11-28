@@ -154,6 +154,26 @@ function Mark({ size = 24 }: { size?: number }) {
   );
 }
 
+function Illo({ src }: { src: string }) {
+  const [ok, setOk] = useState(true);
+  if (!ok)
+    return (
+      <svg width="110" height="110" viewBox="0 0 120 120" aria-hidden="true">
+        <path
+          d="M20 100l22-62 40 40-62 22z"
+          fill="#bcc658"
+          stroke="#141415"
+          strokeWidth="3"
+          strokeLinejoin="round"
+        />
+        <circle cx="78" cy="30" r="6" fill="#1d71ea" />
+        <circle cx="98" cy="52" r="5" fill="#d94821" />
+      </svg>
+    );
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src={src} alt="" width={200} height={170} onError={() => setOk(false)} />;
+}
+
 export default function Wizard() {
   const router = useRouter();
   const session = useSession();
@@ -528,30 +548,62 @@ export default function Wizard() {
       </div>
     );
   } else if (cur.id === 'team') {
+    const upd = (i: number, v: Partial<{ email: string; admin: boolean }>) =>
+      setInvites((p) => p.map((x, j) => (j === i ? { ...x, ...v } : x)));
     body = (
       <div className="ob-team">
+        <div className="ob-roles">
+          <div>
+            <strong>Admin</strong>
+            <span>Changes settings, billing, agents and channels.</span>
+          </div>
+          <div>
+            <strong>Agent</strong>
+            <span>Answers chats and tickets only.</span>
+          </div>
+        </div>
         {invites.map((r, i) => (
           <div className="ob-inv" key={i}>
             <input
               type="email"
-              placeholder="Email address"
+              autoFocus={i === 0}
+              placeholder="teammate@company.com"
               value={r.email}
-              onChange={(e) =>
-                setInvites((p) => p.map((x, j) => (j === i ? { ...x, email: e.target.value } : x)))
-              }
-            />
-            <label>
-              <input
-                type="checkbox"
-                checked={r.admin}
-                onChange={(e) =>
-                  setInvites((p) =>
-                    p.map((x, j) => (j === i ? { ...x, admin: e.target.checked } : x))
-                  )
+              onChange={(e) => upd(i, { email: e.target.value })}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && r.email.trim()) {
+                  e.preventDefault();
+                  if (i === invites.length - 1)
+                    setInvites((p) => [...p, { email: '', admin: false }]);
                 }
-              />
-              Make admin
-            </label>
+              }}
+            />
+            <div className="ob-seg" role="group" aria-label="Role">
+              <button
+                type="button"
+                className={r.admin ? '' : 'on'}
+                onClick={() => upd(i, { admin: false })}
+              >
+                Agent
+              </button>
+              <button
+                type="button"
+                className={r.admin ? 'on' : ''}
+                onClick={() => upd(i, { admin: true })}
+              >
+                Admin
+              </button>
+            </div>
+            {invites.length > 1 && (
+              <button
+                type="button"
+                className="ob-x"
+                aria-label="Remove"
+                onClick={() => setInvites((p) => p.filter((_, j) => j !== i))}
+              >
+                ×
+              </button>
+            )}
           </div>
         ))}
         <button
@@ -561,6 +613,9 @@ export default function Wizard() {
         >
           + Add another
         </button>
+        <p className="ob-note">
+          Invites are emailed with a link. Skip this and add people any time from Team.
+        </p>
       </div>
     );
   } else {
@@ -633,34 +688,31 @@ export default function Wizard() {
     return (
       <div className="ob ob-end">
         <div className="ob-done">
-          <h1>All done!</h1>
-          <svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">
-            <path
-              d="M20 100l22-62 40 40-62 22z"
-              fill="#bcc658"
-              stroke="#141415"
-              strokeWidth="3"
-              strokeLinejoin="round"
-            />
-            <circle cx="78" cy="30" r="6" fill="#1d71ea" />
-            <circle cx="98" cy="52" r="5" fill="#d94821" />
-            <circle cx="60" cy="16" r="4" fill="#cbc7c5" />
-            <path
-              d="M84 70c6-3 12-1 14 5"
-              stroke="#1d71ea"
-              strokeWidth="3"
-              fill="none"
-              strokeLinecap="round"
-            />
-          </svg>
-          <p>Your workspace is ready. Want a quick tour of the dashboard?</p>
-          <div>
+          <div className="ob-confetti" aria-hidden="true">
+            {Array.from({ length: 18 }).map((_, i) => (
+              <i key={i} style={{ '--i': i } as React.CSSProperties} />
+            ))}
+          </div>
+          <Illo src="/images/onboarding/all-done.png" />
+          <h1>You’re all set{d.name.trim() ? `, ${d.name.trim()}` : ''}</h1>
+          <ul>
+            <li>Workspace created</li>
+            {agents.length > 0 && (
+              <li>
+                {agents.length} starter AI agent{agents.length > 1 ? 's' : ''} ready
+              </li>
+            )}
+            <li>Widget styled and snippet ready</li>
+            {invites.some((x) => x.email.trim()) && <li>Teammate invites sent</li>}
+          </ul>
+          <p>Want a 30 second tour of the dashboard?</p>
+          <div className="row">
             <button
               type="button"
               className="btn btn-secondary"
               onClick={() => router.replace('/dashboard')}
             >
-              Maybe next time
+              Skip the tour
             </button>
             <button
               type="button"
@@ -757,7 +809,13 @@ export default function Wizard() {
               </button>
             )}
             <button type="submit" className="btn btn-primary" disabled={!valid || busy}>
-              {busy ? 'Saving…' : cur.id === 'install' ? 'Finish setup' : 'Next'}
+              {busy
+                ? 'Saving…'
+                : cur.id === 'install'
+                  ? 'Finish setup'
+                  : cur.id === 'team' && invites.some((x) => x.email.trim())
+                    ? 'Send invites'
+                    : 'Next'}
             </button>
           </div>
         </form>
