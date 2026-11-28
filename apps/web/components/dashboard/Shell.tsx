@@ -220,9 +220,6 @@ export default function Shell({ children }: { children: ReactNode }) {
             </Link>
           </div>
         )}
-        <Link href="/dev/api-log" className="db-dev">
-          API call log<small>for the backend team</small>
-        </Link>
         <div className="db-me">
           <span className="av">{user.name[0]}</span>
           <span>

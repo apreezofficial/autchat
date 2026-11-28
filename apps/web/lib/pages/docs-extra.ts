@@ -248,10 +248,6 @@ export const extraDocs: Record<string, DocPage> = {
           },
         ],
       },
-      {
-        t: 'p',
-        text: 'Use the `/dev/api-log` page in the dashboard to see every request your own app makes while you build.',
-      },
     ],
   },
   'developers/rate-limits': {
