@@ -4,7 +4,6 @@ import TextAnimate from '../TextAnimate';
 import { PrimaryButton, SecondaryButton } from '../Buttons';
 import { Glyph } from '../showcase/ui';
 import { ICONS } from '../widget/data';
-import { PRICES_ARE_PLACEHOLDERS } from '@/lib/pricing';
 import './mk.css';
 
 export type IconName = keyof typeof ICONS;
@@ -80,9 +79,7 @@ export function Availability({
     <p className={`mk-avail ${kind}`}>
       <b>{label}</b>
       <span>
-        {detail}
-        {PRICES_ARE_PLACEHOLDERS && kind !== 'free' ? ' ' : ''}
-        <Link href="/pricing">See pricing</Link>
+        {detail} <Link href="/pricing">See pricing</Link>
       </span>
     </p>
   );
@@ -90,7 +87,7 @@ export function Availability({
 
 export function Visual({ spec }: { spec: VisualSpec }) {
   return (
-    <div className="mk-stage" role="img" aria-label={`Example: ${spec.title}`}>
+    <div className="mk-stage" role="img" aria-label={spec.title}>
       <div className="mk-win">
         <header>
           <i />
@@ -171,7 +168,6 @@ export function Visual({ spec }: { spec: VisualSpec }) {
           </div>
         )}
       </div>
-      <span className="mk-example">Example</span>
     </div>
   );
 }

@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { PrimaryButton, SecondaryButton } from '../Buttons';
-import { ANNUAL_MONTHS, CURRENCY, PRICES_ARE_PLACEHOLDERS, addOns, premium } from '@/lib/pricing';
+import { ANNUAL_MONTHS, CURRENCY, addOns, premium } from '@/lib/pricing';
 
 function Stepper({
   label,
@@ -149,11 +149,6 @@ export default function PricingCalculator() {
         </ul>
         <PrimaryButton href="/register">Start free</PrimaryButton>
         <SecondaryButton href="/company/contact">Talk to us</SecondaryButton>
-        {PRICES_ARE_PLACEHOLDERS && (
-          <p className="note">
-            Prices shown are placeholders until launch. You are never charged without confirming.
-          </p>
-        )}
       </aside>
     </div>
   );

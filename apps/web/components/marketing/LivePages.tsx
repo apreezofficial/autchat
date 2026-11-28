@@ -55,20 +55,11 @@ export function ContactForm() {
   );
 }
 
-const services = ['API', 'Widget', 'Channels', 'AI agents'] as const;
 type Condition = 'operational' | 'degraded' | 'unknown';
 type ComponentStatus = { name: string; status: Condition; history: Condition[] };
-const sample: ComponentStatus[] = services.map((name) => ({
-  name,
-  status: 'operational',
-  history: Array.from({ length: 90 }, (_, day) =>
-    day === 24 && name === 'Widget' ? 'degraded' : 'operational'
-  ),
-}));
-
 export function ServiceStatus() {
   const [components, setComponents] = useState<ComponentStatus[] | null>(null);
-  const [sampleMode, setSampleMode] = useState(false);
+  const [unavailable, setUnavailable] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -79,16 +70,15 @@ export function ServiceStatus() {
         if (active) setComponents(r.components);
       })
       .catch(() => {
-        if (active) {
-          setComponents(sample);
-          setSampleMode(true);
-        }
+        if (active) setUnavailable(true);
       });
     return () => {
       active = false;
     };
   }, []);
 
+  if (unavailable)
+    return <p role="status">Live service status is unavailable. Please check back later.</p>;
   if (!components) return <p role="status">Checking service status…</p>;
   const allGood = components.every((c) => c.status === 'operational');
   const label = (s: Condition) =>
@@ -99,11 +89,6 @@ export function ServiceStatus() {
       <p className="mk-banner">
         {allGood ? 'All systems operational' : 'Some systems are affected'}
       </p>
-      {sampleMode && (
-        <p className="mk-callout warn">
-          Live status is not connected yet. The figures below are sample data.
-        </p>
-      )}
       {components.map(({ name, status, history }) => {
         const days = (Array.isArray(history) ? history : []).slice(-90);
         const padded = [...Array<Condition>(90 - days.length).fill('unknown'), ...days];

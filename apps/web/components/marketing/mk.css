@@ -1497,3 +1497,75 @@ a.mk-card {
     transform: none;
   }
 }
+
+/* panel visuals: crisp window on a coloured card, no dark bezel, no tilted text */
+.mk-panel .vis,
+.mk-panel .in.flip .vis {
+  transform: none;
+  position: relative;
+  max-width: 540px;
+}
+.mk-panel .vis::before {
+  content: '';
+  position: absolute;
+  inset: 18px -16px -16px 16px;
+  border-radius: 28px;
+  background: rgb(29 113 234 / 0.1);
+  transform: rotate(3deg);
+}
+.mk-panel.p1 .vis::before {
+  background: rgb(255 255 255 / 0.2);
+}
+.mk-panel.p2 .vis::before {
+  background: rgb(255 255 255 / 0.07);
+}
+.mk-panel.p3 .vis::before {
+  background: rgb(255 255 255 / 0.4);
+}
+.mk-panel .vis.price::before {
+  display: none;
+}
+.mk-panel .vis > * {
+  position: relative;
+}
+.mk-panel .mk-stage {
+  margin: 0;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  overflow: visible;
+}
+.mk-panel .mk-stage::before {
+  display: none;
+}
+.mk-panel .mk-win {
+  width: 100%;
+  border-radius: 20px;
+  box-shadow: 0 28px 70px rgb(20 20 21 / 0.25);
+  transition: transform 0.3s;
+}
+.mk-panel .vis:hover .mk-win {
+  transform: translateY(-4px);
+}
+.mk-panel .mk-win > header {
+  padding: 14px 18px;
+}
+.mk-panel .mk-win .body {
+  padding: 22px;
+  gap: 12px;
+}
+.mk-panel .mk-msg {
+  font-size: 15.5px;
+  padding: 12px 16px;
+}
+.mk-panel .mk-row strong {
+  font-size: 16px;
+}
+.mk-panel .mk-row small {
+  font-size: 13.5px;
+}
+.mk-panel .vis.code .mk-block {
+  box-shadow: 0 28px 70px rgb(0 0 0 / 0.5);
+  border: 1px solid rgb(255 255 255 / 0.12);
+  border-radius: 20px;
+}
