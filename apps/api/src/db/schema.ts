@@ -1,3 +1,4 @@
+import { sql } from 'drizzle-orm';
 import { randomUUID } from 'node:crypto';
 import {
   boolean,
@@ -235,15 +236,25 @@ export const chatMessages = pgTable(
   })
 );
 
-export const chatEvents = pgTable('chat_events', {
-  id: id(),
-  tenantId: text('tenant_id')
-    .notNull()
-    .references(() => tenants.id, { onDelete: 'cascade' }),
-  type: text('type').notNull(),
-  data: jsonb('data').$type<Record<string, unknown>>().notNull(),
-  createdAt: createdAt(),
-});
+export const chatEvents = pgTable(
+  'chat_events',
+  {
+    id: id(),
+    tenantId: text('tenant_id')
+      .notNull()
+      .references(() => tenants.id, { onDelete: 'cascade' }),
+    type: text('type').notNull(),
+    data: jsonb('data').$type<Record<string, unknown>>().notNull(),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    index('chat_events_tenant_type_record_idx').on(
+      table.tenantId,
+      table.type,
+      sql`(${table.data}->>'id')`
+    ),
+  ]
+);
 
 export const chatWebhookDeliveries = pgTable(
   'chat_webhook_deliveries',

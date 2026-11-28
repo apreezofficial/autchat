@@ -1,0 +1,1 @@
+CREATE INDEX "chat_events_tenant_type_record_idx" ON "chat_events" USING btree ("tenant_id","type",("data"->>'id'));

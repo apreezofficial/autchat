@@ -188,13 +188,14 @@ export type Webhook = {
 
 /* ---------- analytics and billing ---------- */
 export type OverviewStats = {
-  range: '7d' | '30d';
+  range: '24h' | '7d' | '14d' | '30d';
   conversations: number;
-  first_response_seconds: number;
-  ai_resolution_rate: number;
-  handoff_rate: number;
-  csat: number;
+  first_response_seconds: number | null;
+  ai_resolution_rate: number | null;
+  handoff_rate: number | null;
+  csat: number | null;
   open_tickets: number;
+  daily: { date: string; conversations: number }[];
   by_channel: { channel: Channel; count: number }[];
 };
 

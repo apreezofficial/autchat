@@ -26,12 +26,18 @@ export default function Overview() {
 
   const kpis = stats
     ? [
-        { l: 'Conversations', v: num(stats.conversations), d: [3, 5, 4, 7, 6, 9, 8] },
-        { l: 'First response', v: `${stats.first_response_seconds}s`, d: [9, 8, 8, 6, 6, 5, 4] },
-        { l: 'AI resolution', v: pct(stats.ai_resolution_rate), d: [2, 3, 4, 4, 6, 6, 7] },
-        { l: 'Open tickets', v: String(stats.open_tickets), d: [6, 5, 7, 5, 4, 5, 3] },
-        { l: 'Handoffs', v: num(Math.round(stats.conversations * 0.12)), d: [1, 2, 1, 3, 2, 2, 3] },
-        { l: 'Satisfaction', v: '4.6', d: [4, 4, 5, 4, 5, 5, 5] },
+        { l: 'Conversations', v: num(stats.conversations) },
+        {
+          l: 'First response',
+          v: stats.first_response_seconds === null ? '—' : `${stats.first_response_seconds}s`,
+        },
+        {
+          l: 'AI resolution',
+          v: stats.ai_resolution_rate === null ? '—' : pct(stats.ai_resolution_rate),
+        },
+        { l: 'Open tickets', v: String(stats.open_tickets) },
+        { l: 'Handoff rate', v: stats.handoff_rate === null ? '—' : pct(stats.handoff_rate) },
+        { l: 'Satisfaction', v: stats.csat === null ? '—' : `${stats.csat} / 5` },
       ]
     : [];
   const steps = [
@@ -97,15 +103,6 @@ export default function Overview() {
               <div key={k.l}>
                 <small>{k.l}</small>
                 <strong>{k.v}</strong>
-                <svg viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true">
-                  <polyline
-                    fill="none"
-                    stroke="var(--c-blue)"
-                    strokeWidth="2"
-                    vectorEffect="non-scaling-stroke"
-                    points={k.d.map((y, i) => `${(i / 6) * 100},${30 - y * 3}`).join(' ')}
-                  />
-                </svg>
               </div>
             ))
           : [0, 1, 2, 3, 4, 5].map((i) => (

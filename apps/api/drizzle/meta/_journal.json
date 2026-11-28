@@ -64,6 +64,13 @@
       "when": 1795908544533,
       "tag": "0008_better_auth_account_password",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1795908653509,
+      "tag": "0009_analytics_conversation_events",
+      "breakpoints": true
     }
   ]
 }
