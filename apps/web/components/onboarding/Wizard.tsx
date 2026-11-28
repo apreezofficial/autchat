@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import { api, ApiError } from '@/lib/api';
+import { localPreview } from '@/lib/local-preview';
 import { setSession, useSession } from '@/lib/session';
 import { Glyph, ChannelIcon, type ChannelId } from '../showcase/ui';
 import { ICONS } from '../widget/data';
@@ -115,6 +116,13 @@ const STEPS = [
     optional: true,
   },
   {
+    id: 'team',
+    label: 'Team',
+    title: 'Invite your teammates',
+    sub: 'Admins can change settings. Agents can only answer chats and tickets. You can also do this later.',
+    optional: true,
+  },
+  {
     id: 'install',
     label: 'Install',
     title: 'Add it to your site',
@@ -159,9 +167,11 @@ export default function Wizard() {
   const [check, setCheck] = useState<'idle' | 'checking' | 'live' | 'waiting'>('idle');
   const [sent, setSent] = useState(false);
   const [hydrated, setHydrated] = useState(false);
+  const [invites, setInvites] = useState([{ email: '', admin: false }]);
+  const [done, setDone] = useState(false);
 
   useEffect(() => {
-    if (session === null) router.replace('/login');
+    if (session === null && !localPreview) router.replace('/login');
   }, [session, router]);
   useEffect(() => {
     try {
@@ -237,12 +247,15 @@ export default function Wizard() {
           onboarded: true,
         });
       sessionStorage.removeItem(KEY);
-      router.replace('/dashboard');
+      if (skipAll) router.replace('/dashboard');
+      else {
+        setBusy(false);
+        setDone(true);
+      }
     } catch (e) {
       setError(e instanceof ApiError ? e.message : 'Could not finish setup.');
       setBusy(false);
     }
-    void skipAll;
   }
 
   // Each step saves what it collected, so the backend sees the real flow.
@@ -272,6 +285,12 @@ export default function Wizard() {
         const o = CHANNEL_OPTS.find((x) => x.id === id);
         if (o) await api.post('/channels', { type: id, name: o.label });
       }
+    } else if (cur.id === 'team') {
+      for (const r of invites.filter((x) => /^\S+@\S+\.\S+$/.test(x.email.trim())))
+        await api.post('/invitations', {
+          email: r.email.trim(),
+          role: r.admin ? 'admin' : 'agent',
+        });
     } else if (cur.id === 'brand') {
       await api.put('/widget-settings', {
         color: d.color,
@@ -338,7 +357,7 @@ export default function Wizard() {
     setTimeout(() => setCopied(false), 1500);
   }
 
-  if (!session)
+  if (!session && !(localPreview && session === null))
     return (
       <div className="ob-boot" aria-busy="true">
         Loading…
@@ -508,6 +527,42 @@ export default function Wizard() {
         </div>
       </div>
     );
+  } else if (cur.id === 'team') {
+    body = (
+      <div className="ob-team">
+        {invites.map((r, i) => (
+          <div className="ob-inv" key={i}>
+            <input
+              type="email"
+              placeholder="Email address"
+              value={r.email}
+              onChange={(e) =>
+                setInvites((p) => p.map((x, j) => (j === i ? { ...x, email: e.target.value } : x)))
+              }
+            />
+            <label>
+              <input
+                type="checkbox"
+                checked={r.admin}
+                onChange={(e) =>
+                  setInvites((p) =>
+                    p.map((x, j) => (j === i ? { ...x, admin: e.target.checked } : x))
+                  )
+                }
+              />
+              Make admin
+            </label>
+          </div>
+        ))}
+        <button
+          type="button"
+          className="btn btn-secondary btn-sm"
+          onClick={() => setInvites((p) => [...p, { email: '', admin: false }])}
+        >
+          + Add another
+        </button>
+      </div>
+    );
   } else {
     body = (
       <>
@@ -569,9 +624,58 @@ export default function Wizard() {
     goals: agents.map((g) => g.agent).join(', '),
     channels: `${d.channels.length} selected`,
     brand: 'Widget styled',
+    team: 'Invites sent',
     install: '',
   };
   const openChat = () => window.dispatchEvent(new Event('autchat:open-widget'));
+
+  if (done)
+    return (
+      <div className="ob ob-end">
+        <div className="ob-done">
+          <h1>All done!</h1>
+          <svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">
+            <path
+              d="M20 100l22-62 40 40-62 22z"
+              fill="#bcc658"
+              stroke="#141415"
+              strokeWidth="3"
+              strokeLinejoin="round"
+            />
+            <circle cx="78" cy="30" r="6" fill="#1d71ea" />
+            <circle cx="98" cy="52" r="5" fill="#d94821" />
+            <circle cx="60" cy="16" r="4" fill="#cbc7c5" />
+            <path
+              d="M84 70c6-3 12-1 14 5"
+              stroke="#1d71ea"
+              strokeWidth="3"
+              fill="none"
+              strokeLinecap="round"
+            />
+          </svg>
+          <p>Your workspace is ready. Want a quick tour of the dashboard?</p>
+          <div>
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={() => router.replace('/dashboard')}
+            >
+              Maybe next time
+            </button>
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => {
+                sessionStorage.setItem('autchat_tour', '1');
+                router.replace('/dashboard');
+              }}
+            >
+              Take the tour
+            </button>
+          </div>
+        </div>
+      </div>
+    );
 
   return (
     <div className="ob">
@@ -582,7 +686,7 @@ export default function Wizard() {
         <div className="ob-intro">
           <small>Setup</small>
           <strong>Get autchat running</strong>
-          <span>Five quick steps. About two minutes.</span>
+          <span>Six quick steps. About two minutes.</span>
         </div>
         <ol className="ob-steps" aria-label="Progress">
           {STEPS.map((st, i) => (
@@ -653,7 +757,7 @@ export default function Wizard() {
               </button>
             )}
             <button type="submit" className="btn btn-primary" disabled={!valid || busy}>
-              {busy ? 'Saving…' : cur.id === 'install' ? 'Finish and open dashboard' : 'Next'}
+              {busy ? 'Saving…' : cur.id === 'install' ? 'Finish setup' : 'Next'}
             </button>
           </div>
         </form>

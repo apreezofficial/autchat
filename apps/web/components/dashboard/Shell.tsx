@@ -4,8 +4,10 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
 import { api } from '@/lib/api';
+import { localPreview } from '@/lib/local-preview';
 import { clearSession, useSession } from '@/lib/session';
 import InstallButton from '../pwa/InstallButton';
+import Tour from './Tour';
 import NotificationsPrompt from '../pwa/NotificationsPrompt';
 import { Glyph } from '../showcase/ui';
 import { ICONS } from '../widget/data';
@@ -50,6 +52,9 @@ const NAV: { group: string; items: { href: string; label: string; icon: string }
 
 export default function Shell({ children }: { children: ReactNode }) {
   const session = useSession();
+  const guest = localPreview && session === null;
+  const tenantName = session?.tenantName ?? 'Preview workspace';
+  const user = session?.user ?? { name: 'Guest preview', email: 'Sample workspace data' };
   const router = useRouter();
   const path = usePathname();
   const [nav, setNav] = useState(false);
@@ -57,14 +62,14 @@ export default function Shell({ children }: { children: ReactNode }) {
   const [promo, setPromo] = useState(true);
 
   useEffect(() => {
-    if (session === null) router.replace('/login');
+    if (session === null && !localPreview) router.replace('/login');
     else if (session && session.onboarded === false) router.replace('/onboarding');
   }, [session, router]);
   useEffect(() => {
     setNav(false);
   }, [path]);
 
-  if (!session)
+  if (!session && !guest)
     return (
       <div className="db-boot" aria-busy="true">
         Loading…
@@ -73,7 +78,7 @@ export default function Shell({ children }: { children: ReactNode }) {
 
   async function logout() {
     try {
-      await api.logout();
+      if (!guest) await api.logout();
     } catch {
       /* ignore */
     }
@@ -91,8 +96,8 @@ export default function Shell({ children }: { children: ReactNode }) {
             aria-expanded={ws}
             onClick={() => setWs((v) => !v)}
           >
-            <span className="av">{session.tenantName[0]}</span>
-            <strong>{session.tenantName}</strong>
+            <span className="av">{tenantName[0]}</span>
+            <strong>{tenantName}</strong>
             <Glyph d="M8 9l4-4 4 4 M8 15l4 4 4-4" size={15} />
           </button>
           <button
@@ -108,7 +113,7 @@ export default function Shell({ children }: { children: ReactNode }) {
               <p>Workspaces</p>
               <button type="button" role="menuitem" className="on">
                 <Glyph d="M5 12l5 5 9-10" size={15} />
-                {session.tenantName}
+                {tenantName}
               </button>
               <hr />
               <Link href="/onboarding" role="menuitem">
@@ -159,9 +164,9 @@ export default function Shell({ children }: { children: ReactNode }) {
           API call log<small>for the backend team</small>
         </Link>
         <div className="db-me">
-          <span className="av">{session.user.name[0]}</span>
+          <span className="av">{user.name[0]}</span>
           <span>
-            <strong>{session.user.name}</strong>
+            <strong>{user.name}</strong>
             <small>Free plan</small>
           </span>
         </div>
@@ -183,14 +188,15 @@ export default function Shell({ children }: { children: ReactNode }) {
           <span className="spacer" />
           <InstallButton />
           <span className="db-user">
-            <span className="av">{session.user.name[0]}</span>
-            {session.user.email}
+            <span className="av">{user.name[0]}</span>
+            {user.email}
           </span>
           <button type="button" className="btn btn-secondary btn-sm" onClick={logout}>
             Log out
           </button>
         </header>
         <main>
+          <Tour />
           <NotificationsPrompt />
           {children}
         </main>
