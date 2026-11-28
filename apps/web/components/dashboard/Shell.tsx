@@ -21,6 +21,7 @@ const NAV: { group: string; items: { href: string; label: string; icon: string }
       { href: '/dashboard', label: 'Overview', icon: 'M3 12h4l3-8 4 16 3-8h4' },
       { href: '/dashboard/inbox', label: 'Inbox', icon: ICONS.inbox },
       { href: '/dashboard/tickets', label: 'Tickets', icon: ICONS.file },
+      { href: '/dashboard/ticket-settings', label: 'Ticket settings', icon: ICONS.sliders },
       { href: '/dashboard/contacts', label: 'Contacts', icon: USERS },
     ],
   },
@@ -29,7 +30,9 @@ const NAV: { group: string; items: { href: string; label: string; icon: string }
     items: [
       { href: '/dashboard/agents', label: 'AI agents', icon: ICONS.sparkle },
       { href: '/dashboard/knowledge', label: 'Knowledge', icon: ICONS.book },
-      { href: '/dashboard/channels', label: 'Channels', icon: ICONS.chat },
+      { href: '/dashboard/widget', label: 'Chat widget', icon: ICONS.chat },
+      { href: '/dashboard/channels', label: 'Channels', icon: ICONS.link },
+      { href: '/dashboard/integrations', label: 'Integrations', icon: ICONS.code },
       { href: '/dashboard/analytics', label: 'Analytics', icon: 'M5 20V10 M12 20V4 M19 20v-7' },
     ],
   },
@@ -44,6 +47,11 @@ const NAV: { group: string; items: { href: string; label: string; icon: string }
     group: 'Workspace',
     items: [
       { href: '/dashboard/team', label: 'Team', icon: USERS },
+      {
+        href: '/dashboard/addons',
+        label: 'Add-ons',
+        icon: 'M12 3l8 4.5v9L12 21l-8-4.5v-9z M4 7.5l8 4.5 8-4.5 M12 12v9',
+      },
       { href: '/dashboard/billing', label: 'Billing', icon: 'M3 6h18v12H3z M3 10h18' },
       { href: '/dashboard/settings', label: 'Settings', icon: ICONS.sliders },
     ],
