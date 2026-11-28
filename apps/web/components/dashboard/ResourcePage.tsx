@@ -34,6 +34,16 @@ type Props<T extends { id: string }> = {
   empty?: string;
 };
 
+const EMPTY_ART: Record<string, string> = {
+  '/conversations': 'chats',
+  '/tickets': 'tickets',
+  '/contacts': 'contacts',
+  '/agents': 'agents',
+  '/api-keys': 'api-keys',
+  '/webhooks': 'webhooks',
+  '/knowledge-bases': 'knowledge',
+};
+
 // One page to list, search, create and delete any collection. Every action goes through lib/api.ts.
 export default function ResourcePage<T extends { id: string }>({
   title,
@@ -243,6 +253,16 @@ export default function ResourcePage<T extends { id: string }>({
             {rows?.length === 0 && (
               <tr>
                 <td colSpan={columns.length + 1} className="db-empty">
+                  {EMPTY_ART[endpoint.split('?')[0]] && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      className="db-empty-art"
+                      src={`/images/dashboard/empty-${EMPTY_ART[endpoint.split('?')[0]]}.png`}
+                      alt=""
+                      width={220}
+                      height={157}
+                    />
+                  )}
                   {empty ?? 'Nothing here yet.'}
                 </td>
               </tr>

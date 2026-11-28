@@ -154,6 +154,15 @@ function Mark({ size = 24 }: { size?: number }) {
   );
 }
 
+const STEP_ART: Record<string, string> = {
+  workspace: 'workspace',
+  goals: 'goals',
+  channels: 'channels',
+  brand: 'brand',
+  team: 'invite-team',
+  install: 'install',
+};
+
 function Illo({ src }: { src: string }) {
   const [ok, setOk] = useState(true);
   if (!ok)
@@ -171,7 +180,7 @@ function Illo({ src }: { src: string }) {
       </svg>
     );
   // eslint-disable-next-line @next/next/no-img-element
-  return <img src={src} alt="" width={200} height={170} onError={() => setOk(false)} />;
+  return <img src={src} alt="" width={220} onError={() => setOk(false)} />;
 }
 
 export default function Wizard() {
@@ -778,6 +787,9 @@ export default function Wizard() {
             <h1>{cur.title}</h1>
             <p className="ob-sub">{cur.sub}</p>
             <div className="ob-content">{body}</div>
+            <div className="ob-art" aria-hidden="true">
+              <Illo src={`/images/onboarding/${STEP_ART[cur.id]}.png`} />
+            </div>
             {error && (
               <p className="ob-err" role="alert">
                 {error}

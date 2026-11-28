@@ -946,3 +946,17 @@
     grid-template-columns: 1fr;
   }
 }
+.ob-art {
+  margin-top: 28px;
+  display: flex;
+  opacity: 0.95;
+}
+.ob-art img {
+  max-width: 220px;
+  height: auto;
+}
+@media (max-width: 900px) {
+  .ob-art {
+    display: none;
+  }
+}

@@ -6,6 +6,7 @@
 // endpoint returns a real response, that response is used.
 import { recordCall } from './apiLog';
 import { mock } from './fixtures';
+import { isPreviewWorkspacePath, localPreview } from './local-preview';
 import { getSession, setSession } from './session';
 
 const BASE = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000';
@@ -28,54 +29,61 @@ export async function http<T>(method: Method, path: string, body?: unknown): Pro
   const [clean, qs = ''] = path.split('?');
   const started = performance.now();
   const token = getSession()?.accessToken;
+  const sampleOnly =
+    localPreview &&
+    !token &&
+    typeof window !== 'undefined' &&
+    isPreviewWorkspacePath(window.location.pathname);
   let status: number | 'network' = 'network';
   let data: unknown;
   let reached = false;
 
-  try {
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 4000);
-    const res = await fetch(`${BASE}${V1}${path}`, {
-      method,
-      credentials: 'include', // refresh token lives in an HttpOnly cookie
-      headers: {
-        ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      },
-      body: body === undefined ? undefined : JSON.stringify(body),
-      signal: ctrl.signal,
-    });
-    clearTimeout(timer);
-    reached = true;
-    status = res.status;
-    data = await res.json().catch(() => ({}));
-    if (res.ok) {
-      recordCall({
+  if (!sampleOnly) {
+    try {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 4000);
+      const res = await fetch(`${BASE}${V1}${path}`, {
         method,
-        path: clean,
-        query: qs,
-        body,
-        status,
-        bypassed: false,
-        ms: Math.round(performance.now() - started),
-        response: data,
+        credentials: 'include', // refresh token lives in an HttpOnly cookie
+        headers: {
+          ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: body === undefined ? undefined : JSON.stringify(body),
+        signal: ctrl.signal,
       });
-      return data as T;
+      clearTimeout(timer);
+      reached = true;
+      status = res.status;
+      data = await res.json().catch(() => ({}));
+      if (res.ok) {
+        recordCall({
+          method,
+          path: clean,
+          query: qs,
+          body,
+          status,
+          bypassed: false,
+          ms: Math.round(performance.now() - started),
+          response: data,
+        });
+        return data as T;
+      }
+    } catch {
+      /* unreachable or timed out: handled below */
     }
-  } catch {
-    /* unreachable or timed out: handled below */
   }
 
   const ms = Math.round(performance.now() - started);
   const missing = !reached || status === 404 || status === 501;
-  if (BYPASS && missing) {
+  if (sampleOnly || (BYPASS && missing)) {
     const m = mock(method, clean, new URLSearchParams(qs), body);
     recordCall({
       method,
       path: clean,
       query: qs,
       body,
-      status,
+      status: sampleOnly ? m.status : status,
       bypassed: true,
       ms,
       response: m.data,

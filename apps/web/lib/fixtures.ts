@@ -539,6 +539,13 @@ export function mock(
     return ok({ public_key: 'pk_live_8f2a91c3', detected: installChecks > 2 });
   }
 
+  // ----- organisations
+  if (path === '/tenants') {
+    if (method === 'POST')
+      return ok({ id: nid('org'), name: String(b.name ?? 'New organisation'), plan: 'free' }, 201);
+    return ok({ data: [{ id: 'org_1', name: tenant.name, plan: 'free' }] });
+  }
+
   // ----- workspace
   if (path === '/tenant') {
     if (method === 'PATCH') tenant = { ...tenant, ...b };

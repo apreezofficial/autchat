@@ -2,10 +2,10 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { api } from '@/lib/api';
 import { localPreview } from '@/lib/local-preview';
-import { clearSession, useSession } from '@/lib/session';
+import { clearSession, setSession, useSession } from '@/lib/session';
 import InstallButton from '../pwa/InstallButton';
 import Tour from './Tour';
 import NotificationsPrompt from '../pwa/NotificationsPrompt';
@@ -60,6 +60,9 @@ export default function Shell({ children }: { children: ReactNode }) {
   const [nav, setNav] = useState(false);
   const [ws, setWs] = useState(false);
   const [promo, setPromo] = useState(true);
+  const [creating, setCreating] = useState(false);
+  const [orgName, setOrgName] = useState('');
+  const [orgBusy, setOrgBusy] = useState(false);
 
   useEffect(() => {
     if (session === null && !localPreview) router.replace('/login');
@@ -75,6 +78,40 @@ export default function Shell({ children }: { children: ReactNode }) {
         Loading…
       </div>
     );
+
+  const orgs = session?.orgs?.length
+    ? session.orgs
+    : [{ id: session?.orgId ?? 'org_1', name: tenantName }];
+  const activeOrg = session?.orgId ?? orgs[0].id;
+
+  function switchOrg(id: string) {
+    const o = orgs.find((x) => x.id === id);
+    if (!o || !session) return;
+    setSession({ ...session, orgs, orgId: o.id, tenantName: o.name });
+    setWs(false);
+    router.refresh();
+  }
+  async function createOrg(e: FormEvent) {
+    e.preventDefault();
+    const name = orgName.trim();
+    if (name.length < 2 || orgBusy || !session) return;
+    setOrgBusy(true);
+    try {
+      const o = await api.post<{ id: string; name: string }>('/tenants', { name });
+      setSession({
+        ...session,
+        orgs: [...orgs, { id: o.id, name: o.name }],
+        orgId: o.id,
+        tenantName: o.name,
+      });
+      setCreating(false);
+      setOrgName('');
+      setWs(false);
+      router.push('/dashboard');
+    } finally {
+      setOrgBusy(false);
+    }
+  }
 
   async function logout() {
     try {
@@ -110,19 +147,34 @@ export default function Shell({ children }: { children: ReactNode }) {
           </button>
           {ws && (
             <div className="db-pop" role="menu">
-              <p>Workspaces</p>
-              <button type="button" role="menuitem" className="on">
-                <Glyph d="M5 12l5 5 9-10" size={15} />
-                {tenantName}
-              </button>
+              <p>Organisations</p>
+              {orgs.map((o) => (
+                <button
+                  key={o.id}
+                  type="button"
+                  role="menuitem"
+                  className={o.id === activeOrg ? 'on' : ''}
+                  onClick={() => switchOrg(o.id)}
+                >
+                  <Glyph d={o.id === activeOrg ? 'M5 12l5 5 9-10' : 'M5 12h0'} size={15} />
+                  {o.name}
+                </button>
+              ))}
               <hr />
-              <Link href="/onboarding" role="menuitem">
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  setCreating(true);
+                  setWs(false);
+                }}
+              >
                 <Glyph d="M12 5v14 M5 12h14" size={15} />
-                Create workspace
-              </Link>
+                Add organisation
+              </button>
               <Link href="/dashboard/settings" role="menuitem">
                 <Glyph d={ICONS.sliders} size={15} />
-                Manage workspace
+                Organisation settings
               </Link>
             </div>
           )}
@@ -178,6 +230,40 @@ export default function Shell({ children }: { children: ReactNode }) {
           aria-label="Close menu"
           onClick={() => setNav(false)}
         />
+      )}
+
+      {creating && (
+        <div className="org-modal" role="dialog" aria-label="Add organisation">
+          <form onSubmit={createOrg}>
+            <h2>Add an organisation</h2>
+            <p>
+              Each organisation has its own inbox, agents, team and billing. The platform stays
+              free.
+            </p>
+            <input
+              autoFocus
+              placeholder="Organisation name"
+              value={orgName}
+              onChange={(e) => setOrgName(e.target.value)}
+            />
+            <div className="row">
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={() => setCreating(false)}
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="btn btn-primary btn-sm"
+                disabled={orgName.trim().length < 2 || orgBusy}
+              >
+                {orgBusy ? 'Creating…' : 'Create'}
+              </button>
+            </div>
+          </form>
+        </div>
       )}
 
       <div className="db-main">
