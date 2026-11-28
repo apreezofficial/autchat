@@ -17,7 +17,44 @@ function curve(x: number, y: number) {
   return `M${x} ${y} Q${cx} ${cy} 50 50`;
 }
 
-export default function AuthArt() {
+const PANELS = {
+  register: {
+    img: '/images/onboarding/workspace.png',
+    title: ['Set up in', 'two minutes.'],
+    body: 'Create a workspace, pick your channels and put the widget on your site. No card needed.',
+  },
+  verify: {
+    img: '/images/onboarding/tour-start.png',
+    title: ['Almost there.', 'One quick check.'],
+    body: 'We confirm it is really you, then take you straight to your workspace.',
+  },
+} as const;
+
+export default function AuthArt({
+  variant = 'login',
+}: {
+  variant?: 'login' | 'register' | 'verify';
+}) {
+  if (variant !== 'login') {
+    const p = PANELS[variant];
+    return (
+      <aside className="auth-art" aria-hidden="true">
+        <div className="auth-dots" />
+        <div className="auth-pic">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={p.img} alt="" width={380} />
+        </div>
+        <div className="auth-cap">
+          <h2>
+            {p.title[0]}
+            <br />
+            {p.title[1]}
+          </h2>
+          <p>{p.body}</p>
+        </div>
+      </aside>
+    );
+  }
   return (
     <aside className="auth-art" aria-hidden="true">
       <div className="auth-dots" />
