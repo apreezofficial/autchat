@@ -1,5 +1,14 @@
 import { randomUUID } from 'node:crypto';
-import { boolean, index, pgTable, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core';
+import {
+  boolean,
+  index,
+  integer,
+  jsonb,
+  pgTable,
+  text,
+  timestamp,
+  uniqueIndex,
+} from 'drizzle-orm/pg-core';
 
 const id = () =>
   text('id')
@@ -14,6 +23,7 @@ export const users = pgTable('users', {
   email: text('email').notNull().unique(),
   emailVerified: boolean('emailVerified').notNull().default(false),
   image: text('image'),
+  locale: text('locale').notNull().default('en'),
   // Collected on the register screen, used to create the tenant on first sign-in.
   tenantName: text('tenantName'),
   createdAt: createdAt(),
@@ -75,6 +85,14 @@ export const verifications = pgTable(
 export const tenants = pgTable('tenants', {
   id: id(),
   name: text('name').notNull(),
+  slug: text('slug'),
+  plan: text('plan').notNull().default('free'),
+  website: text('website'),
+  timezone: text('timezone').notNull().default('UTC'),
+  locale: text('locale').notNull().default('en'),
+  retentionDays: integer('retentionDays').notNull().default(365),
+  mfaRequired: boolean('mfaRequired').notNull().default(false),
+  allowedDomains: jsonb('allowedDomains').$type<string[]>().notNull().default([]),
   ownerId: text('ownerId')
     .notNull()
     .references(() => users.id, { onDelete: 'cascade' }),
@@ -93,6 +111,8 @@ export const memberships = pgTable(
       .notNull()
       .references(() => users.id, { onDelete: 'cascade' }),
     role: text('role').notNull().default('owner'),
+    status: text('status').notNull().default('active'),
+    skills: jsonb('skills').$type<string[]>().notNull().default([]),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
@@ -103,3 +123,44 @@ export const memberships = pgTable(
     ),
   })
 );
+
+export const invitations = pgTable(
+  'invitations',
+  {
+    id: id(),
+    tenantId: text('tenantId')
+      .notNull()
+      .references(() => tenants.id, { onDelete: 'cascade' }),
+    email: text('email').notNull(),
+    role: text('role').notNull().default('agent'),
+    tokenHash: text('tokenHash').notNull(),
+    expiresAt: timestamp('expiresAt', { mode: 'date' }).notNull(),
+    status: text('status').notNull().default('pending'),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (table) => ({ tenantIdx: index('invitations_tenant_idx').on(table.tenantId) })
+);
+
+export const devices = pgTable(
+  'devices',
+  {
+    id: id(),
+    userId: text('userId')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    platform: text('platform').notNull(),
+    pushToken: text('pushToken'),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (table) => ({ userIdIdx: index('devices_userId_idx').on(table.userId) })
+);
+
+export const widgetSettings = pgTable('widgetSettings', {
+  tenantId: text('tenantId')
+    .primaryKey()
+    .references(() => tenants.id, { onDelete: 'cascade' }),
+  settings: jsonb('settings').$type<Record<string, unknown>>().notNull().default({}),
+  updatedAt: updatedAt(),
+});

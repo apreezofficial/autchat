@@ -4,6 +4,7 @@ import { auth } from './auth.js';
 import { decorateAuthenticate } from './middleware/authenticate.js';
 import { authRoutes } from './routes/auth.js';
 import { meRoutes } from './routes/me.js';
+import { tenantRoutes } from './routes/tenant.js';
 import { ApiError, codeForStatus } from './utils/apiError.js';
 
 export async function buildApp(): Promise<FastifyInstance> {
@@ -99,6 +100,7 @@ export async function buildApp(): Promise<FastifyInstance> {
   // Contract endpoints the web client already uses.
   await app.register(authRoutes);
   await app.register(meRoutes);
+  await app.register(tenantRoutes);
 
   return app;
 }

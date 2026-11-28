@@ -193,6 +193,6 @@ export const authRoutes: FastifyPluginAsync = async (app: FastifyInstance) => {
     }
     await auth.api.signOut({ headers });
     reply.header('set-cookie', '');
-    return { signed_out: true };
+    return { ok: true };
   });
 };
