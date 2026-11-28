@@ -23,17 +23,4 @@ export const dashboardRoutes: FastifyPluginAsync = async (app: FastifyInstance) 
     };
   });
 
-  const billing = () => ({
-    plan: 'free',
-    seats_used: 3,
-    seats_limit: 10,
-    messages_used: 8420,
-    messages_limit: 20000,
-    ai_tokens_used: 1_240_000,
-    ai_tokens_limit: 5_000_000,
-    renews_at: new Date(Date.now() + 12_000 * 1000).toISOString(),
-  });
-
-  app.get('/v1/billing', { onRequest: [app.authenticate] }, async () => billing());
-  app.get('/v1/usage', { onRequest: [app.authenticate] }, async () => billing());
 };

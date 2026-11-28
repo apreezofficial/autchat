@@ -82,6 +82,10 @@ export async function sendOtpEmail(
   );
 }
 
+/**
+ * Invitation email. Plain text and HTML versions, a clear reason for the message, no urgency
+ * language, and a line that explains who sent it. Keep the subject neutral.
+ */
 export async function sendInvitationEmail(input: {
   id: string;
   to: string;
@@ -89,22 +93,43 @@ export async function sendInvitationEmail(input: {
   inviter: string;
   inviterEmail: string;
   note?: string;
+  link?: string;
 }) {
+  const workspace = input.workspace;
+  const link = input.link ?? process.env.APP_URL?.trim() ?? 'http://localhost:3000/login';
+  const text = [
+    `${input.inviter} invited you to join ${workspace} on Autchat.`,
+    input.note ? `Their note: ${input.note}` : undefined,
+    `Open this link to accept: ${link}`,
+    `You can ignore this email if you were not expecting it. The invitation expires in 7 days.`,
+    `Questions? Reply to this email and it will reach ${input.inviter}.`,
+    'Autchat · You are getting this because someone added your address to a workspace.',
+  ]
+    .filter(Boolean)
+    .join('\n\n');
+  const html = `<!doctype html><html><body style="margin:0;background:#f6f5f4;font-family:Arial,Helvetica,sans-serif;color:#141415">
+<div style="max-width:520px;margin:0 auto;padding:32px 24px">
+  <p style="font-size:14px;margin:0 0 24px;color:#6b6866">Autchat</p>
+  <div style="background:#fff;border-radius:16px;padding:28px">
+    <h1 style="font-size:20px;margin:0 0 12px">You are invited to ${escapeHtml(workspace)}</h1>
+    <p style="font-size:15px;line-height:1.6;margin:0 0 16px">${escapeHtml(input.inviter)} invited you to join this workspace on Autchat, where the team answers customers in one inbox.</p>
+    ${input.note ? `<p style="font-size:15px;line-height:1.6;margin:0 0 16px;border-left:3px solid #cbc7c5;padding-left:12px">${escapeHtml(input.note)}</p>` : ''}
+    <p style="margin:24px 0"><a href="${escapeHtml(link)}" style="display:inline-block;background:#1d71ea;color:#fff;text-decoration:none;padding:12px 20px;border-radius:10px;font-weight:600">Accept invitation</a></p>
+    <p style="font-size:13px;line-height:1.6;color:#6b6866;margin:0">If the button does not work, copy this link: ${escapeHtml(link)}</p>
+  </div>
+  <p style="font-size:12px;line-height:1.6;color:#8a8685;margin:20px 4px 0">You are getting this because someone added your email address to a workspace. The invitation expires in 7 days. Reply to this email to reach ${escapeHtml(input.inviter)}.</p>
+</div></body></html>`;
+
   await sendMail(
     {
       to: input.to,
       replyTo: input.inviterEmail,
-      subject: 'You have an Autchat workspace invitation',
-      text: [
-        `${input.inviter} invited you to ${input.workspace} on Autchat.`,
-        input.note,
-        'Reply to this email to coordinate access with the workspace administrator.',
-      ]
-        .filter(Boolean)
-        .join('\n\n'),
+      subject: `Invitation to join ${workspace}`,
+      text,
+      html,
     },
     () => {
-      console.log(`[Email] Development invitation to ${input.to} for workspace ${input.workspace}`);
+      console.log(`[Email] Development invitation to ${input.to} for workspace ${workspace}`);
     },
     `workspace-invitation/${input.id}`
   );
