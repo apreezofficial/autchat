@@ -188,24 +188,24 @@ export type Webhook = {
 
 /* ---------- analytics and billing ---------- */
 export type OverviewStats = {
-  range: '7d' | '30d';
+  range: '24h' | '7d' | '14d' | '30d';
   conversations: number;
-  first_response_seconds: number;
-  ai_resolution_rate: number;
-  handoff_rate: number;
-  csat: number;
+  first_response_seconds: number | null;
+  ai_resolution_rate: number | null;
+  handoff_rate: number | null;
+  csat: number | null;
   open_tickets: number;
+  daily: { date: string; conversations: number }[];
   by_channel: { channel: Channel; count: number }[];
 };
 
 export type BillingInfo = {
   plan: Tenant['plan'];
   seats_used: number;
-  seats_limit: number;
-  messages_used: number;
-  messages_limit: number;
-  ai_tokens_used: number;
-  ai_tokens_limit: number;
+  seats_limit: number | null;
+  conversations_total: number;
+  estimated_monthly: number;
+  currency: string;
   renews_at: ISODate | null;
   /** Paid extras on top of the free platform. */
   add_ons: { id: string; name: string; quantity: number; unit_price: number; currency: string }[];

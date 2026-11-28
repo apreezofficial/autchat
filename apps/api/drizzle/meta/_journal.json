@@ -43,6 +43,48 @@
       "when": 1795873807064,
       "tag": "0005_account_password",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1795908063644,
+      "tag": "0006_workspace_settings_and_add_ons",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1795908504788,
+      "tag": "0007_workspace_api_keys",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1795908544533,
+      "tag": "0008_better_auth_account_password",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1795908653509,
+      "tag": "0009_analytics_conversation_events",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1795908746149,
+      "tag": "0010_live_agent_availability",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1795908746824,
+      "tag": "0011_rename_ai_assistant_records",
+      "breakpoints": true
     }
   ]
 }

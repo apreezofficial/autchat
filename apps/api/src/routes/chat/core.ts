@@ -10,7 +10,7 @@ export type ChatKind =
   | 'conversations'
   | 'tickets'
   | 'contacts'
-  | 'agents'
+  | 'ai-assistants'
   | 'agent-versions'
   | 'knowledge-bases'
   | 'knowledge-sources'
@@ -39,6 +39,7 @@ export function tenantId(request: FastifyRequest): string {
 }
 
 export async function requireActiveMembership(request: FastifyRequest): Promise<void> {
+  if (request.user?.apiKey && request.user.tenantId && request.method === 'GET') return;
   if (!request.user?.id || !request.user.tenantId)
     throw new ApiError('Workspace access required', 403, 'FORBIDDEN');
   const [member] = await db

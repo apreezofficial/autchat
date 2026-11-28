@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { Box, Copy, PageHead, Toggle } from '@/components/dashboard/ui';
-import { api } from '@/lib/api';
+import { api, ApiError } from '@/lib/api';
 
 const CDN = process.env.NEXT_PUBLIC_WIDGET_CDN ?? 'https://cdn.autchat.com/widget.js';
 type S = { color: string; greeting: string; position: string };
@@ -42,7 +42,7 @@ export default function Widget() {
     greeting: 'Hi there! How can we help?',
     position: 'bottom-right',
   });
-  const [key, setKey] = useState('pk_live_…');
+  const [key, setKey] = useState('');
   const [flags, setFlags] = useState<Record<string, boolean>>({ 'Hide estimated wait time': true });
   const [gdpr, setGdpr] = useState(false);
   const [domains, setDomains] = useState('');
@@ -50,40 +50,94 @@ export default function Widget() {
   const [sched, setSched] = useState('off');
   const [saved, setSaved] = useState('');
 
+  const [error, setError] = useState('');
+  const [attempt, setAttempt] = useState(0);
+  const [loaded, setLoaded] = useState(false);
   useEffect(() => {
-    api
-      .get<Partial<S>>('/widget-settings')
-      .then((r) => setS((p) => ({ ...p, ...r })))
-      .catch(() => undefined);
-    api
-      .get<{ public_key: string }>('/widget-settings/install')
-      .then((r) => setKey(r.public_key))
-      .catch(() => undefined);
-  }, []);
+    let activeRequest = true;
+    setError('');
+    Promise.all([
+      api.get<
+        Partial<S> & {
+          name?: string;
+          active?: boolean;
+          flags?: Record<string, boolean>;
+          gdpr?: boolean;
+          domains?: string;
+          lang?: string;
+          schedule?: string;
+        }
+      >('/widget-settings'),
+      api.get<{ public_key: string }>('/widget-settings/install'),
+    ])
+      .then(([settings, install]) => {
+        if (!activeRequest) return;
+        setS((value) => ({
+          color: settings.color ?? value.color,
+          greeting: settings.greeting ?? value.greeting,
+          position: settings.position ?? value.position,
+        }));
+        if (settings.name !== undefined) setName(settings.name);
+        if (settings.active !== undefined) setActive(settings.active);
+        if (settings.flags !== undefined) setFlags(settings.flags);
+        if (settings.gdpr !== undefined) setGdpr(settings.gdpr);
+        if (settings.domains !== undefined) setDomains(settings.domains);
+        if (settings.lang !== undefined) setLang(settings.lang);
+        if (settings.schedule !== undefined) setSched(settings.schedule);
+        setKey(install.public_key);
+        setLoaded(true);
+      })
+      .catch((err) => {
+        if (activeRequest)
+          setError(err instanceof ApiError ? err.message : 'Could not load the widget.');
+      });
+    return () => {
+      activeRequest = false;
+    };
+  }, [attempt]);
 
   const code = `<script src="${CDN}" data-key="${key}" async></script>`;
   const link = `https://chat.autchat.com/${key}`;
   async function save(part: string, body: unknown) {
+    setError('');
     try {
       await api.put('/widget-settings', body);
-    } catch {
-      /* visible in the call log */
+      setSaved(part);
+      setTimeout(() => setSaved(''), 1500);
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'Could not save the widget.');
     }
-    setSaved(part);
-    setTimeout(() => setSaved(''), 1500);
   }
+  if (!loaded)
+    return (
+      <div className="db-page">
+        <PageHead title="Chat widget" />
+        {error ? (
+          <p role="alert">
+            {error}{' '}
+            <button type="button" onClick={() => setAttempt((n) => n + 1)}>
+              Retry
+            </button>
+          </p>
+        ) : (
+          <span className="db-skel" />
+        )}
+      </div>
+    );
 
   return (
     <div className="db-page">
-      <PageHead
-        title="Chat widget"
-        sub="Install it, style it and decide when it shows."
-        action={
-          <button type="button" className="btn btn-primary btn-sm">
-            Add widget
-          </button>
+      <PageHead title="Chat widget" sub="Install it, style it and decide when it shows." />
+      {error && <p role="alert">{error}</p>}
+      <button
+        type="button"
+        className="btn btn-primary btn-sm"
+        onClick={() =>
+          void save('all', { ...s, name, active, flags, gdpr, domains, lang, schedule: sched })
         }
-      />
+      >
+        {saved === 'all' ? 'Saved' : 'Save widget settings'}
+      </button>
       <div className="st-two">
         <Box title="Widget name">
           <div className="st-row">

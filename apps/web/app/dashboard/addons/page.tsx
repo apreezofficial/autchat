@@ -1,26 +1,18 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { PageHead } from '@/components/dashboard/ui';
-import { api } from '@/lib/api';
-import { addOns, CURRENCY, premium } from '@/lib/pricing';
+import { api, ApiError } from '@/lib/api';
+type AddOn = {
+  id: string;
+  name: string;
+  unit: string;
+  currency: string;
+  price: number;
+  active: boolean;
+  blurb: string;
+};
 
-const CARDS = [
-  ...addOns.map((a) => ({
-    id: a.id,
-    name: a.name,
-    blurb: a.blurb,
-    price: `${CURRENCY}${a.monthly} / ${a.unit}`,
-    tone: 'blue',
-  })),
-  ...premium.map((p, i) => ({
-    id: p.id,
-    name: p.name,
-    blurb: p.blurb,
-    price: `${CURRENCY}${p.monthly} / month`,
-    tone: ['orange', 'stone', 'blue', 'lime', 'orange'][i % 5],
-  })),
-];
 const MARK: Record<string, string> = {
   live: '24/7',
   offline: '↯',
@@ -32,19 +24,32 @@ const MARK: Record<string, string> = {
 };
 
 export default function AddOns() {
-  const [on, setOn] = useState<Record<string, boolean>>({});
+  const [items, setItems] = useState<AddOn[] | null>(null);
   const [busy, setBusy] = useState('');
-
-  async function toggle(id: string) {
-    setBusy(id);
+  const [error, setError] = useState('');
+  async function load() {
+    setError('');
     try {
-      if (on[id]) await api.del(`/billing/add-ons/${id}`);
-      else await api.post('/billing/add-ons', { add_on_id: id, quantity: 1 });
-    } catch {
-      /* the sample data layer accepts everything; a real API error would be shown here */
+      setItems((await api.get<{ data: AddOn[] }>('/billing/add-ons')).data);
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'Could not load add-ons.');
     }
-    setOn((p) => ({ ...p, [id]: !p[id] }));
-    setBusy('');
+  }
+  useEffect(() => {
+    void load();
+  }, []);
+  async function toggle(item: AddOn) {
+    setBusy(item.id);
+    setError('');
+    try {
+      if (item.active) await api.del(`/billing/add-ons/${item.id}`);
+      else await api.post('/billing/add-ons', { add_on_id: item.id, quantity: 1 });
+      await load();
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'Could not update the add-on.');
+    } finally {
+      setBusy('');
+    }
   }
 
   return (
@@ -53,31 +58,45 @@ export default function AddOns() {
         title="Add-ons"
         sub="autchat is free. Add only the extras you need, and remove them any time."
       />
+      {error && (
+        <p role="alert">
+          {error}{' '}
+          <button type="button" onClick={load}>
+            Retry
+          </button>
+        </p>
+      )}
+      {!items && !error && <span className="db-skel" />}
+      {items?.length === 0 && <p className="db-empty">No add-ons are available.</p>}
       <div className="ad-grid">
-        {CARDS.map((c) => (
+        {(items ?? []).map((c) => (
           <article key={c.id} className="ad-card">
-            <div className={`ad-art ${c.tone}`} aria-hidden="true">
+            <div className={`ad-art blue`} aria-hidden="true">
               <span>{MARK[c.id] ?? '+'}</span>
             </div>
             <div className="ad-body">
               <h3>{c.name}</h3>
               <p>{c.blurb}</p>
               <footer>
-                <strong>{c.price}</strong>
+                <strong>
+                  {new Intl.NumberFormat('en', { style: 'currency', currency: c.currency }).format(
+                    c.price
+                  )}{' '}
+                  / {c.unit}
+                </strong>
                 <button
                   type="button"
-                  className={`btn btn-sm ${on[c.id] ? 'btn-secondary' : 'btn-primary'}`}
-                  disabled={busy === c.id}
-                  onClick={() => toggle(c.id)}
+                  className={`btn btn-sm ${c.active ? 'btn-secondary' : 'btn-primary'}`}
+                  disabled={!!busy}
+                  onClick={() => toggle(c)}
                 >
-                  {on[c.id] ? 'Remove' : 'Activate'}
+                  {c.active ? 'Remove' : 'Activate'}
                 </button>
               </footer>
             </div>
           </article>
         ))}
       </div>
-      <p className="ad-note">Prices are placeholders until pricing is final.</p>
     </div>
   );
 }

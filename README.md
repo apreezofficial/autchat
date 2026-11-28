@@ -15,10 +15,26 @@ This repository is the Autchat monorepo. It uses pnpm workspaces, with the packa
 ## Getting started
 
 ```bash
-cp .env.example .env
+corepack enable
 pnpm install
-pnpm dev           # Start workspace apps with a dev script
+# Start PostgreSQL first, then create a local database using your PostgreSQL user.
+createdb autchat
+cp apps/api/.env.example apps/api/.env
+# In apps/api/.env use your local DATABASE_URL and set BETTER_AUTH_SECRET
+# to the output of the following command:
+openssl rand -hex 32
+printf 'NEXT_PUBLIC_API_URL=http://localhost:4000\n' > apps/web/.env.local
+pnpm --filter @autchat/api db:migrate
 ```
+
+Run `pnpm dev:api` and `pnpm dev:web` in separate terminals. Visit
+[the API health check](http://localhost:4000/health) and [the dashboard web app](http://localhost:3000).
+For local code-based sign-in, set `NODE_ENV=development` in `apps/api/.env` and leave
+`SENDBYTE_API_KEY` blank. Read sign-in codes from the API terminal. Set `APP_URL` and
+`CORS_ORIGIN` to the web address if you use a different host or port.
+
+See [API reference](docs/API.md), [web integration](docs/WEB_INTEGRATION.md), and
+[email deliverability](docs/EMAIL_DELIVERABILITY.md) for deployment setup.
 
 Other scripts: `pnpm dev:api`, `pnpm dev:web`, `pnpm dev:site`, `pnpm build`, `pnpm lint`, and `pnpm typecheck`.
 

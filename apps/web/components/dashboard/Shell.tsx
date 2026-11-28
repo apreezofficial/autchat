@@ -28,7 +28,7 @@ const NAV: { group: string; items: { href: string; label: string; icon: string }
   {
     group: 'Automation',
     items: [
-      { href: '/dashboard/agents', label: 'AI agents', icon: ICONS.sparkle },
+      { href: '/dashboard/ai-assistant', label: 'AI assistant', icon: ICONS.sparkle },
       { href: '/dashboard/knowledge', label: 'Knowledge', icon: ICONS.book },
       { href: '/dashboard/widget', label: 'Chat widget', icon: ICONS.chat },
       { href: '/dashboard/channels', label: 'Channels', icon: ICONS.link },
@@ -46,6 +46,7 @@ const NAV: { group: string; items: { href: string; label: string; icon: string }
   {
     group: 'Workspace',
     items: [
+      { href: '/dashboard/agents', label: 'Agents', icon: USERS },
       { href: '/dashboard/team', label: 'Team', icon: USERS },
       {
         href: '/dashboard/addons',

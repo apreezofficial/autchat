@@ -39,6 +39,7 @@ const EMPTY_ART: Record<string, string> = {
   '/tickets': 'tickets',
   '/contacts': 'contacts',
   '/agents': 'agents',
+  '/ai-assistants': 'agents',
   '/api-keys': 'api-keys',
   '/webhooks': 'webhooks',
   '/knowledge-bases': 'knowledge',
@@ -213,7 +214,10 @@ export default function ResourcePage<T extends { id: string }>({
 
       {error && (
         <p className="db-err" role="alert">
-          {error}
+          {error}{' '}
+          <button type="button" className="db-link" onClick={load}>
+            Retry
+          </button>
         </p>
       )}
 

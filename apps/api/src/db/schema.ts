@@ -1,3 +1,4 @@
+import { sql } from 'drizzle-orm';
 import { randomUUID } from 'node:crypto';
 import {
   boolean,
@@ -95,6 +96,8 @@ export const tenants = pgTable('tenants', {
   mfaRequired: boolean('mfaRequired').notNull().default(false),
   onboarded: boolean('onboarded').notNull().default(false),
   allowedDomains: jsonb('allowedDomains').$type<string[]>().notNull().default([]),
+  /** Workspace preferences: ticket settings and similar. */
+  settings: jsonb('settings').$type<Record<string, unknown>>().notNull().default({}),
   ownerId: text('ownerId')
     .notNull()
     .references(() => users.id, { onDelete: 'cascade' }),
@@ -114,6 +117,7 @@ export const memberships = pgTable(
       .references(() => users.id, { onDelete: 'cascade' }),
     role: text('role').notNull().default('owner'),
     status: text('status').notNull().default('active'),
+    availability: text('availability').notNull().default('offline'),
     skills: jsonb('skills').$type<string[]>().notNull().default([]),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
@@ -230,15 +234,25 @@ export const chatMessages = pgTable(
   })
 );
 
-export const chatEvents = pgTable('chat_events', {
-  id: id(),
-  tenantId: text('tenant_id')
-    .notNull()
-    .references(() => tenants.id, { onDelete: 'cascade' }),
-  type: text('type').notNull(),
-  data: jsonb('data').$type<Record<string, unknown>>().notNull(),
-  createdAt: createdAt(),
-});
+export const chatEvents = pgTable(
+  'chat_events',
+  {
+    id: id(),
+    tenantId: text('tenant_id')
+      .notNull()
+      .references(() => tenants.id, { onDelete: 'cascade' }),
+    type: text('type').notNull(),
+    data: jsonb('data').$type<Record<string, unknown>>().notNull(),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    index('chat_events_tenant_type_record_idx').on(
+      table.tenantId,
+      table.type,
+      sql`(${table.data}->>'id')`
+    ),
+  ]
+);
 
 export const chatWebhookDeliveries = pgTable(
   'chat_webhook_deliveries',
@@ -275,4 +289,44 @@ export const workspaceResources = pgTable(
     createdAt: createdAt(),
   },
   (table) => [index('workspace_resources_tenant_kind_idx').on(table.tenantId, table.kind)]
+);
+
+/** Paid add-ons a workspace has switched on (live agents, premium features). */
+export const addOnItems = pgTable(
+  'add_on_items',
+  {
+    id: id(),
+    tenantId: text('tenantId')
+      .notNull()
+      .references(() => tenants.id, { onDelete: 'cascade' }),
+    addOnId: text('addOnId').notNull(),
+    quantity: integer('quantity').notNull().default(1),
+    unitPriceCents: integer('unitPriceCents').notNull().default(0),
+    currency: text('currency').notNull().default('USD'),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (table) => ({
+    tenantAddOnUnique: uniqueIndex('add_on_items_tenant_addon_unique').on(
+      table.tenantId,
+      table.addOnId
+    ),
+  })
+);
+
+export const apiKeys = pgTable(
+  'api_keys',
+  {
+    id: id(),
+    tenantId: text('tenantId')
+      .notNull()
+      .references(() => tenants.id, { onDelete: 'cascade' }),
+    name: text('name').notNull(),
+    prefix: text('prefix').notNull(),
+    secretHash: text('secret_hash').notNull().unique(),
+    lastUsedAt: timestamp('last_used_at', { mode: 'date' }),
+    revokedAt: timestamp('revoked_at', { mode: 'date' }),
+    createdAt: createdAt(),
+  },
+  (table) => [index('api_keys_tenant_idx').on(table.tenantId)]
 );
