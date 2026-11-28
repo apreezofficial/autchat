@@ -4,6 +4,8 @@ import { auth, userExists } from '../auth.js';
 import { db } from '../db/index.js';
 import { verifications } from '../db/schema.js';
 import { createPendingUser } from '../services/accounts.js';
+import { withEmailDelivery } from '../utils/email.js';
+import { ApiError } from '../utils/apiError.js';
 import { verifyMagicToken } from '../utils/magic-link.js';
 
 type AuthPayload = {
@@ -118,12 +120,13 @@ export const authRoutes: FastifyPluginAsync = async (app: FastifyInstance) => {
       }
     }
 
-    const result = await callAuth('/email-otp/send-verification-otp', {
-      email,
-      type: 'sign-in',
-    });
+    const result = await withEmailDelivery(() =>
+      callAuth('/email-otp/send-verification-otp', { email, type: 'sign-in' })
+    );
     forwardCookies(reply, result.setCookies);
-    if (result.status >= 400) {
+    if (result.status >= 400 && result.status !== 429)
+      throw new ApiError('Could not request an email code. Please try again.', 502);
+    if (result.status === 429) {
       return reply.code(429).send({
         error: {
           code: 'too_many_requests',

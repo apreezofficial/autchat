@@ -20,7 +20,7 @@ type Method = 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE';
 export async function http<T>(method: Method, path: string, body?: unknown): Promise<T> {
   const token = getSession()?.accessToken;
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 4000);
+  const timer = setTimeout(() => controller.abort(), path === '/auth/otp/request' ? 15_000 : 4_000);
 
   let res: Response;
   try {
@@ -35,6 +35,8 @@ export async function http<T>(method: Method, path: string, body?: unknown): Pro
       signal: controller.signal,
     });
   } catch {
+    if (controller.signal.aborted)
+      throw new ApiError('request_timeout', 'The request timed out. Please try again.', 408);
     throw new ApiError('network_error', 'Cannot reach the server.', 0);
   } finally {
     clearTimeout(timer);
