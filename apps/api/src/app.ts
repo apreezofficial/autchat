@@ -6,6 +6,12 @@ import { authRoutes } from './routes/auth.js';
 import { dashboardRoutes } from './routes/dashboard.js';
 import { meRoutes } from './routes/me.js';
 import { tenantRoutes } from './routes/tenant.js';
+import { chatRoutes } from './routes/chat/index.js';
+import { chatMessageRoutes } from './routes/chat/messages.js';
+import { chatWidgetRoutes } from './routes/chat/widget.js';
+import { chatWebhookRoutes } from './routes/webhooks/index.js';
+import { attachChatRealtime } from './routes/chat/realtime.js';
+import { startWebhookWorker } from './webhooks/delivery.js';
 import { ApiError, codeForStatus } from './utils/apiError.js';
 
 export async function buildApp(): Promise<FastifyInstance> {
@@ -103,6 +109,12 @@ export async function buildApp(): Promise<FastifyInstance> {
   await app.register(meRoutes);
   await app.register(tenantRoutes);
   await app.register(dashboardRoutes);
+  await app.register(chatRoutes);
+  await app.register(chatMessageRoutes);
+  await app.register(chatWidgetRoutes);
+  await app.register(chatWebhookRoutes);
+  attachChatRealtime(app);
+  startWebhookWorker(app);
 
   return app;
 }

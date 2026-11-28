@@ -1,0 +1,159 @@
+import { createHash, timingSafeEqual } from 'node:crypto';
+import type { FastifyPluginAsync, FastifyRequest } from 'fastify';
+import { and, eq } from 'drizzle-orm';
+import { db } from '../../db/index.js';
+import { chatRecords, tenants } from '../../db/schema.js';
+import { ApiError } from '../../utils/apiError.js';
+import { addMessage } from './messages.js';
+import {
+  bodySchema,
+  createRecord,
+  findRecord,
+  newId,
+  now,
+  object,
+  paramsSchema,
+  patchRecord,
+  publicRecord,
+  publishEvent,
+  secret,
+  text,
+} from './core.js';
+
+const hash = (value: string) => createHash('sha256').update(value).digest('hex');
+
+async function widgetTenant(request: FastifyRequest): Promise<string> {
+  const key =
+    text(request.headers['x-public-key']) ||
+    text((request.query as { key?: string } | undefined)?.key);
+  if (!key.startsWith('pk_live_')) throw new ApiError('Public key required', 401, 'UNAUTHORIZED');
+  const rows = await db
+    .select({ id: tenants.id, allowedDomains: tenants.allowedDomains })
+    .from(tenants);
+  const tenant = rows.find((row) => `pk_live_${hash(row.id).slice(0, 16)}` === key);
+  if (!tenant) throw new ApiError('Invalid public key', 401, 'UNAUTHORIZED');
+  const origin = text(request.headers.origin);
+  if (origin && tenant.allowedDomains.length) {
+    let hostname = '';
+    try {
+      hostname = new URL(origin).hostname.toLowerCase();
+    } catch {
+      throw new ApiError('Invalid origin', 403);
+    }
+    if (
+      !tenant.allowedDomains.some(
+        (domain) => hostname === domain || hostname.endsWith(`.${domain}`)
+      )
+    )
+      throw new ApiError('Origin not allowed', 403);
+  }
+  return tenant.id;
+}
+
+function verifyVisitor(request: FastifyRequest, hashValue: unknown): void {
+  const bearer = text(request.headers.authorization).replace(/^Bearer\s+/i, '');
+  const provided = hash(bearer);
+  const expected = text(hashValue);
+  if (!bearer || !expected || !timingSafeEqual(Buffer.from(provided), Buffer.from(expected)))
+    throw new ApiError('Visitor token required', 401, 'UNAUTHORIZED');
+}
+
+export const chatWidgetRoutes: FastifyPluginAsync = async (app) => {
+  app.post(
+    '/v1/widget/conversations',
+    { schema: { body: bodySchema() } },
+    async (request, reply) => {
+      const tenant = await widgetTenant(request);
+      const body = object(request.body);
+      const contact = await createRecord(tenant, 'contacts', 'con', {
+        name: text(body.name) || 'Visitor',
+        email: text(body.email) || null,
+        phone: null,
+        external_id: text(body.external_id) || null,
+        identities: [],
+        attributes: {},
+        tags: [],
+        conversations_count: 1,
+        tickets_count: 0,
+        first_seen_at: now(),
+        last_seen_at: now(),
+      });
+      const visitorToken = secret('vis');
+      const conversation = await createRecord(tenant, 'conversations', 'cnv', {
+        contact_id: contact.id,
+        contact_name: contact.data.name,
+        channel: 'web',
+        status: 'open',
+        mode: 'ai',
+        agent_id: null,
+        agent_name: null,
+        assigned_user_id: null,
+        ticket_id: null,
+        priority: 'normal',
+        tags: [],
+        unread_count: 0,
+        last_message: '',
+        last_message_at: now(),
+        visitor_token_hash: hash(visitorToken),
+      });
+      await publishEvent(tenant, 'conversation.created', { id: conversation.id });
+      reply.code(201);
+      const { visitor_token_hash: _hidden, ...result } = publicRecord(conversation);
+      return { ...result, visitor_token: visitorToken };
+    }
+  );
+  app.post(
+    '/v1/widget/conversations/:id/messages',
+    { schema: { params: paramsSchema, body: bodySchema(['text']) } },
+    async (request, reply) => {
+      const tenant = await widgetTenant(request);
+      const conversation = await findRecord(
+        tenant,
+        'conversations',
+        (request.params as { id: string }).id
+      );
+      verifyVisitor(request, conversation.data.visitor_token_hash);
+      reply.code(201);
+      return addMessage(tenant, conversation.id, object(request.body), 'visitor', null);
+    }
+  );
+  app.post(
+    '/v1/widget/feedback',
+    { schema: { body: bodySchema(['title', 'body']) } },
+    async (request, reply) => {
+      const tenant = await widgetTenant(request);
+      const body = object(request.body);
+      const feedback = await createRecord(tenant, 'feedback', 'fb', {
+        title: text(body.title),
+        body: text(body.body),
+        votes: 0,
+      });
+      await publishEvent(tenant, 'feedback.created', { id: feedback.id });
+      reply.code(201);
+      return publicRecord(feedback);
+    }
+  );
+  app.post(
+    '/v1/widget/feedback/:id/vote',
+    { schema: { params: paramsSchema, body: bodySchema() } },
+    async (request) => {
+      const tenant = await widgetTenant(request);
+      const feedback = await findRecord(tenant, 'feedback', (request.params as { id: string }).id);
+      return publicRecord(
+        await patchRecord(feedback, { votes: Number(feedback.data.votes ?? 0) + 1 })
+      );
+    }
+  );
+  app.post(
+    '/v1/widget/updates/:id/reactions',
+    { schema: { params: paramsSchema, body: bodySchema(['reaction']) } },
+    async (request) => {
+      const tenant = await widgetTenant(request);
+      await publishEvent(tenant, 'widget.update.reaction', {
+        update_id: (request.params as { id: string }).id,
+        reaction: text(object(request.body).reaction),
+      });
+      return { ok: true };
+    }
+  );
+};

@@ -164,3 +164,99 @@ export const widgetSettings = pgTable('widgetSettings', {
   settings: jsonb('settings').$type<Record<string, unknown>>().notNull().default({}),
   updatedAt: updatedAt(),
 });
+
+// Tenant-scoped chat resources share a storage envelope while their public
+// contracts are validated by the routes. This keeps the initial API migration
+// small without mixing data between workspaces.
+export const chatRecords = pgTable(
+  'chat_records',
+  {
+    id: id(),
+    tenantId: text('tenant_id')
+      .notNull()
+      .references(() => tenants.id, { onDelete: 'cascade' }),
+    kind: text('kind').notNull(),
+    data: jsonb('data').$type<Record<string, unknown>>().notNull().default({}),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (table) => ({
+    tenantKindIdx: index('chat_records_tenant_kind_idx').on(
+      table.tenantId,
+      table.kind,
+      table.createdAt
+    ),
+  })
+);
+
+export const chatCounters = pgTable('chat_counters', {
+  tenantId: text('tenant_id')
+    .primaryKey()
+    .references(() => tenants.id, { onDelete: 'cascade' }),
+  nextTicketNumber: integer('next_ticket_number').notNull().default(1),
+});
+
+export const chatMessages = pgTable(
+  'chat_messages',
+  {
+    id: id(),
+    tenantId: text('tenant_id')
+      .notNull()
+      .references(() => tenants.id, { onDelete: 'cascade' }),
+    conversationId: text('conversation_id')
+      .notNull()
+      .references(() => chatRecords.id, { onDelete: 'cascade' }),
+    clientMsgId: text('client_msg_id'),
+    seq: integer('seq').notNull(),
+    senderType: text('sender_type').notNull(),
+    senderId: text('sender_id'),
+    contentType: text('content_type').notNull().default('text'),
+    text: text('text').notNull(),
+    status: text('status').notNull().default('sent'),
+    source: text('source').notNull().default('cloud'),
+    createdAt: createdAt(),
+  },
+  (table) => ({
+    seqUnique: uniqueIndex('chat_messages_conversation_seq_unique').on(
+      table.conversationId,
+      table.seq
+    ),
+    clientUnique: uniqueIndex('chat_messages_client_unique').on(
+      table.conversationId,
+      table.clientMsgId
+    ),
+  })
+);
+
+export const chatEvents = pgTable('chat_events', {
+  id: id(),
+  tenantId: text('tenant_id')
+    .notNull()
+    .references(() => tenants.id, { onDelete: 'cascade' }),
+  type: text('type').notNull(),
+  data: jsonb('data').$type<Record<string, unknown>>().notNull(),
+  createdAt: createdAt(),
+});
+
+export const chatWebhookDeliveries = pgTable(
+  'chat_webhook_deliveries',
+  {
+    id: id(),
+    tenantId: text('tenant_id')
+      .notNull()
+      .references(() => tenants.id, { onDelete: 'cascade' }),
+    webhookId: text('webhook_id')
+      .notNull()
+      .references(() => chatRecords.id, { onDelete: 'cascade' }),
+    eventId: text('event_id')
+      .notNull()
+      .references(() => chatEvents.id, { onDelete: 'cascade' }),
+    status: text('status').notNull().default('pending'),
+    attempts: integer('attempts').notNull().default(0),
+    nextAttemptAt: timestamp('next_attempt_at', { mode: 'date' }).notNull().defaultNow(),
+    lastResponse: text('last_response'),
+  },
+  (table) => ({
+    dueIdx: index('chat_webhook_deliveries_due_idx').on(table.status, table.nextAttemptAt),
+  })
+);
