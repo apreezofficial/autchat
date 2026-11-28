@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { track } from '@/lib/api';
 import { Glyph } from '../showcase/ui';
 import { HELP, ICONS, IDEAS, REACTIONS, UPDATES, reply, type Idea, type Update } from './data';
 import './widget.css';
@@ -169,7 +170,11 @@ export default function ChatWidget() {
     setLoaded(true);
     setTab('messages');
     setDetail({ kind: 'conv', id });
-    if (text) scheduleReply(id, text);
+    track('POST', '/widget/conversations', {});
+    if (text) {
+      track('POST', `/widget/conversations/${id}/messages`, { client_msg_id: id, text });
+      scheduleReply(id, text);
+    }
   }
 
   function send(e: FormEvent) {
@@ -189,6 +194,10 @@ export default function ChatWidget() {
           : c
       )
     );
+    track('POST', `/widget/conversations/${activeConv.id}/messages`, {
+      client_msg_id: `m${uid}`,
+      text: t,
+    });
     scheduleReply(activeConv.id, t);
   }
 
@@ -206,11 +215,13 @@ export default function ChatWidget() {
       },
       ...all,
     ]);
+    track('POST', '/widget/feedback', { title: form.title.trim(), body: form.body.trim() });
     setForm({ title: '', body: '' });
     setDetail(null);
   }
 
   function react(id: string, i: number) {
+    track('POST', `/widget/updates/${id}/reactions`, { reaction: REACTIONS[i] });
     setPicked((p) => {
       const cur = p[id] ?? [];
       return { ...p, [id]: cur.includes(i) ? cur.filter((x) => x !== i) : [...cur, i] };
@@ -568,7 +579,10 @@ export default function ChatWidget() {
               className={`cw-vote${voted[i.id] ? ' on' : ''}`}
               aria-pressed={!!voted[i.id]}
               aria-label={`Upvote ${i.title}`}
-              onClick={() => setVoted((v) => ({ ...v, [i.id]: !v[i.id] }))}
+              onClick={() => {
+                setVoted((v) => ({ ...v, [i.id]: !v[i.id] }));
+                track('POST', `/widget/feedback/${i.id}/vote`);
+              }}
             >
               <Glyph d={ICONS.up} size={13} />
               <b>{i.votes + (voted[i.id] ? 1 : 0)}</b>

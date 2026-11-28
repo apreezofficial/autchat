@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { api, ApiError, type AuthResult } from '@/lib/api';
 import { getLastUsed, setLastUsed, type Method } from '@/lib/lastUsed';
+import { homeRoute } from '@/lib/session';
 import OAuthButtons from './OAuthButtons';
 import AuthShell from './auth/AuthShell';
 
@@ -28,6 +29,7 @@ export default function AuthFlow({ mode }: { mode: 'login' | 'register' }) {
 
   useEffect(() => {
     setLast(getLastUsed());
+    sessionStorage.setItem('autchat_intent', mode);
     const c = sessionStorage.getItem(MFA_KEY); // set by the magic link page when MFA is needed
     if (c) {
       sessionStorage.removeItem(MFA_KEY);
@@ -53,13 +55,14 @@ export default function AuthFlow({ mode }: { mode: 'login' | 'register' }) {
       return;
     }
     setLastUsed('email');
-    router.push('/dashboard');
+    router.push(homeRoute());
   }
 
   async function sendCode(e?: FormEvent) {
     e?.preventDefault();
     setError('');
     if (mode === 'register' && !accept) return setError('Please accept the terms to continue.');
+    if (mode === 'register') sessionStorage.setItem('autchat_company', form.tenant_name);
     setLoading(true);
     try {
       const r =
@@ -103,7 +106,7 @@ export default function AuthFlow({ mode }: { mode: 'login' | 'register' }) {
     try {
       await api.verifyMfa({ challenge_token: challenge, method: mfaMethod, code });
       setLastUsed('email');
-      router.push('/dashboard');
+      router.push(homeRoute());
     } catch (err) {
       fail(err);
     } finally {

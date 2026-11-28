@@ -4,6 +4,7 @@ import { Suspense, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { api, ApiError } from '@/lib/api';
 import { setLastUsed } from '@/lib/lastUsed';
+import { homeRoute } from '@/lib/session';
 import { MFA_KEY } from '@/components/AuthFlow';
 import AuthShell from '@/components/auth/AuthShell';
 
@@ -25,7 +26,7 @@ function Verify() {
           return;
         }
         setLastUsed('email');
-        router.replace('/dashboard');
+        router.replace(homeRoute());
       })
       .catch((e) =>
         setError(e instanceof ApiError ? e.message : 'This link is invalid or has expired.')
