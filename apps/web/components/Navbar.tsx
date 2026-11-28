@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { MENUS } from '@/lib/nav';
 import Icon from './Icon';
+import MobileMenu from './MobileMenu';
 import './navbar.css';
 
 function Logo() {
@@ -209,39 +210,7 @@ export default function Navbar() {
         </div>
       </div>
 
-      <div className={`nb-mobile${mobile ? ' open' : ''}`}>
-        <Link href="/pricing" className="top" onClick={close}>
-          Pricing
-        </Link>
-        {MENUS.map((m) => (
-          <details key={m.id}>
-            <summary>
-              {m.label}
-              <Icon name="chevron" size={18} />
-            </summary>
-            {m.categories.map((c) => (
-              <div key={c.label}>
-                <p className="m-cat">{c.label}</p>
-                {c.groups
-                  .flatMap((g) => g.items)
-                  .map((it) => (
-                    <Link key={it.href} href={it.href} className="m-link" onClick={close}>
-                      {it.title}
-                    </Link>
-                  ))}
-              </div>
-            ))}
-          </details>
-        ))}
-        <div className="m-row">
-          <Link href="/login" className="btn btn-secondary on-dark btn-sm nb-ask" onClick={close}>
-            Log in
-          </Link>
-          <Link href="/register" className="btn btn-primary btn-sm" onClick={close}>
-            Get started
-          </Link>
-        </div>
-      </div>
+      <MobileMenu open={mobile} onClose={() => setMobile(false)} />
     </header>
   );
 }

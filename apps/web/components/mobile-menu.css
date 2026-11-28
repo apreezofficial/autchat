@@ -1,0 +1,257 @@
+/* Full-screen mobile menu (drill-down). Hidden on desktop widths. */
+.mm {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  display: flex;
+  flex-direction: column;
+  background: var(--c-black);
+  color: #fff;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(8px);
+  transition:
+    opacity 0.18s var(--ease-out),
+    transform 0.18s var(--ease-out),
+    visibility 0.18s;
+}
+.mm.open {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+@media (min-width: 1024px) {
+  .mm {
+    display: none;
+  }
+}
+
+.mm-top {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 72px;
+  padding: 0 var(--gutter);
+}
+.mm-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 19px;
+  font-weight: 700;
+}
+.mm-x {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-right: -8px;
+  border-radius: 12px;
+  color: #fff;
+}
+.mm-x:hover {
+  background: rgb(255 255 255 / 0.1);
+}
+
+.mm-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 8px var(--gutter) 28px;
+  animation: mm-in 0.2s var(--ease-out);
+}
+@keyframes mm-in {
+  from {
+    opacity: 0;
+    transform: translateX(10px);
+  }
+}
+.mm-body hr {
+  border: 0;
+  height: 1px;
+  margin: 14px 0;
+  background: #2c2c2f;
+}
+.mm-label {
+  margin: 18px 0 6px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--c-stone);
+  opacity: 0.75;
+}
+.mm-group + .mm-group {
+  margin-top: 12px;
+  padding-top: 6px;
+  border-top: 1px solid #2c2c2f;
+}
+
+.mm-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 56px;
+  padding: 0;
+  font-size: 18px;
+  font-weight: 500;
+  text-align: left;
+  color: #fff;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.mm-row span {
+  flex: 1;
+}
+.mm-row > svg:last-child {
+  color: var(--c-stone);
+  opacity: 0.7;
+  transform: rotate(-90deg);
+  flex: none;
+}
+.mm-row.plain {
+  font-size: 20px;
+}
+.mm-row:active {
+  opacity: 0.7;
+}
+
+.mm-back {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 0;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--c-stone);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.mm-back svg {
+  transform: rotate(90deg);
+}
+.mm-back:hover {
+  color: #fff;
+}
+
+.mm-item {
+  display: block;
+  padding: 12px 0;
+}
+.mm-item strong {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 18px;
+  font-weight: 600;
+}
+.mm-item em {
+  padding: 2px 9px;
+  border-radius: 8px;
+  background: rgb(188 198 88 / 0.16);
+  color: var(--c-lime);
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 600;
+}
+.mm-item span {
+  display: block;
+  margin-top: 4px;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--c-stone);
+  opacity: 0.8;
+}
+.mm-item:active strong {
+  color: var(--c-blue);
+}
+
+.mm-promo {
+  margin-top: 26px;
+  padding: 20px;
+  border-radius: 20px;
+  background: var(--c-blue);
+  box-shadow: 0 14px 30px rgb(29 113 234 / 0.25);
+}
+.mm-promo .eyebrow {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  opacity: 0.85;
+}
+.mm-promo h3 {
+  margin: 18px 0 8px;
+  font-size: 22px;
+  line-height: 1.2;
+  font-weight: 600;
+}
+.mm-promo p {
+  margin: 0 0 18px;
+  font-size: 15px;
+  line-height: 1.45;
+  opacity: 0.85;
+}
+.mm-promo .go {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 48px;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--c-black);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.mm-foot {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px var(--gutter) calc(12px + env(safe-area-inset-bottom));
+  border-top: 1px solid #2c2c2f;
+  background: var(--c-black);
+}
+.mm-lang {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  font-size: 16px;
+  font-weight: 600;
+}
+.mm-lang > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.mm-login {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 600;
+}
+.mm-login:hover {
+  color: var(--c-stone);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mm,
+  .mm-body {
+    transition: none;
+    animation: none;
+  }
+}
+
+/* the help widget launcher must not float over the open menu */
+[data-menu-open] .cw-root {
+  display: none;
+}

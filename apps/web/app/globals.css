@@ -488,3 +488,20 @@ button {
     opacity: 1;
   }
 }
+
+/* hero headline: lines wrap on phones, stay on one line from tablet up */
+.hero h1 .ph-line {
+  display: block;
+  white-space: normal;
+  text-wrap: balance;
+}
+@media (min-width: 640px) {
+  .hero h1 .ph-line {
+    white-space: pre;
+  }
+}
+@media (max-width: 639px) {
+  .hero h1 {
+    font-size: clamp(2rem, 9vw, 2.5rem);
+  }
+}

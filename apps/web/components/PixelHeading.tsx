@@ -29,7 +29,7 @@ export default function PixelHeading({ lines }: { lines: string[] }) {
       tx.style.opacity = '1';
       cv.style.display = 'none';
     };
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || window.innerWidth < 640) {
       reveal();
       return;
     }
@@ -148,7 +148,7 @@ export default function PixelHeading({ lines }: { lines: string[] }) {
         style={{ animation: 'pixel-fallback 0.01s 3.2s forwards' }}
       >
         {lines.map((l) => (
-          <span key={l} data-line style={{ display: 'block', whiteSpace: 'pre' }}>
+          <span key={l} data-line className="ph-line">
             <span data-w style={{ display: 'inline-block' }}>
               {l}
             </span>
