@@ -1310,3 +1310,39 @@ a.mk-card {
     transition: none;
   }
 }
+.mk-chips {
+  list-style: none;
+  margin: 22px 0 14px;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.mk-chips a {
+  display: inline-block;
+  padding: 9px 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  font-weight: 600;
+  color: var(--c-black);
+  text-decoration: none;
+  transition:
+    border-color 0.15s,
+    transform 0.15s;
+}
+.mk-chips a:hover {
+  border-color: var(--c-blue);
+  transform: translateY(-1px);
+}
+.mk-more {
+  font-weight: 700;
+  color: var(--brand-ink, var(--c-blue));
+  text-decoration: none;
+}
+.mk-more::after {
+  content: ' →';
+}
+.mk-more:hover {
+  text-decoration: underline;
+}
