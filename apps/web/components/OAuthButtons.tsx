@@ -22,11 +22,19 @@ export default function OAuthButtons({ lastUsed }: { lastUsed: Method | null }) 
     setError('');
     setBusy(p);
     try {
-      const redirectUri = `${window.location.origin}/auth/callback/${p}`;
-      const r = await api.oauthAuthorize(p, redirectUri);
-      if (r.code_verifier) sessionStorage.setItem(`oauth_verifier_${p}`, r.code_verifier);
-      sessionStorage.setItem(`oauth_state_${p}`, r.state);
-      window.location.href = r.authorization_url;
+      const returnTo = new URLSearchParams(window.location.search).get('returnTo');
+      if (returnTo?.startsWith('/') && !returnTo.startsWith('//')) {
+        sessionStorage.setItem('autchat_oauth_return_to', returnTo);
+      }
+      // Better Auth owns state, PKCE and the provider callback. Its social
+      // sign-in endpoint returns the provider authorization URL in `url`.
+      const callbackURL = `${window.location.origin}/auth/callback?provider=${p}`;
+      const r = await api.post<{ url: string }>('/auth/sign-in/social', {
+        provider: p,
+        callbackURL,
+      });
+      if (!r.url) throw new Error('No authorization URL returned.');
+      window.location.href = r.url;
     } catch (e) {
       setError(e instanceof ApiError ? e.message : 'Something went wrong.');
       setBusy(null);
