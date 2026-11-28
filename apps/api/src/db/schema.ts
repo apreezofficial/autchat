@@ -60,6 +60,7 @@ export const accounts = pgTable(
     refreshTokenExpiresAt: timestamp('refreshTokenExpiresAt', { mode: 'date' }),
     scope: text('scope'),
     idToken: text('idToken'),
+    password: text('password'),
     userId: text('userId')
       .notNull()
       .references(() => users.id, { onDelete: 'cascade' }),
