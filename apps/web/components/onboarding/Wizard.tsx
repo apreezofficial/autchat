@@ -180,7 +180,7 @@ function Illo({ src }: { src: string }) {
       </svg>
     );
   // eslint-disable-next-line @next/next/no-img-element
-  return <img src={src} alt="" width={220} onError={() => setOk(false)} />;
+  return <img src={src} alt="" width={360} onError={() => setOk(false)} />;
 }
 
 export default function Wizard() {
