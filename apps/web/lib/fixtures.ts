@@ -488,6 +488,15 @@ export function mock(
   if (/^\/auth\/oauth\/[a-z]+\/callback$/.test(path))
     return ok({ ...tokens(), is_new_user: false });
   if (path === '/auth/logout') return ok({ ok: true });
+  // Better Auth's browser redirect flow: the real API returns the provider URL.
+  // In bypass mode, send the browser straight to our callback page.
+  if (path === '/auth/sign-in/social') {
+    const provider = b.provider === 'github' ? 'github' : 'google';
+    return ok({
+      url: `${typeof window !== 'undefined' ? window.location.origin : ''}/auth/callback?provider=${provider}`,
+      redirect: true,
+    });
+  }
 
   // ----- me
   if (path === '/me') {
