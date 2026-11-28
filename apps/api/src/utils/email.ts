@@ -1,3 +1,4 @@
+import { AsyncLocalStorage } from 'node:async_hooks';
 import { ApiError } from './apiError.js';
 
 type OtpPurpose = 'sign-in' | 'email-verification' | 'forget-password' | 'change-email';
@@ -8,6 +9,16 @@ type Message = {
   html: string;
   replyTo?: string;
 };
+
+const delivery = new AsyncLocalStorage<{ failed?: ApiError }>();
+
+// Better Auth can log and swallow email callback errors. Preserve them for the caller.
+export async function withEmailDelivery<T>(run: () => Promise<T>): Promise<T> {
+  const result: { failed?: ApiError } = {};
+  const value = await delivery.run(result, run);
+  if (result.failed) throw result.failed;
+  return value;
+}
 
 function escapeHtml(value: string) {
   return value.replace(
@@ -49,7 +60,18 @@ async function sendMail(message: Message, preview: () => void, idempotencyKey?: 
       }),
       signal: AbortSignal.timeout(8_000),
     });
-    if (!response.ok) throw new Error('SendByte rejected the email');
+    if (!response.ok) {
+      const details = (await response.json().catch(() => null)) as {
+        error?: { code?: unknown };
+      } | null;
+      const hint = details?.error?.code;
+      console.warn('[Email] SendByte rejected request', {
+        status: response.status,
+        providerCode:
+          typeof hint === 'string' && /^[a-z0-9_]{1,64}$/i.test(hint) ? hint : undefined,
+      });
+      throw new Error('SendByte rejected the email');
+    }
     const result = (await response.json()) as { id?: string };
     if (typeof result?.id !== 'string' || !result.id)
       throw new Error('SendByte did not return an email ID');
@@ -88,7 +110,11 @@ export async function sendOtpEmail(
       console.log(`[Email] ${type} code for ${to}: ${otp}`);
       if (magicLink) console.log(`[Email] Magic link for ${to}: ${magicLink}`);
     }
-  );
+  ).catch((error: ApiError) => {
+    const current = delivery.getStore();
+    if (!current) throw error;
+    current.failed = error;
+  });
 }
 
 /**
