@@ -110,7 +110,7 @@ export default function InboxView() {
     show('Conversation resolved. A satisfaction survey was sent.');
   }
 
-  const dot = (c: Conv) => (c.resolved ? '#94a3b8' : c.handler === 'ai' ? '#16a34a' : c.waiting ? '#f59e0b' : 'var(--brand)');
+  const dot = (c: Conv) => (c.resolved ? 'var(--c-stone)' : c.handler === 'ai' ? 'var(--c-lime)' : c.waiting ? 'var(--c-orange)' : 'var(--brand)');
 
   return (
     <div className={`sc-inbox${card ? ' has-card' : ''}`}>
@@ -134,7 +134,7 @@ export default function InboxView() {
           })}
           {!visible.length && <li className="sc-empty">No conversations match.</li>}
         </ul>
-        <p className="sc-legend"><i style={{ background: '#16a34a' }} />AI handling <i style={{ background: 'var(--brand)' }} />You <i style={{ background: '#f59e0b' }} />Waiting <i style={{ background: '#94a3b8' }} />Resolved</p>
+        <p className="sc-legend"><i style={{ background: 'var(--c-lime)' }} />AI handling <i style={{ background: 'var(--brand)' }} />You <i style={{ background: 'var(--c-orange)' }} />Waiting <i style={{ background: 'var(--c-stone)' }} />Resolved</p>
       </aside>
 
       <section className="sc-thread" aria-label="Conversation">

@@ -3,30 +3,37 @@
 @property --pill-tint { syntax: '<percentage>'; inherits: false; initial-value: 2%; }
 
 :root {
-  --ink: #0a0c10;
+  /* ----- color theme: five palette colors + black. Re-theme by editing these. ----- */
+  --c-black: #141415;
+  --c-stone: #cac7c5;
+  --c-blue: #386fe2;
+  --c-orange: #c95331;
+  --c-lime: #bec668;
+
+  --ink: var(--c-black);
   --surface: #fff;
-  --stroke: #e4e4e7;
-  --orbit: #1e56ff;
+  --stroke: #e6e3e0;
+  --orbit: var(--c-blue);
   --paper: #fff;
   --gutter: clamp(20px, 2.8vw, 40px);
   --header-h: 81px;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 
-  /* ----- color theme: change these to re-theme the site ----- */
-  --brand: #1e56ff;
-  --brand-600: #1747d6;
-  --brand-soft: #eaf0ff;
-  --brand-ink: #11308f;
-  --accent: #8a6bff;
-  --ok: #16a34a;
-  --ok-soft: #e4f6ea;
-  --warn: #f59e0b;
-  --warn-soft: #fff4de;
-  --danger: #dc2626;
-  --muted: #6b7280;
-  --line: #e6e8ee;
+  --brand: var(--c-blue);
+  --brand-600: #2d5cc4;
+  --brand-soft: #e8effc;
+  --brand-ink: #1c3f8f;
+  --accent: var(--c-orange);
+  --lime: var(--c-lime);
+  --ok: #66701b;
+  --ok-soft: #f1f3d9;
+  --warn: var(--c-orange);
+  --warn-soft: #fbebe5;
+  --danger: #b3261e;
+  --muted: #6b6a68;
+  --line: #e6e3e0;
   --panel: #ffffff;
-  --bg-soft: #f6f7fb;
+  --bg-soft: #f6f5f3;
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
@@ -44,7 +51,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 
 /* ---------- pills: spinning conic border, brightens on hover ---------- */
 .pill-stroke {
-  --pill: #3960f9;
+  --pill: var(--c-blue);
   --pill-from: 332deg;
   display: inline-flex;
   align-items: center;
@@ -77,15 +84,15 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .start-ring {
   display: block; padding: 1px; border-radius: 9999px;
   background-image:
-    linear-gradient(181.12deg, #ff2f2f99 3.6%, #ef7b1699 36.9%, #8a43e199 68.49%, #d511fd99 96.4%),
-    linear-gradient(150.84deg, #dc8fff 15.57%, var(--orbit) 36.08%, #89f4d8 63.38%, var(--orbit) 83.94%);
+    linear-gradient(181deg, rgb(201 83 49 / 0.6) 4%, rgb(190 198 104 / 0.6) 96%),
+    linear-gradient(150deg, #bec668 15%, #386fe2 36%, #c95331 64%, #386fe2 84%);
 }
 .btn-in {
   position: relative; display: flex; align-items: center; height: 36px; padding: 0 20px; overflow: clip;
-  border: 1px solid #3c3655; border-radius: 9999px; background: #1c1c1c; color: var(--paper);
+  border: 1px solid #36363a; border-radius: 9999px; background: var(--c-black); color: var(--paper);
   box-shadow: 0 0 0 0.5px rgb(255 255 255 / 0.24); transition: background-color 0.15s;
 }
-.pill-wrap:hover .btn-in { background: #262626; }
+.pill-wrap:hover .btn-in { background: #2b2b2e; }
 .btn-in .glow {
   position: absolute; top: 3.5px; right: 4px; height: 26px; width: 142px; border-radius: 9999px; opacity: 0.6; filter: blur(7.9px);
   background: linear-gradient(to right, color-mix(in srgb, var(--orbit) 80%, transparent), transparent);

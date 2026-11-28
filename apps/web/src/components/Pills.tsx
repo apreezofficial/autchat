@@ -7,7 +7,7 @@ type Props = { href: string; children: ReactNode; className?: string; onClick?: 
 export function OutlinePill({ href, children, className = '', onClick }: Props) {
   return (
     <Link href={href} onClick={onClick} className={`pill-stroke outline ${className}`}
-      style={{ '--pill': '#3960f9', '--pill-from': '332deg' } as CSSProperties}>
+      style={{ '--pill': 'var(--c-blue)', '--pill-from': '332deg' } as CSSProperties}>
       {children}
     </Link>
   );

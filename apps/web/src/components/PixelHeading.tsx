@@ -2,11 +2,11 @@
 
 import { useEffect, useRef } from 'react';
 
-// Heading that assembles from blue dot-matrix pixels (left to right, with noise), then crossfades into real text.
+// Heading that assembles from dot-matrix pixels in the brand palette (left to right, with noise), then crossfades into real text.
 // Real text is in the DOM from the start (SEO, screen readers); a CSS fallback reveals it if JS never runs.
 const PALETTE = [
-  ...Array(10).fill('#1e56ff'), ...Array(8).fill('#3960f9'), ...Array(6).fill('#5b86ff'),
-  ...Array(3).fill('#0a1a8c'), '#dc8fff', '#89f4d8', '#c9d6ff',
+  ...Array(12).fill('#386fe2'), ...Array(6).fill('#5b8be8'), ...Array(4).fill('#2a56b8'),
+  ...Array(3).fill('#c95331'), ...Array(3).fill('#bec668'), '#cac7c5',
 ];
 
 type Pixel = { x: number; y: number; t0: number; t1: number; color: string; size: number };

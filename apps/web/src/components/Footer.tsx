@@ -3,7 +3,7 @@ import { MENUS } from '@/lib/nav';
 
 export default function Footer() {
   return (
-    <footer style={{ background: '#000', color: '#fff', padding: '56px var(--gutter) 40px' }}>
+    <footer style={{ background: 'var(--c-black)', color: '#fff', padding: '56px var(--gutter) 40px' }}>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 32, maxWidth: 1200, margin: '0 auto' }}>
         {MENUS.map((m) => (
           <div key={m.id}>

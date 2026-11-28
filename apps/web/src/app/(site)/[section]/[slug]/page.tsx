@@ -35,7 +35,7 @@ export default async function MarketingPage({ params }: { params: Promise<{ sect
         <OutlinePill href="/company/contact">Talk to us</OutlinePill>
       </div>
       <div style={{ height: 340, borderRadius: 24, border: '1px solid var(--stroke)',
-        backgroundImage: `url(/images/pages/${section}.png), linear-gradient(135deg, #0b0b0f, #1b1640)`, backgroundSize: 'cover', backgroundPosition: 'center' }} role="img" aria-label="" />
+        backgroundImage: `url(/images/pages/${section}.png), linear-gradient(135deg, #141415, #1f2a44)`, backgroundSize: 'cover', backgroundPosition: 'center' }} role="img" aria-label="" />
       <p style={{ margin: '40px 0 0', maxWidth: 640, fontSize: 17, lineHeight: 1.6, color: 'rgb(10 12 16 / 0.7)' }}>
         Full details for {item.title} are coming soon.
       </p>

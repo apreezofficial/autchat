@@ -1,6 +1,6 @@
 /* Dark mega-menu navbar */
-.nb { position: sticky; top: 0; z-index: 50; background: #000; color: #fff; border-top: 3px solid transparent;
-  border-image: linear-gradient(90deg, #1e56ff, #8a43e1, #ff2f2f) 1; }
+.nb { position: sticky; top: 0; z-index: 50; background: var(--c-black); color: #fff; border-top: 3px solid transparent;
+  border-image: linear-gradient(90deg, #386fe2, #c95331, #bec668) 1; }
 .nb-in { position: relative; z-index: 3; display: flex; align-items: center; gap: 28px; height: 72px; padding: 0 var(--gutter); }
 .nb-brand { display: flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 700; letter-spacing: 0.02em; }
 .nb-menu { display: flex; align-items: center; gap: 6px; list-style: none; margin: 0 auto 0 8px; padding: 0; }
@@ -18,12 +18,12 @@
 
 /* "Ask AI" pill: same spinning conic border as the site pills, on a dark fill */
 .pill-stroke.on-dark {
-  --pill: #8a6bff; --pill-from: 322deg; color: #fff; height: 42px; gap: 8px;
+  --pill: #5b8be8; --pill-from: 322deg; color: #fff; height: 42px; gap: 8px;
   background:
     linear-gradient(color-mix(in srgb, var(--pill) var(--pill-tint), transparent), color-mix(in srgb, var(--pill) var(--pill-tint), transparent)) padding-box,
-    linear-gradient(#08080c, #08080c) padding-box,
+    linear-gradient(#141415, #141415) padding-box,
     conic-gradient(from calc(var(--pill-from) + var(--pill-spin)) at 50% 50%, transparent, color-mix(in srgb, var(--pill) var(--pill-strength), transparent)) border-box,
-    linear-gradient(#08080c, #08080c) border-box;
+    linear-gradient(#141415, #141415) border-box;
 }
 
 .nb-burger { display: none; width: 44px; height: 44px; align-items: center; justify-content: center; border-radius: 12px; color: #fff; }
@@ -44,22 +44,22 @@
 .nb-panel { z-index: 2; position: absolute; left: var(--gutter); right: var(--gutter); top: 100%; margin-top: 2px; visibility: hidden; opacity: 0; transform: translateY(-6px);
   transition: opacity 0.2s var(--ease-out), transform 0.2s var(--ease-out), visibility 0.2s; }
 .nb-panel.open { visibility: visible; opacity: 1; transform: none; }
-.nb-box { display: grid; grid-template-columns: 340px 1fr 380px; gap: 0; padding: 16px; background: #0b0b0f; border: 1px solid #24242b; border-radius: 24px;
+.nb-box { display: grid; grid-template-columns: 340px 1fr 380px; gap: 0; padding: 16px; background: #1a1a1c; border: 1px solid #2c2c2f; border-radius: 24px;
   box-shadow: 0 40px 80px rgb(0 0 0 / 0.6); min-height: 440px; }
-.nb-cats { display: flex; flex-direction: column; gap: 4px; padding-right: 16px; border-right: 1px solid #24242b; }
+.nb-cats { display: flex; flex-direction: column; gap: 4px; padding-right: 16px; border-right: 1px solid #2c2c2f; }
 .nb-cat { display: flex; align-items: center; gap: 14px; height: 52px; padding: 0 18px; border-radius: 14px; font-size: 16px; color: rgb(255 255 255 / 0.7); text-align: left; transition: background-color 0.15s, color 0.15s; }
 .nb-cat:hover { color: #fff; }
-.nb-cat[aria-selected='true'] { background: #1c1c22; color: #fff; }
+.nb-cat[aria-selected='true'] { background: #262629; color: #fff; }
 .nb-items { padding: 8px 32px; overflow: hidden; }
-.nb-group + .nb-group { margin-top: 24px; padding-top: 24px; border-top: 1px solid #24242b; }
+.nb-group + .nb-group { margin-top: 24px; padding-top: 24px; border-top: 1px solid #2c2c2f; }
 .nb-glabel { margin: 0 0 14px; font-size: 13px; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; color: rgb(255 255 255 / 0.55); }
 .nb-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px 32px; }
 .nb-item { display: block; padding: 4px 0; border-radius: 10px; transition: opacity 0.2s; }
 .nb-grid:hover .nb-item:not(:hover) { opacity: 0.55; }
 .nb-item strong { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 600; }
 .nb-item span.d { display: block; margin-top: 6px; font-size: 15px; line-height: 1.5; color: rgb(255 255 255 / 0.6); }
-.nb-badge { padding: 2px 9px; border-radius: 8px; background: #2a2547; color: #a99cff; font-size: 12px; font-weight: 600; }
-.nb-promo { display: flex; flex-direction: column; padding: 20px; border-radius: 20px; background: #16161b; color: #fff; }
+.nb-badge { padding: 2px 9px; border-radius: 8px; background: rgb(190 198 104 / 0.16); color: #bec668; font-size: 12px; font-weight: 600; }
+.nb-promo { display: flex; flex-direction: column; padding: 20px; border-radius: 20px; background: #212123; color: #fff; }
 .nb-promo-top { display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 600; letter-spacing: 0.03em; }
 .nb-promo-img { flex: 1; min-height: 170px; margin: 8px 0 14px; background-size: contain, cover; background-position: center; background-repeat: no-repeat; border-radius: 14px; }
 .nb-promo h3 { margin: 0 0 8px; font-size: 22px; line-height: 1.25; font-weight: 500; }
@@ -68,13 +68,13 @@
 .nb-promo a.btn:hover { background: #e8e8ee; }
 
 /* mobile */
-.nb-mobile { display: none; background: #000; border-top: 1px solid #24242b; padding: 8px var(--gutter) 24px; max-height: calc(100svh - 75px); overflow-y: auto; }
-.nb-mobile details { border-bottom: 1px solid #24242b; }
+.nb-mobile { display: none; background: var(--c-black); border-top: 1px solid #2c2c2f; padding: 8px var(--gutter) 24px; max-height: calc(100svh - 75px); overflow-y: auto; }
+.nb-mobile details { border-bottom: 1px solid #2c2c2f; }
 .nb-mobile summary { display: flex; align-items: center; justify-content: space-between; padding: 16px 0; font-size: 17px; font-weight: 500; cursor: pointer; list-style: none; }
 .nb-mobile summary::-webkit-details-marker { display: none; }
 .nb-mobile .m-cat { margin: 4px 0 8px; font-size: 12px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: rgb(255 255 255 / 0.45); }
 .nb-mobile .m-link { display: block; padding: 10px 0; font-size: 16px; color: rgb(255 255 255 / 0.85); }
-.nb-mobile a.top { display: block; padding: 16px 0; font-size: 17px; font-weight: 500; border-bottom: 1px solid #24242b; }
+.nb-mobile a.top { display: block; padding: 16px 0; font-size: 17px; font-weight: 500; border-bottom: 1px solid #2c2c2f; }
 .nb-mobile .m-row { display: flex; gap: 10px; margin-top: 20px; }
 
 @media (max-width: 1100px) { .nb-box { grid-template-columns: 280px 1fr 320px; } }
