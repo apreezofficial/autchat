@@ -114,12 +114,6 @@ importers:
         specifier: ^5.6.0
         version: 5.9.3
 
-  packages/platform:
-    devDependencies:
-      typescript:
-        specifier: ^6
-        version: 6.0.3
-
   packages/types: {}
 
   packages/ui:
