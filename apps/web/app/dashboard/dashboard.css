@@ -610,3 +610,76 @@
     display: none;
   }
 }
+
+/* notifications prompt and install */
+.db-ask {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0 auto 16px;
+  max-width: 1180px;
+  padding: 14px 16px;
+  background: #fff;
+  border: 1px solid #c9d6ef;
+  border-radius: 14px;
+  box-shadow: 0 0 0 3px var(--brand-soft);
+}
+.db-ask .ic {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--c-blue);
+  color: #fff;
+}
+.db-ask .t {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.db-ask small {
+  color: var(--muted);
+}
+.db-note.ok {
+  max-width: 1180px;
+  margin: 0 auto 16px;
+}
+.db-muted {
+  margin: 0;
+  color: var(--muted);
+}
+.db-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.pwa-install {
+  position: relative;
+  display: inline-flex;
+}
+.pwa-tip {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 10;
+  width: 240px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--c-black);
+  color: #fff;
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+@media (max-width: 700px) {
+  .db-ask {
+    flex-wrap: wrap;
+  }
+  .db-ask .t {
+    flex-basis: calc(100% - 60px);
+  }
+}

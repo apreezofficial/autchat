@@ -5,6 +5,8 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
 import { api } from '@/lib/api';
 import { clearSession, useSession } from '@/lib/session';
+import InstallButton from '../pwa/InstallButton';
+import NotificationsPrompt from '../pwa/NotificationsPrompt';
 import { Glyph } from '../showcase/ui';
 import { ICONS } from '../widget/data';
 
@@ -140,6 +142,7 @@ export default function Shell({ children }: { children: ReactNode }) {
             <Glyph d="M4 8h16 M4 16h16" size={20} />
           </button>
           <span className="spacer" />
+          <InstallButton />
           <span className="db-user">
             <span className="av">{session.user.name[0]}</span>
             {session.user.email}
@@ -148,7 +151,10 @@ export default function Shell({ children }: { children: ReactNode }) {
             Log out
           </button>
         </header>
-        <main>{children}</main>
+        <main>
+          <NotificationsPrompt />
+          {children}
+        </main>
       </div>
     </div>
   );
