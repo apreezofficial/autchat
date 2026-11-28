@@ -88,6 +88,14 @@ export default function ChatWidget() {
 
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
   useEffect(() => {
+    const openIt = () => {
+      setOpen(true);
+      setUnread(0);
+    };
+    window.addEventListener('autchat:open-widget', openIt);
+    return () => window.removeEventListener('autchat:open-widget', openIt);
+  }, []);
+  useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setOpen(false);
     };

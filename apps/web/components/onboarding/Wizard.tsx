@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import { api, ApiError } from '@/lib/api';
 import { setSession, useSession } from '@/lib/session';
@@ -72,6 +72,17 @@ const CHANNEL_OPTS: Opt[] = [
   { id: 'instagram', label: 'Instagram', ch: 'instagram' },
   { id: 'mobile', label: 'Mobile app' },
 ];
+
+const CHANNEL_NOTE: Record<string, string> = {
+  web: 'Always on',
+  whatsapp: 'Business account',
+  telegram: 'Connect a bot',
+  email: 'Your support inbox',
+  sms: 'Text your customers',
+  messenger: 'Facebook page',
+  instagram: 'Direct messages',
+  mobile: 'iOS, Android, React Native',
+};
 
 const COLORS = ['#1d71ea', '#d94821', '#bcc658', '#141415', '#8a6bff'];
 const STEPS = [
@@ -147,7 +158,7 @@ export default function Wizard() {
   const [copied, setCopied] = useState(false);
   const [check, setCheck] = useState<'idle' | 'checking' | 'live' | 'waiting'>('idle');
   const [sent, setSent] = useState(false);
-  const ready = useRef(false);
+  const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
     if (session === null) router.replace('/login');
@@ -168,11 +179,11 @@ export default function Wizard() {
     } catch {
       /* ignore */
     }
-    ready.current = true;
+    setHydrated(true);
   }, []);
   useEffect(() => {
-    if (ready.current) sessionStorage.setItem(KEY, JSON.stringify({ step, d }));
-  }, [step, d]);
+    if (hydrated) sessionStorage.setItem(KEY, JSON.stringify({ step, d }));
+  }, [step, d, hydrated]);
   useEffect(() => {
     if (STEPS[step].id === 'install')
       api
@@ -369,14 +380,14 @@ export default function Wizard() {
     );
   } else if (cur.id === 'goals') {
     body = (
-      <div className="ob-cards" role="group" aria-label="Goals">
+      <div className="ob-grid" role="group" aria-label="Goals">
         {GOALS.map((g, i) => {
           const on = d.goals.includes(g.id);
           return (
             <button
               key={g.id}
               type="button"
-              className={`ob-card${on ? ' on' : ''}`}
+              className={`ob-opt${on ? ' on' : ''}`}
               aria-pressed={on}
               onClick={() => toggle('goals', g.id)}
             >
@@ -387,7 +398,7 @@ export default function Wizard() {
                 <strong>{g.title}</strong>
                 <small>{g.desc}</small>
               </span>
-              <span className="k">{on ? '✓' : i + 1}</span>
+              <i className="k">{on ? '✓' : i + 1}</i>
             </button>
           );
         })}
@@ -395,25 +406,30 @@ export default function Wizard() {
     );
   } else if (cur.id === 'channels') {
     body = (
-      <div className="ob-chips" role="group" aria-label="Channels">
+      <div className="ob-grid" role="group" aria-label="Channels">
         {CHANNEL_OPTS.map((o) => {
           const on = d.channels.includes(o.id);
           return (
             <button
               key={o.id}
               type="button"
-              className={`ob-chip${on ? ' on' : ''}`}
+              className={`ob-opt${on ? ' on' : ''}`}
               aria-pressed={on}
               disabled={o.id === 'web'}
               onClick={() => toggle('channels', o.id)}
             >
-              {o.ch ? (
-                <ChannelIcon id={o.ch} size={18} plain={on} />
-              ) : (
-                <Glyph d={ICONS.phone} size={18} />
-              )}
-              {o.label}
-              {on && <span className="tick">✓</span>}
+              <span className="ic">
+                {o.ch ? (
+                  <ChannelIcon id={o.ch} size={20} plain={on} />
+                ) : (
+                  <Glyph d={ICONS.phone} size={20} />
+                )}
+              </span>
+              <span className="t">
+                <strong>{o.label}</strong>
+                <small>{CHANNEL_NOTE[o.id]}</small>
+              </span>
+              {on && <i className="k">✓</i>}
             </button>
           );
         })}
@@ -421,53 +437,76 @@ export default function Wizard() {
     );
   } else if (cur.id === 'brand') {
     body = (
-      <>
-        <div className="ob-field">
-          <span>Brand color</span>
-          <div className="ob-sw" role="group" aria-label="Brand color">
-            {COLORS.map((c) => (
-              <button
-                key={c}
-                type="button"
-                aria-label={c}
-                aria-pressed={d.color === c}
-                style={{ background: c }}
-                onClick={() => set('color', c)}
+      <div className="ob-split">
+        <div className="ob-ctl">
+          <div className="ob-field">
+            <span>Brand color</span>
+            <div className="ob-sw" role="group" aria-label="Brand color">
+              {COLORS.map((c) => (
+                <button
+                  key={c}
+                  type="button"
+                  aria-label={c}
+                  aria-pressed={d.color === c}
+                  style={{ background: c }}
+                  onClick={() => set('color', c)}
+                />
+              ))}
+              <input
+                value={d.color}
+                onChange={(e) => set('color', e.target.value)}
+                maxLength={7}
+                aria-label="Hex color"
+                className="hex"
               />
-            ))}
+            </div>
+          </div>
+          <label className="ob-field">
+            <span>Greeting</span>
             <input
-              value={d.color}
-              onChange={(e) => set('color', e.target.value)}
-              maxLength={7}
-              aria-label="Hex color"
-              className="hex"
+              value={d.greeting}
+              onChange={(e) => set('greeting', e.target.value)}
+              maxLength={70}
             />
+          </label>
+          <div className="ob-field">
+            <span>Position</span>
+            <div className="ob-seg" role="group" aria-label="Position">
+              {(['right', 'left'] as const).map((pos) => (
+                <button
+                  key={pos}
+                  type="button"
+                  aria-pressed={d.position === pos}
+                  onClick={() => set('position', pos)}
+                >
+                  {pos === 'right' ? 'Bottom right' : 'Bottom left'}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
-        <label className="ob-field">
-          <span>Greeting</span>
-          <input
-            value={d.greeting}
-            onChange={(e) => set('greeting', e.target.value)}
-            maxLength={70}
-          />
-        </label>
-        <div className="ob-field">
-          <span>Position</span>
-          <div className="ob-seg" role="group" aria-label="Position">
-            {(['right', 'left'] as const).map((p) => (
-              <button
-                key={p}
-                type="button"
-                aria-pressed={d.position === p}
-                onClick={() => set('position', p)}
-              >
-                {p === 'right' ? 'Bottom right' : 'Bottom left'}
-              </button>
-            ))}
+        <div className={`ob-stage ${d.position}`} aria-label="Widget preview">
+          <div className="ob-wpanel">
+            <header style={{ background: d.color }}>
+              <span className="lg">
+                <Mark size={16} />
+              </span>
+              <strong>{d.name.trim() || 'Your company'}</strong>
+              <small>Typically replies in minutes</small>
+            </header>
+            <div className="b">
+              <p>{d.greeting || 'Hi there!'}</p>
+            </div>
+            <footer>
+              <span>Write a message…</span>
+              <i style={{ background: d.color }} />
+            </footer>
           </div>
+          <span className="ob-launch" style={{ background: d.color }}>
+            <Mark size={22} />
+          </span>
         </div>
-      </>
+      </div>
     );
   } else {
     body = (
@@ -525,46 +564,71 @@ export default function Wizard() {
   }
 
   const agents = GOALS.filter((g) => d.goals.includes(g.id));
+  const summary: Record<string, string> = {
+    workspace: d.name.trim(),
+    goals: agents.map((g) => g.agent).join(', '),
+    channels: `${d.channels.length} selected`,
+    brand: 'Widget styled',
+    install: '',
+  };
+  const openChat = () => window.dispatchEvent(new Event('autchat:open-widget'));
+
   return (
     <div className="ob">
-      <header className="ob-top">
+      <aside className="ob-left">
         <span className="ob-logo">
-          <Mark size={22} /> autchat
+          <Mark size={24} /> autchat
         </span>
+        <div className="ob-intro">
+          <small>Setup</small>
+          <strong>Get autchat running</strong>
+          <span>Five quick steps. About two minutes.</span>
+        </div>
         <ol className="ob-steps" aria-label="Progress">
-          {STEPS.map((s, i) => (
+          {STEPS.map((st, i) => (
             <li
-              key={s.id}
+              key={st.id}
               className={i < step ? 'done' : i === step ? 'now' : ''}
               aria-current={i === step ? 'step' : undefined}
             >
               <i>{i < step ? '✓' : i + 1}</i>
-              <span>{s.label}</span>
+              <span className="l">
+                <strong>{st.label}</strong>
+                {i < step && summary[st.id] && <small>{summary[st.id]}</small>}
+              </span>
             </li>
           ))}
         </ol>
-        <button type="button" className="ob-skipall" onClick={() => finish(true)} disabled={busy}>
-          Skip setup
-        </button>
-      </header>
-      <div className="ob-progress" aria-hidden="true">
-        <i style={{ width: `${((step + 1) / STEPS.length) * 100}%` }} />
-      </div>
+        <div className="ob-help">
+          <p>Stuck? We’re here.</p>
+          <button type="button" className="ob-chat" onClick={openChat}>
+            Chat with us
+          </button>
+          <button type="button" className="ob-skipall" onClick={() => finish(true)} disabled={busy}>
+            Skip setup
+          </button>
+        </div>
+      </aside>
 
-      <div className="ob-body">
-        <form className="ob-main" onSubmit={next} key={cur.id}>
-          <p className="ob-eyebrow">
-            Step {step + 1} of {STEPS.length}
-          </p>
-          <h1>{cur.title}</h1>
-          <p className="ob-sub">{cur.sub}</p>
-          <div className="ob-content">{body}</div>
-          {error && (
-            <p className="ob-err" role="alert">
-              {error}
+      <main className="ob-right">
+        <div className="ob-progress" aria-hidden="true">
+          <i style={{ width: `${((step + 1) / STEPS.length) * 100}%` }} />
+        </div>
+        <form className="ob-form" onSubmit={next} key={cur.id}>
+          <div className="ob-scroll">
+            <p className="ob-eyebrow">
+              Step {step + 1} of {STEPS.length}
             </p>
-          )}
-          <div className="ob-actions">
+            <h1>{cur.title}</h1>
+            <p className="ob-sub">{cur.sub}</p>
+            <div className="ob-content">{body}</div>
+            {error && (
+              <p className="ob-err" role="alert">
+                {error}
+              </p>
+            )}
+          </div>
+          <div className="ob-bar">
             {step > 0 ? (
               <button
                 type="button"
@@ -585,82 +649,15 @@ export default function Wizard() {
                 onClick={() => setStep(step + 1)}
                 disabled={busy}
               >
-                Skip this step
+                Skip
               </button>
             )}
             <button type="submit" className="btn btn-primary" disabled={!valid || busy}>
-              {busy ? 'Saving…' : cur.id === 'install' ? 'Finish and open dashboard' : 'Continue'}
+              {busy ? 'Saving…' : cur.id === 'install' ? 'Finish and open dashboard' : 'Next'}
             </button>
           </div>
         </form>
-
-        <aside className="ob-side" aria-label="Preview">
-          {cur.id === 'brand' || cur.id === 'install' ? (
-            <div className={`ob-stage ${d.position}`}>
-              <div className="ob-wpanel">
-                <header style={{ background: d.color }}>
-                  <span className="lg">
-                    <Mark size={16} />
-                  </span>
-                  <strong>{d.name.trim() || 'Your company'}</strong>
-                  <small>Typically replies in minutes</small>
-                </header>
-                <div className="b">
-                  <p>{d.greeting || 'Hi there!'}</p>
-                </div>
-                <footer>
-                  <span>Write a message…</span>
-                  <i style={{ background: d.color }} />
-                </footer>
-              </div>
-              <span className="ob-launch" style={{ background: d.color }}>
-                <Mark size={22} />
-              </span>
-            </div>
-          ) : (
-            <div className="ob-sum">
-              <p className="h">Your setup</p>
-              <div className="row">
-                <small>Workspace</small>
-                {d.name.trim() ? <strong>{d.name.trim()}</strong> : <em>Your company name</em>}
-                {d.website.trim() && <span className="sub">{d.website.trim()}</span>}
-              </div>
-              <div className="row">
-                <small>AI agents</small>
-                {agents.length ? (
-                  <div className="tags">
-                    {agents.map((g) => (
-                      <span key={g.id}>{g.agent}</span>
-                    ))}
-                  </div>
-                ) : (
-                  <em>Pick a goal</em>
-                )}
-              </div>
-              <div className="row">
-                <small>Channels</small>
-                <div className="tags">
-                  {d.channels.map((id) => (
-                    <span key={id}>{CHANNEL_OPTS.find((o) => o.id === id)?.label}</span>
-                  ))}
-                </div>
-              </div>
-            </div>
-          )}
-          {cur.id === 'install' && (
-            <ul className="ob-check">
-              <li className="ok">Workspace created</li>
-              <li className="ok">
-                {agents.length} AI agent{agents.length === 1 ? '' : 's'} ready
-              </li>
-              <li className="ok">
-                {d.channels.length} channel{d.channels.length === 1 ? '' : 's'} selected
-              </li>
-              <li className={check === 'live' ? 'ok' : ''}>Widget installed</li>
-            </ul>
-          )}
-        </aside>
-      </div>
+      </main>
     </div>
   );
 }
