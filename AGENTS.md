@@ -13,6 +13,7 @@
 - Install dependencies from the repository root with `pnpm install`.
 - Start apps with `pnpm dev`, or use `pnpm dev:api`, `pnpm dev:web`, and `pnpm dev:site` to target one app.
 - Root scripts include `pnpm build`, `pnpm lint`, and `pnpm typecheck`. Run the relevant command when asked to verify a change.
+- Always generate database migrations with an explicit name: `pnpm --filter @autchat/api exec drizzle-kit generate --name <descriptive_name>`. Never commit auto-generated random migration names.
 - Environment variable examples are in `.env.example`. Do not commit real credentials or secrets.
 
 ## Change guidelines
