@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { PrimaryButton } from '@/components/Buttons';
 import { CtaBand, Faq, Heading, Hero, Section } from '@/components/marketing/blocks';
 import PricingCalculator from '@/components/marketing/PricingCalculator';
-import { CURRENCY, PRICES_ARE_PLACEHOLDERS, faqs, freeIncludes, included } from '@/lib/pricing';
+import { CURRENCY, faqs, freeIncludes, included } from '@/lib/pricing';
 import '@/components/marketing/mk.css';
 
 export const metadata: Metadata = {
@@ -53,11 +53,6 @@ export default function Pricing() {
           lead="Add only what you need. Everything stays free until you do."
         />
         <PricingCalculator />
-        {PRICES_ARE_PLACEHOLDERS && (
-          <p className="mk-callout warn" style={{ marginTop: 24 }}>
-            All prices and free limits on this page are placeholders until launch.
-          </p>
-        )}
       </Section>
 
       <Section>
