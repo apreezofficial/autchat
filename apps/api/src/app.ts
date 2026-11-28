@@ -19,6 +19,7 @@ import { billingRoutes } from './routes/workspace/billing.js';
 import { attachChatRealtime } from './routes/chat/realtime.js';
 import { startWebhookWorker } from './webhooks/delivery.js';
 import { ApiError, codeForStatus } from './utils/apiError.js';
+import { authHeaders } from './utils/auth-headers.js';
 
 export async function buildApp(): Promise<FastifyInstance> {
   const app = Fastify({ logger: true });
@@ -88,14 +89,7 @@ export async function buildApp(): Promise<FastifyInstance> {
   // Native Better Auth routes (social login, session, OTP endpoints...).
   // Fastify has already consumed the body, so pass a standard web Request.
   app.all('/v1/auth/*', async (request, reply) => {
-    reply.hijack();
-    const headers = new Headers();
-    for (const [key, value] of Object.entries(request.headers)) {
-      if (value === undefined) continue;
-      if (Array.isArray(value)) value.forEach((v) => headers.append(key, v));
-      else headers.set(key, value);
-    }
-    if (request.ip && !headers.has('x-forwarded-for')) headers.set('x-forwarded-for', request.ip);
+    const headers = authHeaders(request);
 
     const res = await auth.handler(
       new Request(`${request.protocol}://${request.host}${request.url}`, {
@@ -110,14 +104,15 @@ export async function buildApp(): Promise<FastifyInstance> {
       })
     );
 
-    reply.raw.statusCode = res.status;
+    // Preserve Fastify's CORS and request headers on Better Auth responses.
+    reply.code(res.status);
     for (const [key, value] of res.headers.entries()) {
       if (key.toLowerCase() === 'set-cookie') continue;
-      reply.raw.setHeader(key, value);
+      reply.header(key, value);
     }
     const setCookies = res.headers.getSetCookie();
-    if (setCookies.length) reply.raw.setHeader('set-cookie', setCookies);
-    reply.raw.end(await res.text());
+    if (setCookies.length) reply.header('set-cookie', setCookies);
+    return reply.send(Buffer.from(await res.arrayBuffer()));
   });
 
   // Contract endpoints the web client already uses.

@@ -8,6 +8,7 @@ import { accounts, sessions, users, verifications } from './db/schema.js';
 import { createTenantForUser } from './services/accounts.js';
 import { sendOtpEmail } from './utils/email.js';
 import { buildMagicLink } from './utils/magic-link.js';
+import { authClientIpHeader } from './utils/auth-headers.js';
 
 const trustedOrigins = [
   'http://localhost:3000',
@@ -25,6 +26,11 @@ export const auth = betterAuth({
   basePath: '/v1/auth',
   baseURL: process.env.BETTER_AUTH_URL ?? `http://localhost:${process.env.PORT ?? 4000}`,
   secret: process.env.BETTER_AUTH_SECRET,
+  advanced: {
+    ipAddress: {
+      ipAddressHeaders: [authClientIpHeader],
+    },
+  },
   database: drizzleAdapter(db, {
     provider: 'pg',
     schema: {

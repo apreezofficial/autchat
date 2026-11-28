@@ -1,4 +1,4 @@
-import type { FastifyInstance, FastifyPluginAsync, FastifyReply } from 'fastify';
+import type { FastifyInstance, FastifyPluginAsync, FastifyReply, FastifyRequest } from 'fastify';
 import { eq } from 'drizzle-orm';
 import { auth, userExists } from '../auth.js';
 import { db } from '../db/index.js';
@@ -7,6 +7,7 @@ import { createPendingUser } from '../services/accounts.js';
 import { withEmailDelivery } from '../utils/email.js';
 import { ApiError } from '../utils/apiError.js';
 import { verifyMagicToken } from '../utils/magic-link.js';
+import { authHeaders } from '../utils/auth-headers.js';
 
 type AuthPayload = {
   token?: string;
@@ -27,8 +28,8 @@ function baseUrl(): string {
   );
 }
 
-async function callAuth(path: string, body?: unknown, headers?: Headers): Promise<AuthCall> {
-  const requestHeaders = new Headers(headers);
+async function callAuth(request: FastifyRequest, path: string, body?: unknown): Promise<AuthCall> {
+  const requestHeaders = authHeaders(request);
   requestHeaders.set('content-type', 'application/json');
   const res = await auth.handler(
     new Request(`${baseUrl()}/v1/auth${path}`, {
@@ -45,7 +46,7 @@ function forwardCookies(reply: FastifyReply, cookies: string[]) {
   if (cookies.length) reply.header('set-cookie', cookies);
 }
 
-async function signIn(email: string, otp: string, reply: FastifyReply) {
+async function signIn(request: FastifyRequest, email: string, otp: string, reply: FastifyReply) {
   const pending = await db.query.verifications.findFirst({
     where: (row, { eq: whereEq }) => whereEq(row.identifier, `signup:${email}`),
   });
@@ -58,7 +59,7 @@ async function signIn(email: string, otp: string, reply: FastifyReply) {
     }
   }
 
-  const result = await callAuth('/sign-in/email-otp', {
+  const result = await callAuth(request, '/sign-in/email-otp', {
     email,
     otp,
     ...(extra.name ? { name: extra.name } : {}),
@@ -121,7 +122,7 @@ export const authRoutes: FastifyPluginAsync = async (app: FastifyInstance) => {
     }
 
     const result = await withEmailDelivery(() =>
-      callAuth('/email-otp/send-verification-otp', { email, type: 'sign-in' })
+      callAuth(request, '/email-otp/send-verification-otp', { email, type: 'sign-in' })
     );
     forwardCookies(reply, result.setCookies);
     if (result.status >= 400 && result.status !== 429)
@@ -146,14 +147,14 @@ export const authRoutes: FastifyPluginAsync = async (app: FastifyInstance) => {
         .code(422)
         .send({ error: { code: 'invalid_request', message: 'Email and code are required' } });
     }
-    const result = await signIn(email, code, reply);
+    const result = await signIn(request, email, code, reply);
     return reply.code(result.status).send(result.body);
   });
 
-  const verifyMagic = async (token: string, reply: FastifyReply) => {
+  const verifyMagic = async (request: FastifyRequest, token: string, reply: FastifyReply) => {
     try {
       const { email, otp } = verifyMagicToken(token);
-      const result = await signIn(email, otp, reply);
+      const result = await signIn(request, email, otp, reply);
       return reply.code(result.status).send(result.body);
     } catch {
       return reply
@@ -164,12 +165,12 @@ export const authRoutes: FastifyPluginAsync = async (app: FastifyInstance) => {
 
   app.post('/v1/auth/magic-link/verify', async (request, reply) => {
     const token = (request.body as { token?: string }).token ?? '';
-    return verifyMagic(token, reply);
+    return verifyMagic(request, token, reply);
   });
 
   app.get('/v1/auth/magic-link/verify', async (request, reply) => {
     const token = (request.query as { token?: string }).token ?? '';
-    return verifyMagic(token, reply);
+    return verifyMagic(request, token, reply);
   });
 
   const providers = new Set(['google', 'github']);
@@ -188,12 +189,7 @@ export const authRoutes: FastifyPluginAsync = async (app: FastifyInstance) => {
   });
 
   app.post('/v1/auth/logout', async (request, reply) => {
-    const headers = new Headers();
-    for (const [key, value] of Object.entries(request.headers)) {
-      if (value === undefined) continue;
-      if (Array.isArray(value)) value.forEach((v) => headers.append(key, v));
-      else headers.set(key, value);
-    }
+    const headers = authHeaders(request);
     await auth.api.signOut({ headers });
     reply.header('set-cookie', '');
     return { ok: true };
