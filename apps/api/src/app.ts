@@ -11,6 +11,7 @@ import { chatRoutes } from './routes/chat/index.js';
 import { chatMessageRoutes } from './routes/chat/messages.js';
 import { chatWidgetRoutes } from './routes/chat/widget.js';
 import { chatWebhookRoutes } from './routes/webhooks/index.js';
+import { ticketSettingsRoutes } from './routes/workspace/ticket-settings.js';
 import { attachChatRealtime } from './routes/chat/realtime.js';
 import { startWebhookWorker } from './webhooks/delivery.js';
 import { ApiError, codeForStatus } from './utils/apiError.js';
@@ -115,6 +116,7 @@ export async function buildApp(): Promise<FastifyInstance> {
   await app.register(chatMessageRoutes);
   await app.register(chatWidgetRoutes);
   await app.register(chatWebhookRoutes);
+  await app.register(ticketSettingsRoutes);
   attachChatRealtime(app);
   startWebhookWorker(app);
 

@@ -97,6 +97,8 @@ export const tenants = pgTable('tenants', {
   mfaRequired: boolean('mfaRequired').notNull().default(false),
   onboarded: boolean('onboarded').notNull().default(false),
   allowedDomains: jsonb('allowedDomains').$type<string[]>().notNull().default([]),
+  /** Workspace preferences: ticket settings and similar. */
+  settings: jsonb('settings').$type<Record<string, unknown>>().notNull().default({}),
   ownerId: text('ownerId')
     .notNull()
     .references(() => users.id, { onDelete: 'cascade' }),
@@ -277,4 +279,27 @@ export const workspaceResources = pgTable(
     createdAt: createdAt(),
   },
   (table) => [index('workspace_resources_tenant_kind_idx').on(table.tenantId, table.kind)]
+);
+
+/** Paid add-ons a workspace has switched on (live agents, premium features). */
+export const addOnItems = pgTable(
+  'add_on_items',
+  {
+    id: id(),
+    tenantId: text('tenantId')
+      .notNull()
+      .references(() => tenants.id, { onDelete: 'cascade' }),
+    addOnId: text('addOnId').notNull(),
+    quantity: integer('quantity').notNull().default(1),
+    unitPriceCents: integer('unitPriceCents').notNull().default(0),
+    currency: text('currency').notNull().default('USD'),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (table) => ({
+    tenantAddOnUnique: uniqueIndex('add_on_items_tenant_addon_unique').on(
+      table.tenantId,
+      table.addOnId
+    ),
+  })
 );

@@ -43,6 +43,13 @@
       "when": 1795874085201,
       "tag": "0005_user_password_field",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1795908063644,
+      "tag": "0006_workspace_settings_and_add_ons",
+      "breakpoints": true
     }
   ]
 }
