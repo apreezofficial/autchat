@@ -1,7 +1,9 @@
 import type { FastifyPluginAsync } from 'fastify';
 import { and, eq, sql } from 'drizzle-orm';
 import { db } from '../../db/index.js';
-import { chatCounters, chatRecords } from '../../db/schema.js';
+import { chatCounters, chatRecords, tenants } from '../../db/schema.js';
+import { addMessage } from './messages.js';
+import { DEFAULT_AUTO_REPLY, renderTicketReply } from '../workspace/ticket-settings.js';
 import { ApiError } from '../../utils/apiError.js';
 import {
   bodySchema,
@@ -214,7 +216,7 @@ function values(kind: ChatKind, body: Record<string, unknown>): Record<string, u
       category: null,
       contact_id: text(base.contact_id),
       contact_name: text(base.contact_name) || 'Unknown',
-      conversation_id: null,
+      conversation_id: text(base.conversation_id) || null,
       assignee_id: null,
       assignee_name: null,
       created_by: 'human',
@@ -303,8 +305,15 @@ export const chatRoutes: FastifyPluginAsync = async (app) => {
         const data = values(kind, body);
         if (kind === 'conversations' && text(data.contact_id))
           await findRecord(tenant, 'contacts', text(data.contact_id));
-        if (kind === 'tickets' && text(data.contact_id))
-          await findRecord(tenant, 'contacts', text(data.contact_id));
+        const conversation =
+          kind === 'tickets' && text(data.conversation_id)
+            ? await findRecord(tenant, 'conversations', text(data.conversation_id))
+            : null;
+        if (conversation) data.contact_id = conversation.data.contact_id;
+        if (kind === 'tickets' && text(data.contact_id)) {
+          const contact = await findRecord(tenant, 'contacts', text(data.contact_id));
+          data.contact_name = text(contact.data.name);
+        }
         if (kind === 'conversations' && !text(data.contact_id)) {
           const contact = await createRecord(
             tenant,
@@ -335,6 +344,32 @@ export const chatRoutes: FastifyPluginAsync = async (app) => {
           `${kind === 'ai-assistants' ? 'agent' : kind.slice(0, -1)}.created`,
           { id: row.id }
         );
+        if (kind === 'tickets' && conversation) {
+          await patchRecord(conversation, { ticket_id: row.id });
+          const workspace = await db.query.tenants.findFirst({ where: eq(tenants.id, tenant) });
+          const settings = workspace?.settings.ticket as { auto_reply?: string } | undefined;
+          const message = renderTicketReply(
+            settings?.auto_reply ?? DEFAULT_AUTO_REPLY,
+            text(data.contact_name),
+            Number(data.number)
+          ).trim();
+          if (message) {
+            try {
+              await addMessage(
+                tenant,
+                conversation.id,
+                { text: message, client_msg_id: `ticket-ack:${row.id}` },
+                'system',
+                null
+              );
+            } catch (error) {
+              request.log.warn(
+                { err: error, ticketId: row.id },
+                'Ticket acknowledgement could not be posted'
+              );
+            }
+          }
+        }
         reply.code(201);
         return publicRecord(row);
       }

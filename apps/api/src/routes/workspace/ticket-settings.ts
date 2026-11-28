@@ -18,6 +18,14 @@ export function validateTemplate(text: string): void {
   }
 }
 
+export function renderTicketReply(template: string, name: string, ticketNumber: number) {
+  const values = { name: name || 'there', ticketId: String(ticketNumber) };
+  return template.replace(
+    /{{\s*(name|ticketId)\s*}}/g,
+    (_, key: keyof typeof values) => values[key]
+  );
+}
+
 export const ticketSettingsRoutes: FastifyPluginAsync = async (app: FastifyInstance) => {
   const read = async (tenant: string) => {
     const [row] = await db
@@ -27,7 +35,10 @@ export const ticketSettingsRoutes: FastifyPluginAsync = async (app: FastifyInsta
       .limit(1);
     const stored = (row?.settings?.ticket ?? {}) as { html_view?: boolean; auto_reply?: string };
     return {
-      forwarding_email: `tickets@${tenant.replace(/[^a-z0-9]/gi, '').slice(0, 12).toLowerCase()}.autchat.email`,
+      forwarding_email: `tickets@${tenant
+        .replace(/[^a-z0-9]/gi, '')
+        .slice(0, 12)
+        .toLowerCase()}.autchat.email`,
       html_view: stored.html_view ?? true,
       auto_reply: stored.auto_reply ?? DEFAULT_AUTO_REPLY,
       auto_reply_max: 1000,
@@ -52,7 +63,11 @@ export const ticketSettingsRoutes: FastifyPluginAsync = async (app: FastifyInsta
       throw new ApiError('Auto-reply must be 1000 characters or fewer', 422, 'VALIDATION_FAILED');
     validateTemplate(auto_reply);
 
-    const [row] = await db.select({ settings: tenants.settings }).from(tenants).where(eq(tenants.id, tenant)).limit(1);
+    const [row] = await db
+      .select({ settings: tenants.settings })
+      .from(tenants)
+      .where(eq(tenants.id, tenant))
+      .limit(1);
     await db
       .update(tenants)
       .set({

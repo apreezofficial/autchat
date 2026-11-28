@@ -40,7 +40,7 @@ export async function addMessage(
   tenant: string,
   conversationId: string,
   body: Record<string, unknown>,
-  senderType: 'visitor' | 'human',
+  senderType: 'visitor' | 'human' | 'system',
   senderId: string | null
 ) {
   const messageText = text(body.text);
