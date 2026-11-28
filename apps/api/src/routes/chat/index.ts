@@ -49,7 +49,7 @@ const createFields: Record<string, string[]> = {
     'tags',
   ],
   contacts: ['name', 'email', 'phone', 'external_id', 'attributes', 'tags'],
-  agents: [
+  'ai-assistants': [
     'name',
     'type',
     'tone',
@@ -85,7 +85,7 @@ const patchFields: Record<string, string[]> = {
     'tags',
   ],
   contacts: ['name', 'email', 'phone', 'external_id', 'attributes', 'tags'],
-  agents: [
+  'ai-assistants': [
     'name',
     'type',
     'status',
@@ -132,7 +132,7 @@ function cleanInput(kind: ChatKind, body: Record<string, unknown>, mode: 'create
     cleaned[key] = value;
   }
   if (
-    kind === 'agents' &&
+    kind === 'ai-assistants' &&
     cleaned.type !== undefined &&
     !['triage', 'support', 'payment', 'sales', 'onboarding', 'custom'].includes(
       String(cleaned.type)
@@ -142,7 +142,7 @@ function cleanInput(kind: ChatKind, body: Record<string, unknown>, mode: 'create
   for (const [field, allowed] of Object.entries(enums)) {
     if (
       cleaned[field] !== undefined &&
-      !(kind === 'agents' && field === 'type') &&
+      !(kind === 'ai-assistants' && field === 'type') &&
       !(kind === 'channels' && field !== 'type') &&
       !allowed.includes(String(cleaned[field]))
     )
@@ -151,7 +151,7 @@ function cleanInput(kind: ChatKind, body: Record<string, unknown>, mode: 'create
   const statuses: Record<string, string[]> = {
     conversations: ['open', 'pending', 'resolved', 'closed', 'snoozed'],
     tickets: ['open', 'pending', 'on_hold', 'resolved', 'closed'],
-    agents: ['draft', 'active', 'disabled'],
+    'ai-assistants': ['draft', 'active', 'disabled'],
     channels: ['connecting', 'active', 'error', 'disconnected', 'pending_approval'],
   };
   if (cleaned.status !== undefined && !statuses[kind]?.includes(String(cleaned.status)))
@@ -166,7 +166,7 @@ const definitions: { kind: ChatKind; prefix: string; required: string[]; admin?:
   { kind: 'conversations', prefix: 'cnv', required: ['contact_name'] },
   { kind: 'tickets', prefix: 'tkt', required: ['subject'] },
   { kind: 'contacts', prefix: 'con', required: ['name'] },
-  { kind: 'agents', prefix: 'agt', required: ['name'] },
+  { kind: 'ai-assistants', prefix: 'agt', required: ['name'] },
   { kind: 'knowledge-bases', prefix: 'kb', required: ['name'] },
   { kind: 'channels', prefix: 'chn', required: ['name', 'type'], admin: true },
 ];
@@ -223,7 +223,7 @@ function values(kind: ChatKind, body: Record<string, unknown>): Record<string, u
       sla_breached: false,
       resolved_at: null,
     };
-  if (kind === 'agents')
+  if (kind === 'ai-assistants')
     return {
       ...base,
       type: text(base.type) || 'support',
@@ -330,7 +330,11 @@ export const chatRoutes: FastifyPluginAsync = async (app) => {
           await bumpContactCount(tenant, text(data.contact_id), 'conversations_count', 1);
         if (kind === 'tickets')
           await bumpContactCount(tenant, text(data.contact_id), 'tickets_count', 1);
-        await publishEvent(tenant, `${kind.slice(0, -1)}.created`, { id: row.id });
+        await publishEvent(
+          tenant,
+          `${kind === 'ai-assistants' ? 'agent' : kind.slice(0, -1)}.created`,
+          { id: row.id }
+        );
         reply.code(201);
         return publicRecord(row);
       }
@@ -345,10 +349,14 @@ export const chatRoutes: FastifyPluginAsync = async (app) => {
         const row = await findRecord(tenant, kind, (request.params as { id: string }).id);
         const patch = cleanInput(kind, object(request.body), 'patch');
         if (kind === 'conversations' && patch.agent_id)
-          await findRecord(tenant, 'agents', String(patch.agent_id));
+          await findRecord(tenant, 'ai-assistants', String(patch.agent_id));
         if (kind === 'tickets' && patch.status === 'resolved') patch.resolved_at = now();
         const updated = await patchRecord(row, patch);
-        await publishEvent(tenant, `${kind.slice(0, -1)}.updated`, { id: row.id });
+        await publishEvent(
+          tenant,
+          `${kind === 'ai-assistants' ? 'agent' : kind.slice(0, -1)}.updated`,
+          { id: row.id }
+        );
         return publicRecord(updated);
       }
     );
@@ -380,19 +388,23 @@ export const chatRoutes: FastifyPluginAsync = async (app) => {
           await bumpContactCount(tenant, text(row.data.contact_id), 'conversations_count', -1);
         if (kind === 'tickets')
           await bumpContactCount(tenant, text(row.data.contact_id), 'tickets_count', -1);
-        await publishEvent(tenant, `${kind.slice(0, -1)}.deleted`, { id: row.id });
+        await publishEvent(
+          tenant,
+          `${kind === 'ai-assistants' ? 'agent' : kind.slice(0, -1)}.deleted`,
+          { id: row.id }
+        );
         return result;
       }
     );
   }
 
   app.post(
-    '/v1/agents/:id/publish',
+    '/v1/ai-assistants/:id/publish',
     { onRequest: [app.authenticate], schema: { params: paramsSchema, body: bodySchema() } },
     async (request) => {
       requireAdmin(request);
       const tenant = tenantId(request);
-      const row = await findRecord(tenant, 'agents', (request.params as { id: string }).id);
+      const row = await findRecord(tenant, 'ai-assistants', (request.params as { id: string }).id);
       const version = Number(row.data.version ?? 0) + 1;
       const updated = await patchRecord(row, { status: 'active', version });
       await createRecord(tenant, 'agent-versions', 'av', {

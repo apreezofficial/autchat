@@ -43,7 +43,7 @@ export default function Overview() {
   const steps = [
     { t: 'Create your workspace', done: true, href: '/dashboard/settings' },
     { t: 'Install the chat widget', done: false, href: '/dashboard/channels' },
-    { t: 'Add knowledge for your AI agent', done: false, href: '/dashboard/knowledge' },
+    { t: 'Add knowledge for your AI assistant', done: false, href: '/dashboard/knowledge' },
     { t: 'Invite a teammate', done: false, href: '/dashboard/team' },
   ];
 
@@ -75,8 +75,8 @@ export default function Overview() {
               <Link href="/docs/quickstart">
                 <b>Quickstart</b>Put the widget on your site in minutes
               </Link>
-              <Link href="/dashboard/agents">
-                <b>Set up an AI agent</b>Tone, speed and what it can do
+              <Link href="/dashboard/ai-assistant">
+                <b>Set up an AI assistant</b>Tone, speed and what it can do
               </Link>
             </div>
           </div>
@@ -119,8 +119,8 @@ export default function Overview() {
           <b>Open the inbox</b>
           <span>Reply to customers and see what AI handled.</span>
         </Link>
-        <Link href="/dashboard/agents">
-          <b>Tune your AI agent</b>
+        <Link href="/dashboard/ai-assistant">
+          <b>Tune your AI assistant</b>
           <span>Change tone, response time and handoff rules.</span>
         </Link>
         <Link href="/dashboard/knowledge">

@@ -120,6 +120,7 @@ export const memberships = pgTable(
       .references(() => users.id, { onDelete: 'cascade' }),
     role: text('role').notNull().default('owner'),
     status: text('status').notNull().default('active'),
+    availability: text('availability').notNull().default('offline'),
     skills: jsonb('skills').$type<string[]>().notNull().default([]),
     createdAt: createdAt(),
     updatedAt: updatedAt(),

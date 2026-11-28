@@ -53,7 +53,7 @@ test(
         { url: 'https://example.test' },
         202
       );
-      await request('POST', '/agents', { name: 'Support', type: 'support' }, 201);
+      await request('POST', '/ai-assistants', { name: 'Support', type: 'support' }, 201);
       await request('POST', '/channels', { name: 'Telegram', type: 'telegram' }, 201);
       const invite = await request(
         'POST',
@@ -72,7 +72,7 @@ test(
       assert.match((await request('GET', '/widget-settings/install')).public_key, /^pk_/);
       await request('PATCH', '/tenant', { onboarded: true });
       assert.equal((await request('GET', '/tenant')).onboarded, true);
-      assert.equal((await request('GET', '/agents')).data[0].name, 'Support');
+      assert.equal((await request('GET', '/ai-assistants')).data[0].name, 'Support');
 
       const [other] = await db.insert(tenants).values({ name: 'Other', ownerId: id }).returning();
       tenantId = other.id;
@@ -84,7 +84,7 @@ test(
         404
       );
       role = 'viewer';
-      await request('POST', '/agents', { name: 'No access' }, 403);
+      await request('POST', '/ai-assistants', { name: 'No access' }, 403);
     } finally {
       await app.close();
       await db.delete(users).where(eq(users.id, id));

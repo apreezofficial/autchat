@@ -39,6 +39,7 @@ const EMPTY_ART: Record<string, string> = {
   '/tickets': 'tickets',
   '/contacts': 'contacts',
   '/agents': 'agents',
+  '/ai-assistants': 'agents',
   '/api-keys': 'api-keys',
   '/webhooks': 'webhooks',
   '/knowledge-bases': 'knowledge',

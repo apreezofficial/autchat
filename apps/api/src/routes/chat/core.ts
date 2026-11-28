@@ -10,7 +10,7 @@ export type ChatKind =
   | 'conversations'
   | 'tickets'
   | 'contacts'
-  | 'agents'
+  | 'ai-assistants'
   | 'agent-versions'
   | 'knowledge-bases'
   | 'knowledge-sources'
