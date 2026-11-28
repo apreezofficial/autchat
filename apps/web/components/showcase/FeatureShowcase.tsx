@@ -2,6 +2,7 @@
 
 import { useRef, useState, type ComponentType, type KeyboardEvent } from 'react';
 import { Glyph } from './ui';
+import TextAnimate from '../TextAnimate';
 import InboxView from './InboxView';
 import AgentsView from './AgentsView';
 import TicketsView from './TicketsView';
@@ -69,7 +70,9 @@ export default function FeatureShowcase() {
   return (
     <section className="sc" id="features" aria-labelledby="sc-title">
       <div className="sc-head">
-        <h2 id="sc-title">Everything you need to run support, in one place</h2>
+        <TextAnimate as="h2" id="sc-title" animation="slideUp" by="word">
+          Everything you need to run support, in one place
+        </TextAnimate>
       </div>
       <div className="sc-tabs" role="tablist" aria-label="Product features" onKeyDown={onKey}>
         {TABS.map((t, i) => (

@@ -14,7 +14,7 @@ export default function Hero() {
                 d="M0.237 0V39.0847M0 0.216H34.444"
                 fill="none"
                 strokeWidth="0.430556"
-                stroke="rgb(255 255 255 / 0.05)"
+                stroke="rgb(20 20 21 / 0.05)"
               />
             </pattern>
           </defs>
@@ -38,9 +38,7 @@ export default function Hero() {
             </p>
             <div className="hero-actions">
               <PrimaryButton href="/register">Get started</PrimaryButton>
-              <SecondaryButton href="/login" dark>
-                Log in
-              </SecondaryButton>
+              <SecondaryButton href="/login">Log in</SecondaryButton>
             </div>
           </div>
         </div>

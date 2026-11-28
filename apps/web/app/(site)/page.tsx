@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import Hero from '@/components/Hero';
 import FeatureShowcase from '@/components/showcase/FeatureShowcase';
+import TextAnimate from '@/components/TextAnimate';
 
 export default function Landing() {
   return (
@@ -10,7 +11,9 @@ export default function Landing() {
 
       <div className="plain">
         <section id="channels">
-          <h2>Channels</h2>
+          <TextAnimate as="h2" animation="slideUp" by="word">
+            Channels
+          </TextAnimate>
           <p>
             Web widget, mobile SDK, WhatsApp, Telegram, Messenger, Instagram, SMS and email in one
             inbox.
@@ -18,27 +21,37 @@ export default function Landing() {
         </section>
 
         <section id="developers">
-          <h2>For developers</h2>
+          <TextAnimate as="h2" animation="slideUp" by="word">
+            For developers
+          </TextAnimate>
           <p>
             REST API, signed webhooks, and SDKs for web, React Native, iOS, Android and your server.
           </p>
         </section>
 
         <section id="pricing">
-          <h2>Pricing</h2>
+          <TextAnimate as="h2" animation="slideUp" by="word">
+            Pricing
+          </TextAnimate>
           <p>Coming soon.</p>
         </section>
         <section id="status">
-          <h2>Status</h2>
+          <TextAnimate as="h2" animation="slideUp" by="word">
+            Status
+          </TextAnimate>
           <p>Coming soon.</p>
         </section>
         <section id="company">
-          <h2>Company</h2>
+          <TextAnimate as="h2" animation="slideUp" by="word">
+            Company
+          </TextAnimate>
           <p>Coming soon.</p>
         </section>
 
         <section>
-          <h2>Ready to start?</h2>
+          <TextAnimate as="h2" animation="slideUp" by="word">
+            Ready to start?
+          </TextAnimate>
           <Link href="/register">Create your account</Link>
         </section>
       </div>

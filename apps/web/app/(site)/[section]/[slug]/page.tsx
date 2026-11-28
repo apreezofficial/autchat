@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ALL_PAGES, findPage } from '@/lib/nav';
 import { PrimaryButton, SecondaryButton } from '@/components/Buttons';
+import TextAnimate from '@/components/TextAnimate';
 
 export const dynamicParams = false;
 
@@ -48,7 +49,10 @@ export default async function MarketingPage({
       >
         {menu.label} · {category.label}
       </p>
-      <h1
+      <TextAnimate
+        as="h1"
+        animation="slideUp"
+        by="word"
         style={{
           margin: '12px 0 16px',
           fontSize: 'clamp(2.25rem, 4.5vw, 3.75rem)',
@@ -57,7 +61,7 @@ export default async function MarketingPage({
         }}
       >
         {item.title}
-      </h1>
+      </TextAnimate>
       <p
         style={{
           margin: 0,
@@ -98,7 +102,12 @@ export default async function MarketingPage({
       </p>
       {related.length > 0 && (
         <section style={{ marginTop: 56 }}>
-          <h2 style={{ fontSize: 22 }}>More in {category.label}</h2>
+          <TextAnimate
+            as="h2"
+            animation="slideUp"
+            by="word"
+            style={{ fontSize: 22 }}
+          >{`More in ${category.label}`}</TextAnimate>
           <ul
             style={{
               padding: 0,
