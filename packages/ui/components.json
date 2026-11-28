@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema.json",
+  "style": "base-mira",
+  "rsc": false,
+  "tsx": true,
+  "tailwind": {
+    "config": "",
+    "css": "src/styles/globals.css",
+    "baseColor": "neutral",
+    "cssVariables": true
+  },
+  "iconLibrary": "lucide",
+  "aliases": {
+    "components": "@autchat/ui/components",
+    "utils": "@autchat/ui/lib/utils",
+    "hooks": "@autchat/ui/hooks",
+    "lib": "@autchat/ui/lib",
+    "ui": "@autchat/ui/components"
+  }
+}
