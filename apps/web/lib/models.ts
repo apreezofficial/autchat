@@ -202,11 +202,10 @@ export type OverviewStats = {
 export type BillingInfo = {
   plan: Tenant['plan'];
   seats_used: number;
-  seats_limit: number;
-  messages_used: number;
-  messages_limit: number;
-  ai_tokens_used: number;
-  ai_tokens_limit: number;
+  seats_limit: number | null;
+  conversations_total: number;
+  estimated_monthly: number;
+  currency: string;
   renews_at: ISODate | null;
   /** Paid extras on top of the free platform. */
   add_ons: { id: string; name: string; quantity: number; unit_price: number; currency: string }[];

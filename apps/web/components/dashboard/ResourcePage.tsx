@@ -214,7 +214,10 @@ export default function ResourcePage<T extends { id: string }>({
 
       {error && (
         <p className="db-err" role="alert">
-          {error}
+          {error}{' '}
+          <button type="button" className="db-link" onClick={load}>
+            Retry
+          </button>
         </p>
       )}
 

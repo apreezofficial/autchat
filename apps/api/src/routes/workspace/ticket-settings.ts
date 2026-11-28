@@ -35,10 +35,7 @@ export const ticketSettingsRoutes: FastifyPluginAsync = async (app: FastifyInsta
       .limit(1);
     const stored = (row?.settings?.ticket ?? {}) as { html_view?: boolean; auto_reply?: string };
     return {
-      forwarding_email: `tickets@${tenant
-        .replace(/[^a-z0-9]/gi, '')
-        .slice(0, 12)
-        .toLowerCase()}.autchat.email`,
+      forwarding_email: null,
       html_view: stored.html_view ?? true,
       auto_reply: stored.auto_reply ?? DEFAULT_AUTO_REPLY,
       auto_reply_max: 1000,
