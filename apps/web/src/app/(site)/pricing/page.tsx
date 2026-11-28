@@ -1,0 +1,13 @@
+import { DarkPill } from '@/components/Pills';
+
+export const metadata = { title: 'Pricing · autchat' };
+
+export default function Pricing() {
+  return (
+    <section style={{ maxWidth: 1000, margin: '0 auto', padding: '72px var(--gutter) 96px' }}>
+      <h1 style={{ margin: '0 0 16px', fontSize: 'clamp(2.25rem, 4.5vw, 3.75rem)', lineHeight: 1.05, letterSpacing: '-0.028em' }}>Pricing</h1>
+      <p style={{ maxWidth: 560, fontSize: 20, lineHeight: 1.5, color: 'rgb(10 12 16 / 0.66)' }}>Plans are coming soon. Create an account to be first to know.</p>
+      <div style={{ marginTop: 28 }}><DarkPill href="/register">Get started</DarkPill></div>
+    </section>
+  );
+}

@@ -1,12 +1,9 @@
 import Link from 'next/link';
-import Navbar from '@/components/Navbar';
 import Hero from '@/components/Hero';
 
 export default function Landing() {
   return (
     <>
-      <Navbar />
-      <main>
         <Hero />
 
         <div className="plain">
@@ -41,9 +38,7 @@ export default function Landing() {
             <Link href="/register">Create your account</Link>
           </section>
 
-          <footer><small>© autchat</small></footer>
-        </div>
-      </main>
+                  </div>
     </>
   );
 }
