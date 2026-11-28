@@ -5,6 +5,7 @@ import { decorateAuthenticate } from './middleware/authenticate.js';
 import { authRoutes } from './routes/auth.js';
 import { dashboardRoutes } from './routes/dashboard.js';
 import { meRoutes } from './routes/me.js';
+import { pushRoutes } from './routes/push.js';
 import { tenantRoutes } from './routes/tenant.js';
 import { chatRoutes } from './routes/chat/index.js';
 import { chatMessageRoutes } from './routes/chat/messages.js';
@@ -109,6 +110,7 @@ export async function buildApp(): Promise<FastifyInstance> {
   await app.register(meRoutes);
   await app.register(tenantRoutes);
   await app.register(dashboardRoutes);
+  await app.register(pushRoutes);
   await app.register(chatRoutes);
   await app.register(chatMessageRoutes);
   await app.register(chatWidgetRoutes);
