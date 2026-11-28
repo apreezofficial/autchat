@@ -3,6 +3,7 @@ import cors from '@fastify/cors';
 import { auth } from './auth.js';
 import { decorateAuthenticate } from './middleware/authenticate.js';
 import { authRoutes } from './routes/auth.js';
+import { dashboardRoutes } from './routes/dashboard.js';
 import { meRoutes } from './routes/me.js';
 import { tenantRoutes } from './routes/tenant.js';
 import { ApiError, codeForStatus } from './utils/apiError.js';
@@ -101,6 +102,7 @@ export async function buildApp(): Promise<FastifyInstance> {
   await app.register(authRoutes);
   await app.register(meRoutes);
   await app.register(tenantRoutes);
+  await app.register(dashboardRoutes);
 
   return app;
 }

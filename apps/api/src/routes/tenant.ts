@@ -11,6 +11,7 @@ import {
   workspaceResources,
 } from '../db/schema.js';
 import { ApiError } from '../utils/apiError.js';
+import { sendInvitationEmail } from '../utils/email.js';
 import { serializeMember, serializeTenant } from './serialize.js';
 
 const list = <T>(data: T[]) => ({ data, next_cursor: null, has_more: false });
@@ -168,7 +169,7 @@ export const tenantRoutes: FastifyPluginAsync = async (app: FastifyInstance) => 
 
   app.post('/v1/invitations', { onRequest: [app.authenticate] }, async (request, reply) => {
     admin(request);
-    const body = (request.body ?? {}) as { email?: string; role?: string };
+    const body = (request.body ?? {}) as { email?: string; role?: string; message?: string };
     const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))
       throw new ApiError('A valid email is required', 422);
@@ -184,6 +185,14 @@ export const tenantRoutes: FastifyPluginAsync = async (app: FastifyInstance) => 
       ),
     });
     if (existing) return invitationShape(existing);
+    if (
+      body.message !== undefined &&
+      (typeof body.message !== 'string' || body.message.length > 4000)
+    ) {
+      throw new ApiError('Invitation note must be at most 4000 characters', 422);
+    }
+    const workspace = await db.query.tenants.findFirst({ where: eq(tenants.id, tenant) });
+    if (!workspace) throw new ApiError('Workspace not found', 404);
     const [row] = await db
       .insert(invitations)
       .values({
@@ -194,6 +203,19 @@ export const tenantRoutes: FastifyPluginAsync = async (app: FastifyInstance) => 
         expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
       })
       .returning();
+    try {
+      await sendInvitationEmail({
+        id: row.id,
+        to: email,
+        workspace: workspace.name,
+        inviter: request.user!.name,
+        inviterEmail: request.user!.email,
+        note: body.message?.trim(),
+      });
+    } catch (error) {
+      await db.delete(invitations).where(eq(invitations.id, row.id));
+      throw error;
+    }
     return reply.code(201).send(invitationShape(row));
   });
 
