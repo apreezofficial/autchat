@@ -59,6 +59,3 @@ tsconfig.tsbuildinfo
 .agents/*
 !.agents/skills/
 packages/shadcn-stub/
-*.jks
-*.keystore
-apps/desktop/desktop.signing-key
