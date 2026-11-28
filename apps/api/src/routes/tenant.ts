@@ -1,3 +1,4 @@
+import { widgetPublicKey } from './chat/widget.js';
 import { createHash, randomBytes } from 'node:crypto';
 import type { FastifyInstance, FastifyPluginAsync } from 'fastify';
 import { and, eq, gt } from 'drizzle-orm';
@@ -35,7 +36,7 @@ export const tenantRoutes: FastifyPluginAsync = async (app: FastifyInstance) => 
 
   app.get('/v1/widget-settings/install', { onRequest: [app.authenticate] }, async (request) => {
     const id = tenantId(request);
-    return { public_key: `pk_${id.replaceAll('-', '')}`, detected: false };
+    return { public_key: widgetPublicKey(id), detected: false };
   });
 
   app.get('/v1/tenant', { onRequest: [app.authenticate] }, async (request) => {

@@ -1,3 +1,4 @@
+import { notifyInbox } from '../../services/inbox-push.js';
 import type { FastifyPluginAsync } from 'fastify';
 import { and, eq, gt, sql } from 'drizzle-orm';
 import { db } from '../../db/index.js';
@@ -120,11 +121,16 @@ export async function addMessage(
         updatedAt: new Date(),
       })
       .where(and(eq(chatRecords.id, conversationId), eq(chatRecords.tenantId, tenant)));
-    return { message: created, duplicate: false };
+    return {
+      message: created,
+      duplicate: false,
+      assignee: lockedConversation.data.assigned_user_id,
+    };
   });
   const result = serializeMessage(row.message);
   if (!row.duplicate) {
     await publishEvent(tenant, 'message.created', result);
+    if (senderType === 'visitor') void notifyInbox(tenant, row.assignee).catch(() => undefined);
   }
   return result;
 }

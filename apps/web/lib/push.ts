@@ -23,26 +23,23 @@ export async function enableNotifications(): Promise<NotifyStatus> {
   const result = (await Notification.requestPermission()) as NotifyStatus;
   if (result !== 'granted') return result;
 
-  let subscription: PushSubscriptionJSON | null = null;
-  try {
-    const reg = await navigator.serviceWorker.ready;
-    if (VAPID && 'pushManager' in reg) {
-      const sub =
-        (await reg.pushManager.getSubscription()) ??
-        (await reg.pushManager.subscribe({
-          userVisibleOnly: true,
-          applicationServerKey: keyBytes(VAPID),
-        }));
-      subscription = sub.toJSON();
-    }
-  } catch {
-    /* push is optional; local notifications still work */
+  if (!VAPID || !('serviceWorker' in navigator) || !('PushManager' in window)) {
+    throw new Error('Web push is not configured for this app.');
   }
-
+  const reg = await navigator.serviceWorker.getRegistration();
+  if (!reg?.active) throw new Error('The app is still getting ready. Reload and try again.');
+  const existing = await reg.pushManager.getSubscription();
+  const sub =
+    existing ??
+    (await reg.pushManager.subscribe({
+      userVisibleOnly: true,
+      applicationServerKey: keyBytes(VAPID),
+    }));
   try {
-    await api.post('/me/devices', { platform: 'web', permission: 'granted', subscription });
-  } catch {
-    /* the app keeps working without the backend */
+    await api.post('/me/devices', { platform: 'web', subscription: sub.toJSON() });
+  } catch (error) {
+    if (!existing) await sub.unsubscribe().catch(() => undefined);
+    throw error;
   }
   return 'granted';
 }
@@ -57,14 +54,8 @@ export async function disableNotifications() {
   }
 }
 
-/** Shows a notification on this device right now, so people can see what to expect. */
+/** Sends a real push from the API through the browser's push service. */
 export async function sendTestNotification() {
-  const reg = await navigator.serviceWorker.ready;
-  await reg.showNotification('autchat', {
-    body: 'This is how new customer messages will appear.',
-    icon: '/icons/icon-192.png',
-    badge: '/icons/icon-192.png',
-    tag: 'autchat-test',
-    data: { url: '/dashboard/inbox' },
-  });
+  const { sent } = await api.post<{ sent: number }>('/push/test', {});
+  if (!sent) throw new Error('No push service accepted the test. Enable notifications again.');
 }

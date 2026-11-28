@@ -54,7 +54,8 @@ The collection routes share GET list, GET `/:id`, POST, PATCH `/:id`, and DELETE
 | GET `/v1/analytics/overview`               | `range=24h\|7d\|14d\|30d`                                    | `{range,conversations,first_response_seconds,ai_resolution_rate,handoff_rate,open_tickets,csat,by_channel,daily}`; unknown ratios, response time and CSAT are null |
 | GET `/v1/billing`, `/v1/usage`             | Session                                                      | `{plan,seats_used,conversations_total,add_ons,estimated_monthly,currency,...}`                                                                                     |
 | GET `/v1/billing/add-ons`                  | Session                                                      | Catalog list with price, currency and active state                                                                                                                 |
-| POST `/v1/billing/add-ons`                 | Admin, `{add_on_id,quantity?}`                               | 503 pending real checkout and payment fulfilment                                                                                                                   |
+| POST `/v1/billing/add-ons`                 | Admin, `{add_on_id:"live",quantity?}`                        | Bachs sandbox `{checkout_url,checkout_id}`; 503 when unconfigured or for recurring add-ons                                                                         |
+| POST `/v1/billing/bachs/webhook`           | Bachs signature over the raw payload                         | `{"ok":true}`; credits matching sandbox payments once                                                                                                              |
 | DELETE `/v1/billing/add-ons/:id`           | Admin, add-on ID                                             | Updated local summary. Provider cancellation is planned.                                                                                                           |
 
 For one release, the legacy assistant routes redirect to `/v1/ai-assistants` with a deprecation header. For the legacy collection GET, use `/v1/agents?kind=ai-assistant` since plain `GET /v1/agents` now lists humans.
@@ -78,4 +79,4 @@ For one release, the legacy assistant routes redirect to `/v1/ai-assistants` wit
 | GET `/v1/webhooks/:id/deliveries`                    | Session                                                         | Delivery list                                    |
 | POST `/v1/webhooks/:id/deliveries/:deliveryId/retry` | Admin, `{}`                                                     | `{"ok":true}`                                    |
 
-Planned end-to-end work includes Bachs checkout and verified fulfilment, accepting invitations in the app, MFA enrolment and enforcement, inbound email routing, external channel provisioning, and live installation detection.
+Planned end-to-end work includes Live and recurring Bachs payments, accepting invitations in the app, MFA enrolment and enforcement, inbound email routing, external channel provisioning, and live installation detection.

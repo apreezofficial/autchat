@@ -1,3 +1,4 @@
+import { createHourlyCheckout } from '../bachs.js';
 import type { FastifyInstance, FastifyPluginAsync } from 'fastify';
 import { and, count, eq } from 'drizzle-orm';
 import { db } from '../../db/index.js';
@@ -129,10 +130,21 @@ export const billingRoutes: FastifyPluginAsync = async (app: FastifyInstance) =>
   app.post('/v1/billing/add-ons', { onRequest: [app.authenticate] }, async (request) => {
     await requireActiveMembership(request);
     requireAdmin(request);
-    const body = (request.body ?? {}) as { add_on_id?: unknown };
-    if (!CATALOG.some((item) => item.id === body.add_on_id))
-      throw new ApiError('Unknown add-on', 422);
-    throw new ApiError('Payment checkout is unavailable', 503, 'checkout_unavailable');
+    const { add_on_id, quantity = 1 } = (request.body ?? {}) as {
+      add_on_id?: unknown;
+      quantity?: unknown;
+    };
+    const item = CATALOG.find((product) => product.id === add_on_id);
+    if (!item) throw new ApiError('Unknown add-on', 422);
+    if (item.id !== 'live') throw new ApiError('Subscription checkout is unavailable', 503);
+    if (
+      typeof quantity !== 'number' ||
+      !Number.isInteger(quantity) ||
+      quantity < 1 ||
+      quantity > 2000
+    )
+      throw new ApiError('Choose between 1 and 2000 hours', 422);
+    return createHourlyCheckout(tenantId(request), quantity, item.cents);
   });
 
   app.delete('/v1/billing/add-ons/:id', { onRequest: [app.authenticate] }, async (request) => {
@@ -140,6 +152,7 @@ export const billingRoutes: FastifyPluginAsync = async (app: FastifyInstance) =>
     requireAdmin(request);
     const tenant = tenantId(request);
     const { id } = request.params as { id: string };
+    if (id === 'live') throw new ApiError('Purchased live agent hours cannot be removed here', 409);
     await db
       .delete(addOnItems)
       .where(and(eq(addOnItems.tenantId, tenant), eq(addOnItems.addOnId, id)));

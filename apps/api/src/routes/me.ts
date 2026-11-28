@@ -1,3 +1,4 @@
+import { supportedPushEndpoint } from '../services/push.js';
 import type { FastifyInstance, FastifyPluginAsync } from 'fastify';
 import { and, eq } from 'drizzle-orm';
 import { db } from '../db/index.js';
@@ -52,6 +53,18 @@ export const meRoutes: FastifyPluginAsync = async (app: FastifyInstance) => {
   app.post('/v1/me/devices', { onRequest: [app.authenticate] }, async (request) => {
     const body = request.body as { platform?: string; subscription?: unknown };
     if (!body.platform) throw new ApiError('Platform is required', 422, 'VALIDATION_ERROR');
+    const subscription = body.subscription as
+      { endpoint?: string; keys?: { p256dh?: string; auth?: string } } | undefined;
+    if (
+      body.platform === 'web' &&
+      (!subscription ||
+        typeof subscription.endpoint !== 'string' ||
+        !supportedPushEndpoint(subscription.endpoint) ||
+        !subscription.keys?.p256dh ||
+        !subscription.keys?.auth)
+    ) {
+      throw new ApiError('A valid browser push subscription is required', 422);
+    }
     const [row] = await db
       .insert(devices)
       .values({

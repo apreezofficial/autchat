@@ -1,3 +1,4 @@
+import { bachsRoutes } from './routes/bachs.js';
 import Fastify, { type FastifyError, type FastifyInstance } from 'fastify';
 import cors from '@fastify/cors';
 import { auth } from './auth.js';
@@ -133,6 +134,7 @@ export async function buildApp(): Promise<FastifyInstance> {
   await app.register(chatWebhookRoutes);
   await app.register(ticketSettingsRoutes);
   await app.register(billingRoutes);
+  await app.register(bachsRoutes);
   attachChatRealtime(app);
   startWebhookWorker(app);
 

@@ -214,10 +214,10 @@ export default function Shell({ children }: { children: ReactNode }) {
             <button type="button" aria-label="Dismiss" onClick={() => setPromo(false)}>
               <Glyph d="M6 6l12 12 M18 6L6 18" size={14} />
             </button>
-            <strong>Add an AI agent</strong>
-            <p>AI agents and seats are free. Hire live agents only when you want people on chat.</p>
-            <Link href="/dashboard/billing" className="btn btn-primary btn-sm">
-              Go to billing
+            <strong>Hire live agents</strong>
+            <p>Get hourly chat coverage from real support agents.</p>
+            <Link href="/dashboard/addons#live" className="btn btn-primary btn-sm">
+              View hourly coverage
             </Link>
           </div>
         )}
