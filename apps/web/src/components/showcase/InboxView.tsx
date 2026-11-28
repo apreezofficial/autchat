@@ -57,7 +57,7 @@ export default function InboxView() {
   const [ticketNo, setTicketNo] = useState(1042);
   const [card, setCard] = useState(true);
   const { show, node } = useToast();
-  const threadEnd = useRef<HTMLDivElement>(null);
+  const msgsRef = useRef<HTMLDivElement>(null);
 
   const conv = convs.find((c) => c.id === sel)!;
   const ch = replyCh[conv.id] ?? conv.channel;
@@ -66,7 +66,7 @@ export default function InboxView() {
   const count = TASKS.filter((t) => done[t.id]).length;
   const update = (id: string, fn: (c: Conv) => Conv) => setConvs((all) => all.map((c) => (c.id === id ? fn(c) : c)));
 
-  useEffect(() => { threadEnd.current?.scrollIntoView({ block: 'end' }); }, [conv.msgs.length, sel]);
+  useEffect(() => { const el = msgsRef.current; if (el) el.scrollTop = el.scrollHeight; }, [conv.msgs.length, sel]);
 
   const windowClosed = ch === 'whatsapp' && !conv.windowOpen;
   const locked = conv.handler === 'ai' || !!conv.resolved;
@@ -163,7 +163,7 @@ export default function InboxView() {
           ))}
         </div>
 
-        <div className="sc-msgs">
+        <div className="sc-msgs" ref={msgsRef}>
           <span className="sc-day">Today</span>
           {conv.msgs.map((x) => (
             <div key={x.id} className={`sc-msg ${x.from}`}>
@@ -176,7 +176,6 @@ export default function InboxView() {
               </div>
             </div>
           ))}
-          <div ref={threadEnd} />
         </div>
 
         {windowClosed && !locked && (

@@ -28,31 +28,33 @@ export default function FeatureShowcase() {
   const [tab, setTab] = useState('inbox');
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
   const idx = TABS.findIndex((t) => t.id === tab);
-  const Active = TABS[idx].View;
 
   function onKey(e: KeyboardEvent) {
     if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
     const n = (idx + (e.key === 'ArrowRight' ? 1 : TABS.length - 1)) % TABS.length;
     setTab(TABS[n].id);
-    refs.current[n]?.focus();
+    refs.current[n]?.focus({ preventScroll: true });
   }
 
   return (
     <section className="sc" id="features" aria-labelledby="sc-title">
       <div className="sc-head">
         <h2 id="sc-title">Everything you need to run support, in one place</h2>
-        <p>Click around. This is a live sample of the real product, with sample data.</p>
       </div>
       <div className="sc-tabs" role="tablist" aria-label="Product features" onKeyDown={onKey}>
         {TABS.map((t, i) => (
           <button key={t.id} ref={(el) => { refs.current[i] = el; }} type="button" role="tab" id={`sc-tab-${t.id}`} aria-selected={tab === t.id}
-            aria-controls="sc-panel" tabIndex={tab === t.id ? 0 : -1} onClick={() => setTab(t.id)}>
+            aria-controls={`sc-panel-${t.id}`} tabIndex={tab === t.id ? 0 : -1} onClick={() => setTab(t.id)}>
             <Glyph d={t.icon} size={18} />{t.label}
           </button>
         ))}
       </div>
-      <div className="sc-frame" id="sc-panel" role="tabpanel" aria-labelledby={`sc-tab-${tab}`} key={tab}>
-        <Active />
+      <div className="sc-frame">
+        {TABS.map((t) => (
+          <div key={t.id} className="sc-pane" id={`sc-panel-${t.id}`} role="tabpanel" aria-labelledby={`sc-tab-${t.id}`} hidden={tab !== t.id}>
+            <t.View />
+          </div>
+        ))}
       </div>
     </section>
   );

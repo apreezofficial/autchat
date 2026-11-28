@@ -61,12 +61,12 @@ export default function AgentsView() {
   const [input, setInput] = useState('');
   const [typing, setTyping] = useState(false);
   const idRef = useRef(1);
-  const endRef = useRef<HTMLDivElement>(null);
+  const boxRef = useRef<HTMLDivElement>(null);
   const a = agents.find((x) => x.id === sel)!;
   const lines = chat[sel] ?? [];
   const patch = (fn: (x: Agent) => Agent) => setAgents((all) => all.map((x) => (x.id === sel ? fn(x) : x)));
 
-  useEffect(() => { endRef.current?.scrollIntoView({ block: 'end' }); }, [lines.length, typing]);
+  useEffect(() => { const el = boxRef.current; if (el) el.scrollTop = el.scrollHeight; }, [lines.length, typing]);
 
   function send() {
     const t = input.trim();
@@ -109,13 +109,12 @@ export default function AgentsView() {
 
       <section className="sc-aplay" aria-label="Playground">
         <header><strong>Playground</strong><small>Test {a.name}. Nothing here creates real tickets.</small></header>
-        <div className="sc-pmsgs">
+        <div className="sc-pmsgs" ref={boxRef}>
           {!lines.length && <p className="sc-hint">Try: “Where is my refund?” or “What does it cost?”</p>}
           {lines.map((l) => (
             <div key={l.id} className={`sc-pl ${l.from}`}><p>{l.text}</p>{l.meta && <small>{l.meta}</small>}</div>
           ))}
           {typing && <div className="sc-pl agent"><p className="sc-dots"><i /><i /><i /></p></div>}
-          <div ref={endRef} />
         </div>
         <form className="sc-pin" onSubmit={(e) => { e.preventDefault(); send(); }}>
           <input value={input} onChange={(e) => setInput(e.target.value)} placeholder="Ask this agent something…" aria-label="Test message" />
