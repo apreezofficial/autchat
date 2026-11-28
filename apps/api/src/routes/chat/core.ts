@@ -5,6 +5,7 @@ import { db } from '../../db/index.js';
 import { chatEvents, chatRecords, chatWebhookDeliveries, memberships } from '../../db/schema.js';
 import { ApiError } from '../../utils/apiError.js';
 import { emitChatEvent } from './realtime.js';
+import { notifyWebhookQueued } from '../../webhooks/notify.js';
 
 export type ChatKind =
   | 'conversations'
@@ -201,7 +202,7 @@ export async function publishEvent(tenant: string, type: string, data: Record<st
       Array.isArray(hook.data.events) &&
       (hook.data.events as string[]).includes(type)
   );
-  if (matching.length)
+  if (matching.length) {
     await db.insert(chatWebhookDeliveries).values(
       matching.map((hook) => ({
         id: newId('del'),
@@ -210,6 +211,9 @@ export async function publishEvent(tenant: string, type: string, data: Record<st
         eventId: event.id,
       }))
     );
+    // Deliver now; the worker's interval only sweeps retries and missed rows.
+    notifyWebhookQueued();
+  }
   emitChatEvent(tenant, { id: event.id, type, data, created_at: event.createdAt.toISOString() });
   return event;
 }

@@ -5,6 +5,7 @@ import { db } from '../../db/index.js';
 import { chatWebhookDeliveries } from '../../db/schema.js';
 import { ApiError } from '../../utils/apiError.js';
 import { encryptWebhookSecret } from '../../webhooks/delivery.js';
+import { notifyWebhookQueued } from '../../webhooks/notify.js';
 import {
   bodySchema,
   createRecord,
@@ -193,6 +194,7 @@ export const chatWebhookRoutes: FastifyPluginAsync = async (app) => {
         )
         .returning();
       if (!row) throw new ApiError('Delivery not found', 404);
+      notifyWebhookQueued();
       return { ok: true };
     }
   );

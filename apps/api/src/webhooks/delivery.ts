@@ -16,6 +16,7 @@ import {
 import { sendWebhookFailureEmail } from '../utils/email.js';
 import { ApiError } from '../utils/apiError.js';
 import { patchRecord } from '../routes/chat/core.js';
+import { onWebhookQueued } from './notify.js';
 
 const retryMs = [60_000, 300_000, 1_800_000, 7_200_000, 43_200_000];
 const blocked = new BlockList();
@@ -201,7 +202,16 @@ async function deliverOne(id: string, app: FastifyInstance): Promise<void> {
 
 export function startWebhookWorker(app: FastifyInstance): void {
   let recoveryPending = true;
+  let running = false;
+  let rerun = false;
   const poll = async () => {
+    // Sweeps can overlap when a batch takes longer than the interval. Keep one
+    // pass in flight and run a single follow-up so fresh rows are not missed.
+    if (running) {
+      rerun = true;
+      return;
+    }
+    running = true;
     try {
       if (recoveryPending) {
         await db
@@ -223,9 +233,20 @@ export function startWebhookWorker(app: FastifyInstance): void {
       await Promise.all(due.map((row) => deliverOne(row.id, app)));
     } catch (error) {
       app.log.error({ err: error }, 'Webhook delivery poll failed');
+    } finally {
+      running = false;
+      if (rerun) {
+        rerun = false;
+        void poll();
+      }
     }
   };
   const timer = setInterval(() => void poll(), 5_000);
   timer.unref();
-  app.addHook('onClose', async () => clearInterval(timer));
+  // Sweep only as a fallback: new deliveries trigger a pass right away.
+  const unsubscribe = onWebhookQueued(() => void poll());
+  app.addHook('onClose', async () => {
+    clearInterval(timer);
+    unsubscribe();
+  });
 }
