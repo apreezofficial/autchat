@@ -22,6 +22,9 @@ export const users = pgTable('users', {
   name: text('name').notNull().default(''),
   email: text('email').notNull().unique(),
   emailVerified: boolean('emailVerified').notNull().default(false),
+  // Better Auth's user model always defines this field, even when password
+  // sign-in is disabled. It stays NULL for OTP/OAuth-only accounts.
+  password: text('password'),
   image: text('image'),
   locale: text('locale').notNull().default('en'),
   // Collected on the register screen, used to create the tenant on first sign-in.

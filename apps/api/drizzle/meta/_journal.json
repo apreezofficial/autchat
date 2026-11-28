@@ -36,6 +36,13 @@
       "when": 1795871478913,
       "tag": "0004_workspace_onboarding",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1795874085201,
+      "tag": "0005_user_password_field",
+      "breakpoints": true
     }
   ]
 }
