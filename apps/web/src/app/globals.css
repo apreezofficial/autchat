@@ -11,6 +11,22 @@
   --gutter: clamp(20px, 2.8vw, 40px);
   --header-h: 81px;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+
+  /* ----- color theme: change these to re-theme the site ----- */
+  --brand: #1e56ff;
+  --brand-600: #1747d6;
+  --brand-soft: #eaf0ff;
+  --brand-ink: #11308f;
+  --accent: #8a6bff;
+  --ok: #16a34a;
+  --ok-soft: #e4f6ea;
+  --warn: #f59e0b;
+  --warn-soft: #fff4de;
+  --danger: #dc2626;
+  --muted: #6b7280;
+  --line: #e6e8ee;
+  --panel: #ffffff;
+  --bg-soft: #f6f7fb;
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }

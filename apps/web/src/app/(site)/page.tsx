@@ -1,23 +1,14 @@
 import Link from 'next/link';
 import Hero from '@/components/Hero';
+import FeatureShowcase from '@/components/showcase/FeatureShowcase';
 
 export default function Landing() {
   return (
     <>
         <Hero />
+        <FeatureShowcase />
 
         <div className="plain">
-          <section id="features">
-            <h2>Features</h2>
-            <ul>
-              <li>Multiple AI agents with their own tone, response time and knowledge</li>
-              <li>Automatic ticket creation and human handoff</li>
-              <li>Webhooks and custom tools for your own systems</li>
-              <li>Email in and out, including sending documents</li>
-              <li>Offline mode for mobile apps with the on-device AI SDK</li>
-              <li>Team inbox, analytics and roles</li>
-            </ul>
-          </section>
 
           <section id="channels">
             <h2>Channels</h2>
