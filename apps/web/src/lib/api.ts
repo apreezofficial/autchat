@@ -1,4 +1,4 @@
-// Thin client for the autchat API. Paths follow the API brief (docs: chat-widget-api.md).
+// Thin client for the autchat API. Auth is passwordless: email OTP code, magic link, or OAuth (Google, GitHub).
 // The backend is not built yet, so these calls define the contract the API must meet.
 
 const BASE = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000';
@@ -30,28 +30,33 @@ async function request<T>(path: string, body?: unknown, method = 'POST'): Promis
   return data as T;
 }
 
-export type OAuthProvider = 'google' | 'microsoft' | 'apple';
+export type OAuthProvider = 'google' | 'github';
 
 export type User = { id: string; email: string; name: string };
-export type Tokens = { access_token: string; expires_in: number; user: User };
-export type LoginResult =
+export type Tokens = { access_token: string; expires_in: number; user: User; is_new_user?: boolean };
+export type AuthResult =
   | Tokens
   | { mfa_required: true; challenge_token: string; methods: string[]; expires_in: number };
 
-export const api = {
-  // POST /auth/signup
-  signup: (b: { email: string; password: string; name: string; tenant_name: string; accept_terms: boolean; locale?: string }) =>
-    request<{ user: User; verification_sent: boolean }>('/auth/signup', b),
+export type OtpRequest =
+  | { email: string; purpose: 'login' }
+  | { email: string; purpose: 'register'; name: string; tenant_name: string; accept_terms: true; locale?: string };
 
-  // POST /auth/login -> tokens, or an MFA challenge
-  login: (b: { email: string; password: string }) => request<LoginResult>('/auth/login', b),
+export const api = {
+  // POST /auth/otp/request
+  // Sends one email containing a 6-digit code AND a magic link. Same response whether or not the account exists
+  // (login) so accounts cannot be enumerated. For `register`, the account is created when the code or link is verified.
+  requestOtp: (b: OtpRequest) => request<{ sent: true; expires_in: number; resend_in: number }>('/auth/otp/request', b),
+
+  // POST /auth/otp/verify -> tokens (is_new_user for register), or an MFA challenge
+  verifyOtp: (b: { email: string; code: string }) => request<AuthResult>('/auth/otp/verify', b),
+
+  // POST /auth/magic-link/verify (token from the emailed link)
+  verifyMagicLink: (b: { token: string }) => request<AuthResult>('/auth/magic-link/verify', b),
 
   // POST /auth/mfa/verify
   verifyMfa: (b: { challenge_token: string; method: 'totp' | 'backup_code'; code: string }) =>
     request<Tokens>('/auth/mfa/verify', b),
-
-  // POST /auth/password/forgot (always generic response)
-  forgotPassword: (b: { email: string }) => request<{ ok: true }>('/auth/password/forgot', b),
 
   // GET /auth/oauth/{provider}/authorize -> provider URL (backend adds state + PKCE)
   oauthAuthorize: (p: OAuthProvider, redirectUri: string) =>
@@ -60,5 +65,5 @@ export const api = {
 
   // POST /auth/oauth/{provider}/callback
   oauthCallback: (p: OAuthProvider, b: { code: string; state: string; redirect_uri: string; code_verifier?: string }) =>
-    request<Tokens & { is_new_user: boolean }>(`/auth/oauth/${p}/callback`, b),
+    request<Tokens>(`/auth/oauth/${p}/callback`, b),
 };

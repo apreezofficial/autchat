@@ -2,14 +2,14 @@
 
 import { useState } from 'react';
 import { api, ApiError, type OAuthProvider } from '@/lib/api';
+import type { Method } from '@/lib/lastUsed';
 
 const PROVIDERS: { id: OAuthProvider; label: string }[] = [
   { id: 'google', label: 'Google' },
-  { id: 'microsoft', label: 'Microsoft' },
-  { id: 'apple', label: 'Apple' },
+  { id: 'github', label: 'GitHub' },
 ];
 
-export default function OAuthButtons({ verb }: { verb: 'Continue' | 'Sign up' | 'Sign in' }) {
+export default function OAuthButtons({ lastUsed }: { lastUsed: Method | null }) {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState<OAuthProvider | null>(null);
 
@@ -33,8 +33,9 @@ export default function OAuthButtons({ verb }: { verb: 'Continue' | 'Sign up' | 
       {PROVIDERS.map((p) => (
         <div key={p.id}>
           <button type="button" disabled={busy !== null} onClick={() => start(p.id)}>
-            {verb} with {p.label}
+            Continue with {p.label}
           </button>
+          {lastUsed === p.id && <small> (Last used)</small>}
         </div>
       ))}
       {error && <p role="alert">{error}</p>}

@@ -3,6 +3,7 @@
 import { useEffect, useState, use } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { api, ApiError, type OAuthProvider } from '@/lib/api';
+import { setLastUsed } from '@/lib/lastUsed';
 
 export default function OAuthCallback({ params }: { params: Promise<{ provider: string }> }) {
   const { provider } = use(params);
@@ -11,6 +12,7 @@ export default function OAuthCallback({ params }: { params: Promise<{ provider: 
   const [error, setError] = useState('');
 
   useEffect(() => {
+    if (provider !== 'google' && provider !== 'github') return setError('Unsupported sign-in provider.');
     const p = provider as OAuthProvider;
     const code = search.get('code');
     const state = search.get('state');
@@ -23,7 +25,7 @@ export default function OAuthCallback({ params }: { params: Promise<{ provider: 
         redirect_uri: `${window.location.origin}/auth/callback/${p}`,
         code_verifier: sessionStorage.getItem(`oauth_verifier_${p}`) ?? undefined,
       })
-      .then(() => router.replace('/dashboard'))
+      .then(() => { setLastUsed(p); router.replace('/dashboard'); })
       .catch((e) => setError(e instanceof ApiError ? e.message : 'Sign-in failed.'));
   }, [provider, search, router]);
 
