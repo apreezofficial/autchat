@@ -53,6 +53,8 @@ export default function Shell({ children }: { children: ReactNode }) {
   const router = useRouter();
   const path = usePathname();
   const [nav, setNav] = useState(false);
+  const [ws, setWs] = useState(false);
+  const [promo, setPromo] = useState(true);
 
   useEffect(() => {
     if (session === null) router.replace('/login');
@@ -82,25 +84,43 @@ export default function Shell({ children }: { children: ReactNode }) {
   return (
     <div className="db">
       <aside className={`db-side${nav ? ' open' : ''}`} aria-label="Dashboard">
-        <Link href="/dashboard" className="db-brand">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path
-              d="M12 3.5a8.5 8.5 0 1 0 0 17c1.2 0 2.3-.25 3.3-.7l3.7.9-.9-3.4A8.5 8.5 0 0 0 12 3.5Z"
-              stroke="currentColor"
-              strokeWidth="1.7"
-              strokeLinejoin="round"
-              strokeLinecap="round"
-            />
-            <circle cx="12" cy="12" r="1.9" fill="currentColor" />
-          </svg>
-          autchat
-        </Link>
-        <div className="db-tenant">
-          <span className="av">{session.tenantName[0]}</span>
-          <span>
+        <div className="db-switch">
+          <button
+            type="button"
+            className="db-ws"
+            aria-expanded={ws}
+            onClick={() => setWs((v) => !v)}
+          >
+            <span className="av">{session.tenantName[0]}</span>
             <strong>{session.tenantName}</strong>
-            <small>Growth plan</small>
-          </span>
+            <Glyph d="M8 9l4-4 4 4 M8 15l4 4 4-4" size={15} />
+          </button>
+          <button
+            type="button"
+            className="db-fold"
+            aria-label="Close menu"
+            onClick={() => setNav(false)}
+          >
+            <Glyph d="M4 5h16v14H4z M9 5v14" size={18} />
+          </button>
+          {ws && (
+            <div className="db-pop" role="menu">
+              <p>Workspaces</p>
+              <button type="button" role="menuitem" className="on">
+                <Glyph d="M5 12l5 5 9-10" size={15} />
+                {session.tenantName}
+              </button>
+              <hr />
+              <Link href="/onboarding" role="menuitem">
+                <Glyph d="M12 5v14 M5 12h14" size={15} />
+                Create workspace
+              </Link>
+              <Link href="/dashboard/settings" role="menuitem">
+                <Glyph d={ICONS.sliders} size={15} />
+                Manage workspace
+              </Link>
+            </div>
+          )}
         </div>
         <nav>
           {NAV.map((g) => (
@@ -123,9 +143,28 @@ export default function Shell({ children }: { children: ReactNode }) {
             </div>
           ))}
         </nav>
+        {promo && (
+          <div className="db-promo">
+            <button type="button" aria-label="Dismiss" onClick={() => setPromo(false)}>
+              <Glyph d="M6 6l12 12 M18 6L6 18" size={14} />
+            </button>
+            <strong>Add an AI agent</strong>
+            <p>Free includes 1 agent and 2 seats. Add more only when you need them.</p>
+            <Link href="/dashboard/billing" className="btn btn-primary btn-sm">
+              Go to billing
+            </Link>
+          </div>
+        )}
         <Link href="/dev/api-log" className="db-dev">
           API call log<small>for the backend team</small>
         </Link>
+        <div className="db-me">
+          <span className="av">{session.user.name[0]}</span>
+          <span>
+            <strong>{session.user.name}</strong>
+            <small>Free plan</small>
+          </span>
+        </div>
       </aside>
       {nav && (
         <button
