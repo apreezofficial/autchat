@@ -2,14 +2,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import type { FastifyInstance, FastifyPluginAsync } from 'fastify';
 import { and, eq, gt } from 'drizzle-orm';
 import { db } from '../db/index.js';
-import {
-  invitations,
-  memberships,
-  tenants,
-  users,
-  widgetSettings,
-  workspaceResources,
-} from '../db/schema.js';
+import { invitations, memberships, tenants, users, widgetSettings } from '../db/schema.js';
 import { ApiError } from '../utils/apiError.js';
 import { sendInvitationEmail } from '../utils/email.js';
 import { serializeMember, serializeTenant } from './serialize.js';
@@ -39,69 +32,6 @@ export const tenantRoutes: FastifyPluginAsync = async (app: FastifyInstance) => 
     if (!['owner', 'admin'].includes(request.user?.role ?? ''))
       throw new ApiError('Workspace administrator required', 403);
   };
-
-  for (const kind of ['agents', 'channels', 'knowledge-bases']) {
-    app.post(`/v1/${kind}`, { onRequest: [app.authenticate] }, async (request, reply) => {
-      admin(request);
-      const data = (request.body ?? {}) as Record<string, unknown>;
-      if (typeof data.name !== 'string' || !data.name.trim())
-        throw new ApiError('Name is required', 422);
-      const [row] = await db
-        .insert(workspaceResources)
-        .values({ tenantId: tenantId(request), kind, data })
-        .returning();
-      return reply
-        .code(201)
-        .send({ ...row.data, id: row.id, created_at: row.createdAt.toISOString() });
-    });
-    app.get(`/v1/${kind}`, { onRequest: [app.authenticate] }, async (request) => {
-      const rows = await db
-        .select()
-        .from(workspaceResources)
-        .where(
-          and(eq(workspaceResources.tenantId, tenantId(request)), eq(workspaceResources.kind, kind))
-        );
-      return list(
-        rows.map((row) => ({ ...row.data, id: row.id, created_at: row.createdAt.toISOString() }))
-      );
-    });
-  }
-
-  app.post(
-    '/v1/knowledge-bases/:id/sources/url',
-    { onRequest: [app.authenticate] },
-    async (request, reply) => {
-      admin(request);
-      const { id } = request.params as { id: string };
-      const { url } = (request.body ?? {}) as { url?: string };
-      let source: URL;
-      try {
-        source = new URL(url ?? '');
-      } catch {
-        throw new ApiError('Website URL is required', 422);
-      }
-      if (!['http:', 'https:'].includes(source.protocol))
-        throw new ApiError('Use an HTTP or HTTPS URL', 422);
-      const tenant = tenantId(request);
-      const parent = await db.query.workspaceResources.findFirst({
-        where: and(
-          eq(workspaceResources.id, id),
-          eq(workspaceResources.tenantId, tenant),
-          eq(workspaceResources.kind, 'knowledge-bases')
-        ),
-      });
-      if (!parent) throw new ApiError('Knowledge base not found', 404);
-      const [row] = await db
-        .insert(workspaceResources)
-        .values({
-          tenantId: tenant,
-          kind: 'knowledge-sources',
-          data: { knowledge_base_id: id, url: source.href, status: 'pending' },
-        })
-        .returning();
-      return reply.code(202).send({ id: row.id, ...row.data });
-    }
-  );
 
   app.get('/v1/widget-settings/install', { onRequest: [app.authenticate] }, async (request) => {
     const id = tenantId(request);
