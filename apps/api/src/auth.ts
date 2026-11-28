@@ -1,10 +1,11 @@
-import { createHash, randomUUID } from 'node:crypto';
+import { createHash } from 'node:crypto';
 import { drizzleAdapter } from '@better-auth/drizzle-adapter';
 import { eq } from 'drizzle-orm';
 import { betterAuth } from 'better-auth';
 import { bearer, emailOTP } from 'better-auth/plugins';
 import { db } from './db/index.js';
-import { accounts, memberships, sessions, tenants, users, verifications } from './db/schema.js';
+import { accounts, sessions, users, verifications } from './db/schema.js';
+import { createTenantForUser } from './services/accounts.js';
 import { sendOtpEmail } from './utils/email.js';
 import { buildMagicLink } from './utils/magic-link.js';
 
@@ -67,17 +68,11 @@ export const auth = betterAuth({
       create: {
         after: async (user) => {
           const pending = user as typeof user & { tenantName?: string | null };
-          const name =
-            pending.tenantName?.trim() ||
-            `${(pending.name || pending.email.split('@')[0] || 'My').trim()}'s workspace`;
-          const tenantId = randomUUID();
-          await db.insert(tenants).values({ id: tenantId, name, ownerId: pending.id });
-          await db.insert(memberships).values({
-            id: randomUUID(),
-            tenantId,
-            userId: pending.id,
-            role: 'owner',
-          });
+          await createTenantForUser(
+            pending.id,
+            pending.name || pending.email.split('@')[0] || 'My',
+            pending.tenantName
+          );
         },
       },
     },
@@ -95,6 +90,9 @@ export const auth = betterAuth({
     bearer(),
     emailOTP({
       overrideDefaultEmailVerification: true,
+      // Accounts are created explicitly by /v1/auth/otp/request (purpose: register).
+      // A code alone never creates an account, so logging in with an unknown email fails.
+      disableSignUp: true,
       otpLength: 6,
       expiresIn: 300,
       allowedAttempts: 3,

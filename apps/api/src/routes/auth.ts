@@ -2,7 +2,8 @@ import type { FastifyInstance, FastifyPluginAsync, FastifyReply } from 'fastify'
 import { eq } from 'drizzle-orm';
 import { auth, userExists } from '../auth.js';
 import { db } from '../db/index.js';
-import { users, verifications } from '../db/schema.js';
+import { verifications } from '../db/schema.js';
+import { createPendingUser } from '../services/accounts.js';
 import { verifyMagicToken } from '../utils/magic-link.js';
 
 type AuthPayload = {
@@ -43,7 +44,6 @@ function forwardCookies(reply: FastifyReply, cookies: string[]) {
 }
 
 async function signIn(email: string, otp: string, reply: FastifyReply) {
-  const isNewUser = !(await userExists(email));
   const pending = await db.query.verifications.findFirst({
     where: (row, { eq: whereEq }) => whereEq(row.identifier, `signup:${email}`),
   });
@@ -79,7 +79,7 @@ async function signIn(email: string, otp: string, reply: FastifyReply) {
       access_token: result.data.token,
       expires_in: 60 * 60 * 24 * 7,
       user: result.data.user,
-      is_new_user: isNewUser,
+      is_new_user: Boolean(pending),
     },
   };
 }
@@ -100,16 +100,22 @@ export const authRoutes: FastifyPluginAsync = async (app: FastifyInstance) => {
     }
 
     if (body.purpose === 'register') {
-      const value = JSON.stringify({
-        name: (body.name ?? '').trim(),
-        tenantName: (body.tenant_name ?? '').trim(),
-      });
       await db.delete(verifications).where(eq(verifications.identifier, `signup:${email}`));
-      await db.insert(verifications).values({
-        identifier: `signup:${email}`,
-        value,
-        expiresAt: new Date(Date.now() + 15 * 60 * 1000),
-      });
+      if (!(await userExists(email))) {
+        await createPendingUser({
+          email,
+          name: body.name,
+          tenantName: body.tenant_name,
+        });
+        await db.insert(verifications).values({
+          identifier: `signup:${email}`,
+          value: JSON.stringify({
+            name: (body.name ?? '').trim(),
+            tenantName: (body.tenant_name ?? '').trim(),
+          }),
+          expiresAt: new Date(Date.now() + 15 * 60 * 1000),
+        });
+      }
     }
 
     const result = await callAuth('/email-otp/send-verification-otp', {
@@ -118,14 +124,12 @@ export const authRoutes: FastifyPluginAsync = async (app: FastifyInstance) => {
     });
     forwardCookies(reply, result.setCookies);
     if (result.status >= 400) {
-      return reply
-        .code(429)
-        .send({
-          error: {
-            code: 'too_many_requests',
-            message: 'Please wait before requesting another code',
-          },
-        });
+      return reply.code(429).send({
+        error: {
+          code: 'too_many_requests',
+          message: 'Please wait before requesting another code',
+        },
+      });
     }
     return { sent: true, expires_in: 300, resend_in: 60 };
   });
