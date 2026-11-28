@@ -10,12 +10,12 @@ export default function Hero() {
         <svg className="hero-grid" aria-hidden="true">
           <defs>
             <pattern id="hero-grid" width="34.444" height="39.0847" patternUnits="userSpaceOnUse">
-              <path d="M0.237 0V39.0847M0 0.216H34.444" fill="none" strokeWidth="0.430556" stroke="rgb(22 29 51 / 0.05)" />
+              <path d="M0.237 0V39.0847M0 0.216H34.444" fill="none" strokeWidth="0.430556" stroke="rgb(255 255 255 / 0.05)" />
             </pattern>
           </defs>
           <rect width="100%" height="100%" fill="url(#hero-grid)" />
         </svg>
-        <div className="hero-fade" aria-hidden="true" />
+        <div className="hero-glow" aria-hidden="true" />
 
         <div className="hero-copy-wrap">
           <div className="hero-copy">
@@ -30,30 +30,10 @@ export default function Hero() {
               Telegram and email in the same inbox.
             </p>
             <div className="hero-actions">
-              <DarkPill href="/register">Get started</DarkPill>
-              <OutlinePill href="/login">Log in</OutlinePill>
+              <DarkPill href="/register" light>Get started</DarkPill>
+              <OutlinePill href="/login" dark>Log in</OutlinePill>
             </div>
           </div>
-        </div>
-
-        <div className="stage">
-          <div className="mock" aria-hidden="true">
-            <div className="mock-h">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.2 0 2.3-.25 3.3-.7l3.7.9-.9-3.4A8.5 8.5 0 0 0 12 3.5Z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" /><circle cx="12" cy="12" r="1.9" fill="currentColor" /></svg>
-              Support
-            </div>
-            <div className="mock-b">
-              <div className="bub a">Hi! How can we help today?</div>
-              <div className="bub v">Where is my refund?</div>
-              <div className="bub a">Checking your order now. I have raised ticket #1042 and sent you a confirmation email.</div>
-            </div>
-            <div className="mock-f"><span>Write a message…</span><span>↑</span></div>
-          </div>
-          <div className="stage-shadow" aria-hidden="true" />
-        </div>
-
-        <div className="chips">
-          <b>WORKS WITH</b><span>WhatsApp</span><span>Telegram</span><span>Messenger</span><span>Instagram</span><span>SMS</span><span>Email</span>
         </div>
       </div>
     </section>

@@ -1,6 +1,6 @@
 /* Dark mega-menu navbar */
 .nb { position: sticky; top: 0; z-index: 50; background: var(--c-black); color: #fff; border-top: 3px solid transparent;
-  border-image: linear-gradient(90deg, #386fe2, #c95331, #bec668) 1; }
+  border-image: linear-gradient(90deg, #386fe2, #c95331, #bec668) 1; border-bottom: 1px solid #2c2c2f; }
 .nb-in { position: relative; z-index: 3; display: flex; align-items: center; gap: 28px; height: 72px; padding: 0 var(--gutter); }
 .nb-brand { display: flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 700; letter-spacing: 0.02em; }
 .nb-menu { display: flex; align-items: center; gap: 6px; list-style: none; margin: 0 auto 0 8px; padding: 0; }
@@ -16,15 +16,6 @@
 .nb-cta { display: inline-flex; align-items: center; height: 40px; padding: 0 18px; border-radius: 9999px; background: #fff; color: #0a0c10; font-size: 15px; font-weight: 600; transition: background-color 0.15s; }
 .nb-cta:hover { background: #e8e8ee; }
 
-/* "Ask AI" pill: same spinning conic border as the site pills, on a dark fill */
-.pill-stroke.on-dark {
-  --pill: #5b8be8; --pill-from: 322deg; color: #fff; height: 42px; gap: 8px;
-  background:
-    linear-gradient(color-mix(in srgb, var(--pill) var(--pill-tint), transparent), color-mix(in srgb, var(--pill) var(--pill-tint), transparent)) padding-box,
-    linear-gradient(#141415, #141415) padding-box,
-    conic-gradient(from calc(var(--pill-from) + var(--pill-spin)) at 50% 50%, transparent, color-mix(in srgb, var(--pill) var(--pill-strength), transparent)) border-box,
-    linear-gradient(#141415, #141415) border-box;
-}
 
 .nb-burger { display: none; width: 44px; height: 44px; align-items: center; justify-content: center; border-radius: 12px; color: #fff; }
 .nb-burger:hover { background: rgb(255 255 255 / 0.08); }
