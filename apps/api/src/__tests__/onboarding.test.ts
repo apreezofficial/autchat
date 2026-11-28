@@ -14,9 +14,9 @@ test(
   },
   async () => {
     const previousMode = process.env.NODE_ENV;
-    const previousKey = process.env.RESEND_API_KEY;
+    const previousKey = process.env.SENDBYTE_API_KEY;
     process.env.NODE_ENV = 'development';
-    delete process.env.RESEND_API_KEY;
+    delete process.env.SENDBYTE_API_KEY;
     const app = Fastify();
     const id = randomUUID();
     let tenantId: string | null = null;
@@ -87,7 +87,7 @@ test(
       await disconnectDatabase();
       if (previousMode === undefined) delete process.env.NODE_ENV;
       else process.env.NODE_ENV = previousMode;
-      if (previousKey !== undefined) process.env.RESEND_API_KEY = previousKey;
+      if (previousKey !== undefined) process.env.SENDBYTE_API_KEY = previousKey;
     }
   }
 );

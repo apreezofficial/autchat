@@ -1,4 +1,3 @@
-import { Resend } from 'resend';
 import { ApiError } from './apiError.js';
 
 type OtpPurpose = 'sign-in' | 'email-verification' | 'forget-password' | 'change-email';
@@ -18,7 +17,7 @@ function escapeHtml(value: string) {
 }
 
 async function sendMail(message: Message, preview: () => void, idempotencyKey?: string) {
-  const apiKey = process.env.RESEND_API_KEY?.trim();
+  const apiKey = process.env.SENDBYTE_API_KEY?.trim();
   const development = process.env.NODE_ENV === 'development';
 
   if (!apiKey && development) {
@@ -26,17 +25,27 @@ async function sendMail(message: Message, preview: () => void, idempotencyKey?: 
     return;
   }
 
-  const from =
-    process.env.EMAIL_FROM?.trim() || (development ? 'Autchat <onboarding@resend.dev>' : undefined);
-  if (!apiKey || !from)
+  const from = process.env.EMAIL_FROM?.trim();
+  if (!apiKey || !from) {
     throw new ApiError('Email delivery is not configured', 503, 'email_not_configured');
+  }
 
+  const { replyTo, ...content } = message;
   try {
-    const result = await new Resend(apiKey).emails.send(
-      { from, ...message },
-      idempotencyKey ? { idempotencyKey } : undefined
-    );
-    if (result.error || !result.data?.id) throw new Error('Resend did not accept the email');
+    const response = await fetch('https://api.sendbyte.africa/v1/emails', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        'Content-Type': 'application/json',
+        ...(idempotencyKey ? { 'X-SendByte-Idempotency-Key': idempotencyKey } : {}),
+      },
+      body: JSON.stringify({ from, ...content, reply_to: replyTo }),
+      signal: AbortSignal.timeout(8_000),
+    });
+    if (!response.ok) throw new Error('SendByte rejected the email');
+    const result = (await response.json()) as { id?: string };
+    if (typeof result?.id !== 'string' || !result.id)
+      throw new Error('SendByte did not return an email ID');
   } catch {
     throw new ApiError('Could not send email. Please try again.', 502, 'email_delivery_failed');
   }
