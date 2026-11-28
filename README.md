@@ -1,6 +1,10 @@
-# autchat
+# Autchat
 
-Monorepo for the autchat platform (npm workspaces).
+Autchat is a live chat platform that helps businesses support customers through their websites and apps. Visitors can get quick answers from AI agents and, when needed, continue the conversation with a human support agent.
+
+The platform is designed to include an embeddable chat widget, a dashboard for managing conversations, and tools for support teams such as tickets and analytics. It is also planned to connect with messaging channels like WhatsApp and email.
+
+This repository is the Autchat monorepo, managed with npm workspaces. It currently contains the API and web app:
 
 | App | Path | Stack | Dev URL |
 |---|---|---|---|
