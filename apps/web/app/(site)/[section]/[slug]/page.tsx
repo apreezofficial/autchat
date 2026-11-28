@@ -1,136 +1,134 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ALL_PAGES, findPage } from '@/lib/nav';
-import { PrimaryButton, SecondaryButton } from '@/components/Buttons';
+import { products, routeNotes, scenarios } from '@/lib/marketing-pages';
+import { PrimaryButton } from '@/components/Buttons';
 import TextAnimate from '@/components/TextAnimate';
+import { ContactForm, ServiceStatus } from '@/components/marketing/LivePages';
+import WebhookExamples from '@/components/marketing/WebhookExamples';
+import styles from '../../marketing.module.css';
 
+type Props = { params: Promise<{ section: string; slug: string }> };
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return ALL_PAGES.map((p) => ({ section: p.section, slug: p.slug }));
+  return ALL_PAGES.map(({ section, slug }) => ({ section, slug }));
 }
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ section: string; slug: string }>;
-}) {
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { section, slug } = await params;
   const page = findPage(section, slug);
-  return page ? { title: `${page.item.title} · autchat`, description: page.item.desc } : {};
+  if (!page) return {};
+  const title = `${page.item.title} · autchat`;
+  const description = page.item.desc;
+  return { title, description, openGraph: { title, description, type: 'website' } };
 }
 
-// Generic marketing page for every navbar link. Replace per page with real content as it is written.
-export default async function MarketingPage({
-  params,
-}: {
-  params: Promise<{ section: string; slug: string }>;
-}) {
+export default async function MarketingPage({ params }: Props) {
   const { section, slug } = await params;
   const page = findPage(section, slug);
   if (!page) notFound();
   const { item, menu, category } = page;
+  const product = section === 'products' ? products[slug] : undefined;
+  const scenario = section === 'solutions' ? scenarios[slug] : undefined;
+  const note = routeNotes[item.href];
   const related = category.groups
-    .flatMap((g) => g.items)
-    .filter((i) => i.href !== item.href)
-    .slice(0, 6);
+    .flatMap(({ items }) => items)
+    .filter(({ href }) => href !== item.href)
+    .slice(0, 3);
 
   return (
-    <article style={{ maxWidth: 1000, margin: '0 auto', padding: '72px var(--gutter) 96px' }}>
-      <p
-        style={{
-          margin: 0,
-          fontSize: 14,
-          fontWeight: 600,
-          letterSpacing: '0.04em',
-          textTransform: 'uppercase',
-          color: 'rgb(10 12 16 / 0.5)',
-        }}
-      >
-        {menu.label} · {category.label}
-      </p>
-      <TextAnimate
-        as="h1"
-        animation="slideUp"
-        by="word"
-        style={{
-          margin: '12px 0 16px',
-          fontSize: 'clamp(2.25rem, 4.5vw, 3.75rem)',
-          lineHeight: 1.05,
-          letterSpacing: '-0.028em',
-        }}
-      >
-        {item.title}
-      </TextAnimate>
-      <p
-        style={{
-          margin: 0,
-          maxWidth: 640,
-          fontSize: 20,
-          lineHeight: 1.5,
-          color: 'rgb(10 12 16 / 0.66)',
-        }}
-      >
-        {item.desc}
-      </p>
-      <div style={{ display: 'flex', gap: 12, margin: '32px 0 48px', flexWrap: 'wrap' }}>
-        <PrimaryButton href="/register">Get started</PrimaryButton>
-        <SecondaryButton href="/company/contact">Talk to us</SecondaryButton>
-      </div>
-      <div
-        style={{
-          height: 340,
-          borderRadius: 24,
-          border: '1px solid var(--stroke)',
-          backgroundImage: `url(/images/pages/${section}.png), linear-gradient(135deg, #141415, #1f2a44)`,
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
-        }}
-        role="img"
-        aria-label=""
-      />
-      <p
-        style={{
-          margin: '40px 0 0',
-          maxWidth: 640,
-          fontSize: 17,
-          lineHeight: 1.6,
-          color: 'rgb(10 12 16 / 0.7)',
-        }}
-      >
-        Full details for {item.title} are coming soon.
-      </p>
-      {related.length > 0 && (
-        <section style={{ marginTop: 56 }}>
-          <TextAnimate
-            as="h2"
-            animation="slideUp"
-            by="word"
-            style={{ fontSize: 22 }}
-          >{`More in ${category.label}`}</TextAnimate>
-          <ul
-            style={{
-              padding: 0,
-              listStyle: 'none',
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))',
-              gap: 16,
-            }}
-          >
-            {related.map((r) => (
-              <li
-                key={r.href}
-                style={{ border: '1px solid var(--stroke)', borderRadius: 16, padding: 18 }}
-              >
-                <Link href={r.href}>
-                  <strong>{r.title}</strong>
-                  <br />
-                  <span style={{ color: 'rgb(10 12 16 / 0.6)', fontSize: 14 }}>{r.desc}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+    <article className={styles.page}>
+      <header className={styles.hero}>
+        <p className={styles.eyebrow}>
+          {menu.label} · {category.label}
+        </p>
+        <TextAnimate as="h1">{product?.[0] ?? item.title}</TextAnimate>
+        <p>{item.desc}</p>
+      </header>
+      {product && (
+        <>
+          <div className={styles.visual} aria-label="Example workflow">
+            <strong>{item.title}</strong>
+            <ol>
+              {product[1].split(' → ').map((step) => (
+                <li key={step}>{step}</li>
+              ))}
+            </ol>
+          </div>
+          <section className={styles.section}>
+            <TextAnimate as="h2">What it helps you do</TextAnimate>
+            <ul className={styles.grid}>
+              {product[2].map((benefit) => (
+                <li className={styles.card} key={benefit}>
+                  {benefit}
+                </li>
+              ))}
+            </ul>
+          </section>
+          <section className={styles.section}>
+            <TextAnimate as="h2">How it works</TextAnimate>
+            <ol>
+              {product[3].map((step) => (
+                <li key={step}>{step}</li>
+              ))}
+            </ol>
+          </section>
+        </>
+      )}
+      {scenario && (
+        <>
+          <div className={styles.grid}>
+            <section className={styles.card}>
+              <TextAnimate as="h2">The problem</TextAnimate>
+              <p>{scenario[0]}</p>
+            </section>
+            <section className={styles.card}>
+              <TextAnimate as="h2">How autchat handles it</TextAnimate>
+              <p>{scenario[1]}</p>
+            </section>
+          </div>
+          <section className={`${styles.visual} ${styles.section}`}>
+            <TextAnimate as="h2">Example conversation</TextAnimate>
+            <p>
+              <strong>Customer</strong>
+              <br />
+              {scenario[2]}
+            </p>
+            <p>
+              <strong>Support</strong>
+              <br />
+              {scenario[3]}
+            </p>
+          </section>
+        </>
+      )}
+      {note && (
+        <section className={styles.card}>
+          <TextAnimate as="h2">{section === 'company' ? 'Details' : 'Start here'}</TextAnimate>
+          <p>{note}</p>
         </section>
+      )}
+      {item.href === '/company/contact' && <ContactForm />}
+      {item.href === '/developers/status' && <ServiceStatus />}
+      {item.href === '/developers/webhooks' && <WebhookExamples />}
+      {(section === 'products' || section === 'solutions') && (
+        <div className={styles.section}>
+          <PrimaryButton href="/register">Get started</PrimaryButton>
+        </div>
+      )}
+      {related.length > 0 && (
+        <nav aria-label="Related pages" className={styles.section}>
+          <TextAnimate as="h2">{`More in ${category.label}`}</TextAnimate>
+          <div className={styles.grid}>
+            {related.map((link) => (
+              <Link className={styles.card} key={link.href} href={link.href}>
+                {link.title} →
+              </Link>
+            ))}
+          </div>
+        </nav>
       )}
     </article>
   );
