@@ -3,7 +3,15 @@ import type { ReactNode } from 'react';
 import AuthArt from './AuthArt';
 import './auth.css';
 
-export default function AuthShell({ children }: { children: ReactNode }) {
+export type AuthVariant = 'login' | 'register' | 'verify';
+
+export default function AuthShell({
+  children,
+  variant = 'login',
+}: {
+  children: ReactNode;
+  variant?: AuthVariant;
+}) {
   return (
     <div className="auth">
       <div className="auth-topline" aria-hidden="true" />
@@ -23,7 +31,7 @@ export default function AuthShell({ children }: { children: ReactNode }) {
         </Link>
         <main className="auth-form">{children}</main>
       </div>
-      <AuthArt />
+      <AuthArt variant={variant} />
     </div>
   );
 }

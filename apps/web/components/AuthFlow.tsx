@@ -126,7 +126,7 @@ export default function AuthFlow({ mode }: { mode: 'login' | 'register' }) {
 
   if (step === 'mfa') {
     return (
-      <AuthShell>
+      <AuthShell variant="verify">
         <h1>Two-step verification</h1>
         <p className="auth-sub">Enter the code from your authenticator app, or a backup code.</p>
         <form onSubmit={verifyMfa}>
@@ -165,7 +165,7 @@ export default function AuthFlow({ mode }: { mode: 'login' | 'register' }) {
 
   if (step === 'code') {
     return (
-      <AuthShell>
+      <AuthShell variant="verify">
         <h1>Check your email</h1>
         <p className="auth-sub">
           We sent a 6-digit code to <strong style={{ color: 'var(--ink)' }}>{form.email}</strong>.
@@ -224,7 +224,7 @@ export default function AuthFlow({ mode }: { mode: 'login' | 'register' }) {
   }
 
   return (
-    <AuthShell>
+    <AuthShell variant={mode}>
       <h1>{mode === 'login' ? 'Welcome back.' : 'Create your account.'}</h1>
       <p className="auth-sub">
         {mode === 'login'

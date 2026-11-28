@@ -51,7 +51,7 @@ function Verify() {
 
 export default function VerifyPage() {
   return (
-    <AuthShell>
+    <AuthShell variant="verify">
       <Suspense fallback={<h1>Signing you in…</h1>}>
         <Verify />
       </Suspense>

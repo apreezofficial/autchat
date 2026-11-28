@@ -37,7 +37,7 @@ export default function OAuthCallback({ params }: { params: Promise<{ provider: 
   }, [provider, search, router]);
 
   return (
-    <AuthShell>
+    <AuthShell variant="verify">
       {error ? (
         <>
           <h1>Sign-in problem</h1>

@@ -401,3 +401,26 @@
     padding-top: 36px;
   }
 }
+.auth-pic {
+  position: absolute;
+  inset: 0 0 150px;
+  display: grid;
+  place-items: center;
+  padding: 40px;
+}
+.auth-pic img {
+  width: min(380px, 70%);
+  height: auto;
+  filter: drop-shadow(0 20px 40px rgb(0 0 0 / 0.35));
+  animation: auth-float 6s ease-in-out infinite;
+}
+@keyframes auth-float {
+  50% {
+    transform: translateY(-10px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .auth-pic img {
+    animation: none;
+  }
+}
