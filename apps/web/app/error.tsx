@@ -1,15 +1,28 @@
 'use client';
 
 import { PrimaryActionButton, SecondaryButton } from '@/components/Buttons';
-import styles from './(site)/marketing.module.css';
+import '@/components/marketing/mk.css';
 
 export default function ErrorPage({ reset }: { error: Error; reset: () => void }) {
   return (
-    <main className={styles.page}>
-      <h1>This page couldn’t load</h1>
-      <p>Try again or return to the homepage.</p>
-      <PrimaryActionButton onClick={reset}>Try again</PrimaryActionButton>{' '}
-      <SecondaryButton href="/">Go to homepage</SecondaryButton>
+    <main
+      className="mk mk-hero"
+      style={{ minHeight: '100svh', display: 'grid', alignContent: 'center' }}
+    >
+      <div className="mk-wrap">
+        <span className="mk-eyebrow">
+          <i style={{ background: 'var(--c-orange)' }} />
+          Something went wrong
+        </span>
+        <h1>This page couldn’t load</h1>
+        <p className="sub">
+          It’s probably a hiccup on our side. Try again, or head back to the homepage.
+        </p>
+        <div className="mk-actions">
+          <PrimaryActionButton onClick={reset}>Try again</PrimaryActionButton>
+          <SecondaryButton href="/">Go to homepage</SecondaryButton>
+        </div>
+      </div>
     </main>
   );
 }

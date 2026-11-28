@@ -23,7 +23,7 @@ export type Tenant = {
   id: ID;
   name: string;
   slug: string;
-  plan: 'free' | 'growth' | 'enterprise';
+  plan: 'free';
   timezone: string;
   locale: string;
   retention_days: number;
@@ -207,6 +207,8 @@ export type BillingInfo = {
   ai_tokens_used: number;
   ai_tokens_limit: number;
   renews_at: ISODate | null;
+  /** Paid extras on top of the free platform. */
+  add_ons: { id: string; name: string; quantity: number; unit_price: number; currency: string }[];
 };
 
 /* ---------- API envelopes ---------- */

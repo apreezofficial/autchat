@@ -194,7 +194,7 @@ const db: Record<string, Row[]> = {
       phone: null,
       external_id: 'u_12',
       identities: [{ channel: 'email', external_id: 'lena@studio.de' }],
-      attributes: { plan: 'growth' },
+      attributes: { plan: 'free' },
       tags: [],
       conversations_count: 4,
       tickets_count: 2,
@@ -454,7 +454,7 @@ let tenant: Record<string, unknown> = {
   id: 'ten_1',
   name: 'Acme Ltd',
   slug: 'acme',
-  plan: 'growth',
+  plan: 'free',
   timezone: 'Africa/Lagos',
   locale: 'en',
   retention_days: 365,
@@ -568,7 +568,7 @@ export function mock(
   }
   if (path === '/billing' || path === '/usage')
     return ok({
-      plan: 'growth',
+      plan: 'free',
       seats_used: 3,
       seats_limit: 10,
       messages_used: 8420,

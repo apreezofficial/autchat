@@ -1,13 +1,27 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ALL_PAGES, findPage } from '@/lib/nav';
-import { products, routeNotes, scenarios } from '@/lib/marketing-pages';
-import { PrimaryButton } from '@/components/Buttons';
-import TextAnimate from '@/components/TextAnimate';
-import { ContactForm, ServiceStatus } from '@/components/marketing/LivePages';
-import WebhookExamples from '@/components/marketing/WebhookExamples';
-import styles from '../../marketing.module.css';
+import { ALL_PAGES, MENUS, findPage } from '@/lib/nav';
+import { availability } from '@/lib/pricing';
+import { products, type ProductContent } from '@/lib/pages/products';
+import { solutions } from '@/lib/pages/solutions';
+import { docs } from '@/lib/pages/docs';
+import {
+  Availability,
+  Convo,
+  CtaBand,
+  Faq,
+  Features,
+  Heading,
+  Hero,
+  Related,
+  Section,
+  Steps,
+  Visual,
+  type IconName,
+} from '@/components/marketing/blocks';
+import DocBlocks from '@/components/marketing/DocBlocks';
+import '@/components/marketing/mk.css';
 
 type Props = { params: Promise<{ section: string; slug: string }> };
 export const dynamicParams = false;
@@ -21,8 +35,71 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const page = findPage(section, slug);
   if (!page) return {};
   const title = `${page.item.title} · autchat`;
-  const description = page.item.desc;
-  return { title, description, openGraph: { title, description, type: 'website' } };
+  return {
+    title,
+    description: page.item.desc,
+    openGraph: { title, description: page.item.desc, type: 'website' },
+  };
+}
+
+// A believable page for any product that has no hand-written content yet, built from its siblings in the menu.
+function fallbackProduct(page: NonNullable<ReturnType<typeof findPage>>): ProductContent {
+  const siblings = page.category.groups
+    .flatMap((g) => g.items)
+    .filter((i) => i.href !== page.item.href)
+    .slice(0, 3);
+  const icons: IconName[] = ['sparkle', 'chat', 'shield'];
+  const cat = page.category.label;
+  const visual: ProductContent['visual'] =
+    cat === 'Channels'
+      ? {
+          kind: 'chat',
+          title: page.item.title,
+          messages: [
+            { from: 'you', text: 'Hi, can you help me with my order?' },
+            { from: 'ai', tag: 'AI agent', text: 'Of course. What is your order number?' },
+          ],
+        }
+      : cat === 'Inbox and tickets'
+        ? {
+            kind: 'list',
+            title: page.item.title,
+            rows: [
+              { title: 'Sarah K', meta: 'I can’t find my order confirmation', chip: 'Open' },
+              {
+                title: 'Amir Hassan',
+                meta: 'Damaged item received',
+                chip: 'Waiting',
+                tone: 'warn',
+              },
+            ],
+          }
+        : cat === 'Mobile and SDKs'
+          ? {
+              kind: 'flow',
+              title: page.item.title,
+              nodes: ['Install the SDK', 'Initialize with your public key', 'Open the chat'],
+            }
+          : {
+              kind: 'settings',
+              title: page.item.title,
+              rows: [
+                { label: 'Enabled', on: true },
+                { label: 'Applies to', value: 'All agents' },
+              ],
+            };
+  return {
+    headline: page.item.title,
+    sub: page.item.desc,
+    visual,
+    features: siblings.map((s, i) => [icons[i], s.title, s.desc] as [IconName, string, string]),
+    steps: [
+      ['Open it in your dashboard', `Find ${page.item.title} under ${cat}.`],
+      ['Set it up', 'Choose the options that fit your team.'],
+      ['Go live', 'Turn it on for your customers.'],
+    ],
+    faq: [['Is it free?', 'The core platform is free. See pricing for the optional extras.']],
+  };
 }
 
 export default async function MarketingPage({ params }: Props) {
@@ -30,106 +107,160 @@ export default async function MarketingPage({ params }: Props) {
   const page = findPage(section, slug);
   if (!page) notFound();
   const { item, menu, category } = page;
-  const product = section === 'products' ? products[slug] : undefined;
-  const scenario = section === 'solutions' ? scenarios[slug] : undefined;
-  const note = routeNotes[item.href];
+  const eyebrow = `${menu.label} · ${category.label}`;
   const related = category.groups
-    .flatMap(({ items }) => items)
-    .filter(({ href }) => href !== item.href)
+    .flatMap((g) => g.items)
+    .filter((i) => i.href !== item.href)
     .slice(0, 3);
 
-  return (
-    <article className={styles.page}>
-      <header className={styles.hero}>
-        <p className={styles.eyebrow}>
-          {menu.label} · {category.label}
-        </p>
-        <TextAnimate as="h1">{product?.[0] ?? item.title}</TextAnimate>
-        <p>{item.desc}</p>
-      </header>
-      {product && (
-        <>
-          <div className={styles.visual} aria-label="Example workflow">
-            <strong>{item.title}</strong>
-            <ol>
-              {product[1].split(' → ').map((step) => (
-                <li key={step}>{step}</li>
-              ))}
-            </ol>
+  /* ---------- products ---------- */
+  if (section === 'products') {
+    const c = products[slug] ?? fallbackProduct(page);
+    const av = availability(slug);
+    return (
+      <div className="mk">
+        <Hero eyebrow={eyebrow} title={c.headline} sub={c.sub}>
+          <Availability {...av} />
+          <Visual spec={c.visual} />
+        </Hero>
+        <Section>
+          <Heading title="What you get" />
+          <Features items={c.features} />
+        </Section>
+        <Section tint>
+          <Heading title="How it works" />
+          <Steps items={c.steps} />
+        </Section>
+        {c.faq.length > 0 && (
+          <Section>
+            <Heading title="Questions" center />
+            <Faq items={c.faq} />
+          </Section>
+        )}
+        {related.length > 0 && (
+          <Section tint>
+            <Heading title={`More in ${category.label}`} />
+            <Related items={related} />
+          </Section>
+        )}
+        <CtaBand />
+      </div>
+    );
+  }
+
+  /* ---------- solutions ---------- */
+  const s = section === 'solutions' ? solutions[slug] : undefined;
+  if (s) {
+    return (
+      <div className="mk">
+        <Hero eyebrow={eyebrow} title={s.headline} sub={s.sub} />
+        <Section>
+          <div className="mk-split">
+            <div>
+              <p className="mk-eyebrow" style={{ marginBottom: 14 }}>
+                <i />
+                The problem
+              </p>
+              <p className="mk-problem">{s.problem}</p>
+            </div>
+            <Convo title={s.convo.title} messages={s.convo.messages} />
           </div>
-          <section className={styles.section}>
-            <TextAnimate as="h2">What it helps you do</TextAnimate>
-            <ul className={styles.grid}>
-              {product[2].map((benefit) => (
-                <li className={styles.card} key={benefit}>
-                  {benefit}
-                </li>
-              ))}
-            </ul>
-          </section>
-          <section className={styles.section}>
-            <TextAnimate as="h2">How it works</TextAnimate>
-            <ol>
-              {product[3].map((step) => (
-                <li key={step}>{step}</li>
-              ))}
-            </ol>
-          </section>
-        </>
-      )}
-      {scenario && (
-        <>
-          <div className={styles.grid}>
-            <section className={styles.card}>
-              <TextAnimate as="h2">The problem</TextAnimate>
-              <p>{scenario[0]}</p>
-            </section>
-            <section className={styles.card}>
-              <TextAnimate as="h2">How autchat handles it</TextAnimate>
-              <p>{scenario[1]}</p>
-            </section>
-          </div>
-          <section className={`${styles.visual} ${styles.section}`}>
-            <TextAnimate as="h2">Example conversation</TextAnimate>
-            <p>
-              <strong>Customer</strong>
-              <br />
-              {scenario[2]}
-            </p>
-            <p>
-              <strong>Support</strong>
-              <br />
-              {scenario[3]}
-            </p>
-          </section>
-        </>
-      )}
-      {note && (
-        <section className={styles.card}>
-          <TextAnimate as="h2">{section === 'company' ? 'Details' : 'Start here'}</TextAnimate>
-          <p>{note}</p>
-        </section>
-      )}
-      {item.href === '/company/contact' && <ContactForm />}
-      {item.href === '/developers/status' && <ServiceStatus />}
-      {item.href === '/developers/webhooks' && <WebhookExamples />}
-      {(section === 'products' || section === 'solutions') && (
-        <div className={styles.section}>
-          <PrimaryButton href="/register">Get started</PrimaryButton>
-        </div>
-      )}
-      {related.length > 0 && (
-        <nav aria-label="Related pages" className={styles.section}>
-          <TextAnimate as="h2">{`More in ${category.label}`}</TextAnimate>
-          <div className={styles.grid}>
-            {related.map((link) => (
-              <Link className={styles.card} key={link.href} href={link.href}>
-                {link.title} →
-              </Link>
+        </Section>
+        <Section tint>
+          <Heading title="How autchat helps" />
+          <ol className="mk-list">
+            {s.how.map(([t, b], i) => (
+              <li key={t}>
+                <span className="n">{i + 1}</span>
+                <div>
+                  <strong>{t}</strong>
+                  <span>{b}</span>
+                </div>
+              </li>
             ))}
-          </div>
-        </nav>
-      )}
-    </article>
+          </ol>
+        </Section>
+        <Section>
+          <Heading title="What changes" />
+          <ul className="mk-ticks">
+            {s.outcomes.map((o) => (
+              <li key={o}>{o}</li>
+            ))}
+          </ul>
+        </Section>
+        {related.length > 0 && (
+          <Section tint>
+            <Heading title="Related solutions" />
+            <Related items={related} />
+          </Section>
+        )}
+        <CtaBand />
+      </div>
+    );
+  }
+
+  /* ---------- docs, resources, company ---------- */
+  const d = docs[`${section}/${slug}`];
+  if (d && d.layout === 'doc') {
+    const groups = MENUS.find((m) => m.id === section)?.categories ?? [];
+    return (
+      <div className="mk">
+        <div className="mk-wrap mk-doc">
+          <nav className="mk-side" aria-label="Developer docs">
+            {groups.map((g) => (
+              <div key={g.label}>
+                <p>{g.label}</p>
+                {g.groups
+                  .flatMap((x) => x.items)
+                  .map((i) => (
+                    <Link
+                      key={i.href}
+                      href={i.href}
+                      className={i.href === item.href ? 'on' : ''}
+                      aria-current={i.href === item.href ? 'page' : undefined}
+                    >
+                      {i.title}
+                    </Link>
+                  ))}
+              </div>
+            ))}
+          </nav>
+          <article className="mk-article">
+            <span className="mk-eyebrow">
+              <i />
+              {eyebrow}
+            </span>
+            <h1>{d.title}</h1>
+            <p className="intro">{d.intro}</p>
+            <DocBlocks blocks={d.blocks} />
+          </article>
+        </div>
+      </div>
+    );
+  }
+  if (d) {
+    return (
+      <div className="mk">
+        <div className="mk-wrap">
+          <article className="mk-prose mk-article">
+            <span className="mk-eyebrow">
+              <i />
+              {eyebrow}
+            </span>
+            <h1>{d.title}</h1>
+            <p className="intro">{d.intro}</p>
+            <DocBlocks blocks={d.blocks} />
+          </article>
+        </div>
+      </div>
+    );
+  }
+
+  // Should not happen: every route in lib/nav.ts has content.
+  return (
+    <div className="mk">
+      <Hero eyebrow={eyebrow} title={item.title} sub={item.desc} />
+      <CtaBand />
+    </div>
   );
 }
