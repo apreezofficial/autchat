@@ -1346,3 +1346,154 @@ a.mk-card {
 .mk-more:hover {
   text-decoration: underline;
 }
+
+/* ---- stacked full-width panels (landing) ---- */
+.mk-stack {
+  position: relative;
+}
+.mk-panel {
+  position: sticky;
+  top: 0;
+  min-height: min(640px, 100svh);
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  padding: 72px 0;
+  background: #fff;
+  color: var(--c-black);
+  box-shadow: 0 -18px 40px rgb(20 20 21 / 0.06);
+}
+.mk-panel.p1 {
+  background: var(--c-blue);
+  color: #fff;
+}
+.mk-panel.p2 {
+  background: var(--c-black);
+  color: #fff;
+}
+.mk-panel.p3 {
+  background: var(--c-lime);
+  color: var(--c-black);
+}
+.mk-panel .in {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(32px, 6vw, 88px);
+  align-items: center;
+}
+.mk-panel .in.flip > :first-child {
+  order: 2;
+}
+.mk-panel h3 {
+  margin: 0 0 14px;
+  font-size: clamp(2rem, 4vw, 3.2rem);
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  font-weight: 800;
+}
+.mk-panel p {
+  margin: 0 0 22px;
+  font-size: 18px;
+  line-height: 1.55;
+  max-width: 480px;
+  opacity: 0.88;
+}
+.mk-pbtn {
+  display: inline-flex;
+  align-items: center;
+  height: 46px;
+  padding: 0 22px;
+  border-radius: 12px;
+  background: var(--c-black);
+  color: #fff;
+  font-weight: 650;
+  text-decoration: none;
+  transition:
+    transform 0.15s,
+    background-color 0.15s;
+}
+.mk-pbtn:hover {
+  transform: translateY(-1px);
+  background: #2a2a2c;
+}
+.mk-panel.p1 .mk-pbtn,
+.mk-panel.p2 .mk-pbtn {
+  background: #fff;
+  color: var(--c-black);
+}
+.mk-panel.p1 .mk-pbtn:hover,
+.mk-panel.p2 .mk-pbtn:hover {
+  background: #f0efee;
+}
+.mk-panel .vis {
+  justify-self: center;
+  width: 100%;
+  max-width: 520px;
+  transform: rotate(-2.5deg);
+  transition: transform 0.4s;
+}
+.mk-panel .vis:hover {
+  transform: rotate(0);
+}
+.mk-panel .in.flip .vis {
+  transform: rotate(2.5deg);
+}
+.mk-panel .in.flip .vis:hover {
+  transform: rotate(0);
+}
+.mk-panel .vis.price {
+  padding: 28px;
+  border-radius: 26px;
+  background: #fff;
+  box-shadow: 0 30px 70px rgb(20 20 21 / 0.2);
+}
+.mk-panel .vis.price .amt {
+  margin: 0 0 12px;
+  font-size: 64px;
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  line-height: 1;
+  opacity: 1;
+}
+.mk-panel .vis.price .amt small {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--muted);
+  margin-left: 8px;
+  letter-spacing: 0;
+}
+.mk-panel .vis.price ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+.mk-panel .vis.price li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  font-size: 15px;
+}
+.mk-panel .mk-chips a {
+  background: rgb(255 255 255 / 0.9);
+}
+@media (max-width: 900px) {
+  .mk-panel {
+    position: relative;
+    min-height: 0;
+    padding: 56px 0;
+  }
+  .mk-panel .in {
+    grid-template-columns: 1fr;
+  }
+  .mk-panel .in.flip > :first-child {
+    order: 0;
+  }
+  .mk-panel .vis,
+  .mk-panel .in.flip .vis {
+    transform: none;
+  }
+}

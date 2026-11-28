@@ -438,11 +438,6 @@ export const MENUS: Menu[] = [
           {
             items: [
               {
-                title: 'Status',
-                desc: 'Live health of our platform and providers.',
-                href: '/developers/status',
-              },
-              {
                 title: 'Rate Limits',
                 desc: 'Limits, quotas and best practices.',
                 href: '/developers/rate-limits',

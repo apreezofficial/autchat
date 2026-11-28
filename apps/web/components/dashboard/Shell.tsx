@@ -214,7 +214,7 @@ export default function Shell({ children }: { children: ReactNode }) {
               <Glyph d="M6 6l12 12 M18 6L6 18" size={14} />
             </button>
             <strong>Add an AI agent</strong>
-            <p>Free includes 1 agent and 2 seats. Add more only when you need them.</p>
+            <p>AI agents and seats are free. Hire live agents only when you want people on chat.</p>
             <Link href="/dashboard/billing" className="btn btn-primary btn-sm">
               Go to billing
             </Link>

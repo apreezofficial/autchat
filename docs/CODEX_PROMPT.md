@@ -16,8 +16,8 @@ Today it only has `GET /health`. Build it from these docs, in order:
    every request the UI makes.
 2. Auth: passwordless OTP and magic link, Google and GitHub OAuth, optional MFA, sessions. Tenants and users first.
 3. Core: conversations, messages, contacts, tickets, agents, knowledge base, channels, webhooks (HMAC `X-Signature`, retries).
-4. Billing: the platform is **free**. Customers only pay for extras: extra AI agents, extra seats and premium features
-   (`/billing`, `/billing/add-ons`). Free includes 1 AI agent and 2 seats. Prices live in `apps/web/lib/pricing.ts` (placeholders).
+4. Billing: the platform is **free**. Customers only pay for extras: live agents (human agents billed per hour) and premium features
+   (`/billing`, `/billing/add-ons`). AI agents and seats are unlimited and free. Prices live in `apps/web/lib/pricing.ts` (placeholders).
 5. Push: `POST /me/devices` stores web push subscriptions; send notifications for new messages and handoff requests.
 
 Rules: validate every body with a schema, return the error envelope in `models.ts`, never expose secrets to the client, write tests

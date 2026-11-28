@@ -10,8 +10,8 @@ const CARDS = [
     id: a.id,
     name: a.name,
     blurb: a.blurb,
-    price: `${CURRENCY}${a.monthly} / ${a.unit} / month`,
-    tone: a.id === 'agent' ? 'blue' : 'lime',
+    price: `${CURRENCY}${a.monthly} / ${a.unit}`,
+    tone: 'blue',
   })),
   ...premium.map((p, i) => ({
     id: p.id,
@@ -22,8 +22,7 @@ const CARDS = [
   })),
 ];
 const MARK: Record<string, string> = {
-  agent: 'AI',
-  seat: '+1',
+  live: '24/7',
   offline: '↯',
   sso: '⚿',
   audit: '☰',

@@ -7,8 +7,7 @@ import '@/components/marketing/mk.css';
 
 export const metadata: Metadata = {
   title: 'Pricing · autchat',
-  description:
-    'autchat is free to use. Pay only for extra AI agents, extra seats and a few premium features.',
+  description: 'autchat is free to use. Pay only for live agents and a few premium features.',
 };
 
 export default function Pricing() {
@@ -17,7 +16,7 @@ export default function Pricing() {
       <Hero
         eyebrow="Pricing"
         title="Free to start. Pay only for extras."
-        sub="The whole platform is free. You only pay if you want more AI agents, more seats or a premium feature."
+        sub="The whole platform is free. You only pay if you want live agents or a premium feature."
         actions={false}
       >
         <div className="mk-actions">
@@ -36,8 +35,8 @@ export default function Pricing() {
               {CURRENCY}0<small>forever</small>
             </p>
             <p className="mk-lead" style={{ margin: 0 }}>
-              Including {freeIncludes.agents} AI agent and {freeIncludes.seats} seats. No trial
-              clock and no card needed.
+              {freeIncludes.agents} AI agents and {freeIncludes.seats} team seats. No trial clock
+              and no card needed.
             </p>
           </div>
           <ul className="mk-incl">

@@ -3,9 +3,8 @@ import Hero from '@/components/Hero';
 import FeatureShowcase from '@/components/showcase/FeatureShowcase';
 import { CtaBand, Features, Heading, Section, Visual } from '@/components/marketing/blocks';
 import CodeTabs from '@/components/marketing/CodeTabs';
-import { ServiceStatus } from '@/components/marketing/LivePages';
 import '@/components/marketing/mk.css';
-import { addOns, CURRENCY, freeIncludes, premium } from '@/lib/pricing';
+import { addOns, CURRENCY, premium } from '@/lib/pricing';
 
 const CHANNELS: [string, string][] = [
   ['Web widget', '/products/web-widget'],
@@ -25,129 +24,165 @@ export default function Landing() {
       <FeatureShowcase />
 
       <div className="mk">
-        <Section id="channels">
-          <div className="mk-split">
-            <div>
-              <Heading
-                title="Every channel in one inbox"
-                lead="Customers write wherever they already are. Your AI agents and your team answer from one place, with the full history of each person."
-              />
-              <ul className="mk-chips">
-                {CHANNELS.map(([name, href]) => (
-                  <li key={name}>
-                    <Link href={href}>{name}</Link>
-                  </li>
-                ))}
-              </ul>
-              <p>
-                <Link href="/products/team-inbox" className="mk-more">
+        <Section>
+          <Heading
+            center
+            title="Four simple steps"
+            lead="From a blank workspace to answering customers on every channel."
+          />
+        </Section>
+
+        <div className="mk-stack">
+          <section id="channels" className="mk-panel p0">
+            <div className="mk-wrap in">
+              <div>
+                <h3>Connect every channel.</h3>
+                <p>
+                  Customers write wherever they already are. Your AI agents and your team answer
+                  from one inbox, with the full history of each person.
+                </p>
+                <ul className="mk-chips">
+                  {CHANNELS.map(([name, href]) => (
+                    <li key={name}>
+                      <Link href={href}>{name}</Link>
+                    </li>
+                  ))}
+                </ul>
+                <Link href="/products/team-inbox" className="mk-pbtn">
                   See the team inbox
                 </Link>
-              </p>
+              </div>
+              <div className="vis">
+                <Visual
+                  spec={{
+                    kind: 'list',
+                    title: 'Inbox',
+                    rows: [
+                      {
+                        title: 'Sarah K',
+                        meta: 'Where is my order?',
+                        chip: 'Web chat',
+                        tone: 'good',
+                      },
+                      {
+                        title: 'James L',
+                        meta: 'Can I change my address?',
+                        chip: 'WhatsApp',
+                        tone: 'good',
+                      },
+                      {
+                        title: 'Amir H',
+                        meta: 'Refund for a failed payment',
+                        chip: 'Telegram',
+                        tone: 'warn',
+                      },
+                      {
+                        title: 'Ngozi O',
+                        meta: 'Do you ship abroad?',
+                        chip: 'Instagram',
+                        tone: 'good',
+                      },
+                    ],
+                  }}
+                />
+              </div>
             </div>
-            <Visual
-              spec={{
-                kind: 'list',
-                title: 'Inbox',
-                rows: [
-                  { title: 'Sarah K', meta: 'Where is my order?', chip: 'Web chat', tone: 'good' },
-                  {
-                    title: 'James L',
-                    meta: 'Can I change my address?',
-                    chip: 'WhatsApp',
-                    tone: 'good',
-                  },
-                  {
-                    title: 'Amir H',
-                    meta: 'Refund for a failed payment',
-                    chip: 'Telegram',
-                    tone: 'warn',
-                  },
-                  {
-                    title: 'Ngozi O',
-                    meta: 'Do you ship abroad?',
-                    chip: 'Instagram',
-                    tone: 'good',
-                  },
-                ],
-              }}
-            />
-          </div>
-        </Section>
+          </section>
 
-        <Section id="developers" tint>
-          <div className="mk-split">
-            <div>
-              <Heading
-                title="Built for developers"
-                lead="A REST API, signed webhooks and SDKs for web, React Native, iOS, Android and your server. Everything the dashboard does, you can do in code."
-              />
-              <Features
-                items={[
-                  ['code', 'REST API', 'Conversations, contacts, tickets and agents.'],
-                  ['link', 'Signed webhooks', 'Retried automatically and replayable.'],
-                  ['phone', 'Mobile SDKs', 'Works offline and syncs on reconnect.'],
-                ]}
-              />
-              <p>
-                <Link href="/developers/documentation" className="mk-more">
+          <section className="mk-panel p1">
+            <div className="mk-wrap in flip">
+              <div>
+                <h3>Let AI answer first.</h3>
+                <p>
+                  Train agents on your own pages and documents. They reply in seconds, say when they
+                  are unsure, and hand the chat to a person with a full summary.
+                </p>
+                <Link href="/products/ai-agents" className="mk-pbtn">
+                  Meet the AI agents
+                </Link>
+              </div>
+              <div className="vis">
+                <Visual
+                  spec={{
+                    kind: 'chat',
+                    title: 'Web chat',
+                    messages: [
+                      { from: 'you', text: 'Where is my order?' },
+                      {
+                        from: 'ai',
+                        text: 'It left the warehouse today and arrives Friday.',
+                        tag: 'AI agent',
+                      },
+                      { from: 'you', text: 'Can I change the address?' },
+                      { from: 'sys', text: 'Handed to Ada · summary attached' },
+                    ],
+                  }}
+                />
+              </div>
+            </div>
+          </section>
+
+          <section id="developers" className="mk-panel p2">
+            <div className="mk-wrap in">
+              <div>
+                <h3>Build on the API.</h3>
+                <p>
+                  A REST API, signed webhooks and SDKs for web, React Native, iOS, Android and your
+                  server. Everything the dashboard does, you can do in code.
+                </p>
+                <Link href="/developers/documentation" className="mk-pbtn">
                   Read the docs
                 </Link>
-              </p>
+              </div>
+              <div className="vis code">
+                <CodeTabs
+                  tabs={[
+                    {
+                      label: 'Send a message',
+                      code: `curl -X POST https://api.autchat.com/v1/conversations/conv_123/messages \\\n  -H "Authorization: Bearer $AUTCHAT_SECRET_KEY" \\\n  -H "Content-Type: application/json" \\\n  -d '{ "text": "Your order ships today." }'`,
+                    },
+                    {
+                      label: 'Verify a webhook',
+                      code: `import { createHmac, timingSafeEqual } from 'node:crypto';\n\nexport function matches(secret, timestamp, rawBody, hex) {\n  const mac = createHmac('sha256', secret)\n    .update(timestamp + '.' + rawBody)\n    .digest();\n  return timingSafeEqual(mac, Buffer.from(hex, 'hex'));\n}`,
+                    },
+                  ]}
+                />
+              </div>
             </div>
-            <CodeTabs
-              tabs={[
-                {
-                  label: 'Send a message',
-                  code: `curl -X POST https://api.autchat.com/v1/conversations/conv_123/messages \\\n  -H "Authorization: Bearer $AUTCHAT_SECRET_KEY" \\\n  -H "Content-Type: application/json" \\\n  -d '{ "text": "Your order ships today." }'`,
-                },
-                {
-                  label: 'Verify a webhook',
-                  code: `import { createHmac, timingSafeEqual } from 'node:crypto';\n\nexport function matches(secret, timestamp, rawBody, hex) {\n  const mac = createHmac('sha256', secret)\n    .update(timestamp + '.' + rawBody)\n    .digest();\n  return timingSafeEqual(mac, Buffer.from(hex, 'hex'));\n}`,
-                },
-              ]}
-            />
-          </div>
-        </Section>
+          </section>
 
-        <Section id="pricing">
-          <Heading
-            center
-            title="Free to start. Pay only for extras."
-            lead={`Every account includes ${freeIncludes.agents} AI agent and ${freeIncludes.seats} seats. Add more only when you grow.`}
-          />
-          <div className="mk-grid">
-            {[...addOns, ...premium.slice(0, 2)].map((a) => (
-              <article key={a.id} className="mk-card">
-                <h3>{a.name}</h3>
-                <p>{a.blurb}</p>
-                <strong>
-                  {CURRENCY}
-                  {a.monthly} / month
-                </strong>
-              </article>
-            ))}
-          </div>
-          <p className="mk-center">
-            <Link href="/pricing" className="mk-more">
-              Try the pricing calculator
-            </Link>
-          </p>
-        </Section>
-
-        <Section id="status" tint>
-          <Heading
-            center
-            title="Status you can check"
-            lead="Live health of the API, widget, channels and AI agents."
-          />
-          <ServiceStatus />
-          <p className="mk-center">
-            <Link href="/developers/status" className="mk-more">
-              Open the status page
-            </Link>
-          </p>
-        </Section>
+          <section id="pricing" className="mk-panel p3">
+            <div className="mk-wrap in flip">
+              <div>
+                <h3>Free to start. Pay for people.</h3>
+                <p>
+                  The platform, unlimited AI agents and team seats are free. Pay only if you want
+                  live agents to cover your chats, or a premium feature.
+                </p>
+                <Link href="/pricing" className="mk-pbtn">
+                  Try the pricing calculator
+                </Link>
+              </div>
+              <div className="vis price">
+                <p className="amt">
+                  {CURRENCY}0<small>forever</small>
+                </p>
+                <ul>
+                  {[...addOns, ...premium.slice(0, 3)].map((a) => (
+                    <li key={a.id}>
+                      <span>{a.name}</span>
+                      <b>
+                        {CURRENCY}
+                        {a.monthly}
+                        {'unit' in a ? ` / ${a.unit}` : ' / month'}
+                      </b>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </section>
+        </div>
 
         <Section id="company">
           <Heading center title="Why we are building this" />

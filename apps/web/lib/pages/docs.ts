@@ -657,7 +657,7 @@ const baseDocs: Record<string, DocPage> = {
       { t: 'h2', text: 'Free and paid features' },
       {
         t: 'p',
-        text: 'The core service is free. Extra AI agents, extra seats and premium features are paid add-ons. You can add or remove them at any time.',
+        text: 'The core service is free. Live agents and premium features are paid add-ons. You can add or remove them at any time.',
       },
       { t: 'h2', text: 'Acceptable use' },
       { t: 'p', text: 'Do not use autchat to send spam, to harass anyone, or to break the law.' },
