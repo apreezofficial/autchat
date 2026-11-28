@@ -17,16 +17,16 @@ type Conv = { id: string; title: string; msgs: Msg[]; updated: number };
 
 const TABS: { id: Tab; label: string; icon: string }[] = [
   { id: 'home', label: 'Home', icon: ICONS.home },
-  { id: 'messages', label: 'Messages', icon: ICONS.chat },
+  { id: 'messages', label: 'Chats', icon: ICONS.chat },
   { id: 'help', label: 'Help', icon: ICONS.book },
-  { id: 'feedback', label: 'Feedback', icon: ICONS.bulb },
-  { id: 'updates', label: 'Updates', icon: ICONS.mega },
+  { id: 'feedback', label: 'Ideas', icon: ICONS.bulb },
+  { id: 'updates', label: 'News', icon: ICONS.mega },
 ];
 
 const now = () => new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 let uid = 1;
 
-function Mark({ size = 28 }: { size?: number }) {
+function Mark({ size = 24 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <path
@@ -41,38 +41,27 @@ function Mark({ size = 28 }: { size?: number }) {
   );
 }
 
-// Small CSS illustrations for update cards (no images needed).
-function UpdateArt({ kind }: { kind: Update['art'] }) {
-  if (kind === 'offline') {
+// Tiny CSS illustrations for news items (no images needed).
+function Thumb({ kind }: { kind: Update['art'] }) {
+  if (kind === 'offline')
     return (
-      <div className="cw-art">
-        <span className="cw-chip warn">Offline</span>
-        <p className="b you">Where is my refund?</p>
-        <p className="b ai">
-          Refunds take 3 to 5 days.<small>Answered on this device</small>
-        </p>
-      </div>
+      <span className="cw-thumb">
+        <i className="warn">Offline</i>
+        <b>Answered on device</b>
+      </span>
     );
-  }
-  if (kind === 'telegram') {
+  if (kind === 'telegram')
     return (
-      <div className="cw-art">
-        <span className="cw-chip ok">Bot connected</span>
-        <p className="b field">123456:ABC-DEF…</p>
-        <p className="b ai">Webhook registered. Send a test message.</p>
-      </div>
+      <span className="cw-thumb">
+        <i className="ok">Connected</i>
+        <b>Bot token saved</b>
+      </span>
     );
-  }
   return (
-    <div className="cw-art">
-      <span className="cw-chip">Playground</span>
-      <div className="row">
-        <i>Friendly</i>
-        <i className="on">Empathetic</i>
-        <i>Concise</i>
-      </div>
-      <p className="b ai">I’m sorry for the trouble. I found your order.</p>
-    </div>
+    <span className="cw-thumb">
+      <i>Playground</i>
+      <b>Tone: Empathetic</b>
+    </span>
   );
 }
 
@@ -115,7 +104,7 @@ export default function ChatWidget() {
     (t: Tab) => {
       setTab(t);
       setDetail(null);
-      if (t === 'messages' && !loaded) setTimeout(() => setLoaded(true), 550);
+      if (t === 'messages' && !loaded) timers.current.push(setTimeout(() => setLoaded(true), 500));
       if (bodyRef.current) bodyRef.current.scrollTop = 0;
     },
     [loaded]
@@ -174,7 +163,7 @@ export default function ChatWidget() {
           },
         ];
     setConvs((all) => [
-      { id, title: text ? text.slice(0, 40) : 'New conversation', msgs, updated: Date.now() },
+      { id, title: text ? text.slice(0, 40) : 'New chat', msgs, updated: Date.now() },
       ...all,
     ]);
     setLoaded(true);
@@ -194,7 +183,7 @@ export default function ChatWidget() {
           ? {
               ...c,
               updated: Date.now(),
-              title: c.title === 'New conversation' ? t.slice(0, 40) : c.title,
+              title: c.title === 'New chat' ? t.slice(0, 40) : c.title,
               msgs: [...c.msgs, { id: uid++, from: 'you', text: t, time: now() }],
             }
           : c
@@ -238,6 +227,11 @@ export default function ChatWidget() {
     timers.current.push(setTimeout(() => setCopied(false), 1600));
   }
 
+  const openArticle = (cat: string, id: string) => {
+    setTab('help');
+    setDetail({ kind: 'article', cat, id });
+  };
+
   const results = useMemo(() => {
     const q = helpQ.trim().toLowerCase();
     if (!q) return [];
@@ -259,14 +253,8 @@ export default function ChatWidget() {
   /* ---------------- views ---------------- */
   const Home = (
     <div className="cw-home">
-      <div className="cw-hero">
-        <h2>
-          Hi there <span aria-hidden="true">👋</span>
-        </h2>
-        <h2 className="dim">How can we help?</h2>
-      </div>
       <form
-        className="cw-card"
+        className="cw-ask"
         onSubmit={(e) => {
           e.preventDefault();
           const t = homeText.trim();
@@ -276,66 +264,88 @@ export default function ChatWidget() {
           }
         }}
       >
-        <span className="cw-avatar">
-          <Mark size={22} />
-        </span>
-        <strong>Send us a message</strong>
-        <small>Typically replies in a few minutes</small>
-        <div className="cw-input">
-          <input
-            value={homeText}
-            onChange={(e) => setHomeText(e.target.value)}
-            placeholder="Write a message…"
-            aria-label="Write a message"
-          />
-          <button type="submit" aria-label="Send" disabled={!homeText.trim()}>
-            <Glyph d={ICONS.arrow} size={18} />
-          </button>
-        </div>
+        <Glyph d={ICONS.sparkle} size={16} />
+        <input
+          value={homeText}
+          onChange={(e) => setHomeText(e.target.value)}
+          placeholder="Ask anything…"
+          aria-label="Ask anything"
+        />
+        <button type="submit" aria-label="Send" disabled={!homeText.trim()}>
+          <Glyph d={ICONS.arrow} size={15} />
+        </button>
       </form>
-      <button type="button" className="cw-link" onClick={() => go('help')}>
-        <span className="ic">
-          <Glyph d={ICONS.life} size={20} />
-        </span>
-        Search for help
-        <Glyph d={ICONS.chev} size={16} />
-      </button>
-      <button
-        type="button"
-        className="cw-link"
-        onClick={() => {
-          go('feedback');
-          setDetail({ kind: 'idea-new' });
-        }}
-      >
-        <span className="ic">
-          <Glyph d={ICONS.mail} size={20} />
-        </span>
-        Submit a request
-        <Glyph d={ICONS.chev} size={16} />
-      </button>
-      <div className="cw-sec">
-        <span>
-          <Glyph d={ICONS.gift} size={15} /> Latest update
-        </span>
-        <button type="button" onClick={() => go('updates')}>
-          See all <Glyph d={ICONS.chev} size={13} />
+      <div className="cw-chips" aria-label="Quick actions">
+        <button type="button" onClick={() => startConv('I want to talk to a human')}>
+          Talk to a human
+        </button>
+        <button type="button" onClick={() => openArticle('channels', 'b1')}>
+          Connect Telegram
+        </button>
+        <button type="button" onClick={() => openArticle('api', 'e1')}>
+          Webhooks
         </button>
       </div>
-      <button type="button" className="cw-upd mini" onClick={() => go('updates')}>
-        <UpdateArt kind={UPDATES[0].art} />
-        <span className="meta">
-          <em>{UPDATES[0].date}</em>
-          <i className="tag">{UPDATES[0].tag}</i>
-        </span>
-        <strong>{UPDATES[0].title}</strong>
-      </button>
+      <ul className="cw-quick">
+        <li>
+          <button type="button" onClick={() => go('help')}>
+            <span className="ic">
+              <Glyph d={ICONS.book} size={16} />
+            </span>
+            <span>
+              <strong>Help center</strong>
+              <small>
+                {HELP.length} topics, {HELP.reduce((n, c) => n + c.articles.length, 0)} articles
+              </small>
+            </span>
+            <Glyph d={ICONS.chev} size={14} />
+          </button>
+        </li>
+        <li>
+          <button
+            type="button"
+            onClick={() => {
+              go('feedback');
+              setDetail({ kind: 'idea-new' });
+            }}
+          >
+            <span className="ic">
+              <Glyph d={ICONS.bulb} size={16} />
+            </span>
+            <span>
+              <strong>Suggest an idea</strong>
+              <small>Tell us what to build next</small>
+            </span>
+            <Glyph d={ICONS.chev} size={14} />
+          </button>
+        </li>
+        <li>
+          <button type="button" onClick={() => go('updates')}>
+            <span className="ic">
+              <Glyph d={ICONS.mega} size={16} />
+            </span>
+            <span>
+              <strong>{UPDATES[0].title}</strong>
+              <small>
+                {UPDATES[0].date} · {UPDATES[0].tag}
+              </small>
+            </span>
+            <Glyph d={ICONS.chev} size={14} />
+          </button>
+        </li>
+      </ul>
     </div>
   );
 
   const Messages = (
     <div className="cw-pad">
-      <h1>Messages</h1>
+      <div className="cw-titlerow">
+        <h1>Chats</h1>
+        <button type="button" className="cw-new" onClick={() => startConv('')}>
+          <Glyph d={ICONS.plus} size={14} />
+          New
+        </button>
+      </div>
       {!loaded ? (
         <div aria-hidden="true">
           {[0, 1, 2].map((i) => (
@@ -349,26 +359,16 @@ export default function ChatWidget() {
           ))}
         </div>
       ) : convs.length === 0 ? (
-        <>
-          <div className="cw-skrow fade" aria-hidden="true">
-            <i />
-            <span>
-              <b />
-              <b />
-            </span>
-          </div>
-          <div className="cw-skrow fade" aria-hidden="true">
-            <i />
-            <span>
-              <b />
-              <b />
-            </span>
-          </div>
-          <div className="cw-empty">
-            <strong>No messages yet</strong>
-            <span>Ask a question or report a bug, and we’ll reply right here.</span>
-          </div>
-        </>
+        <div className="cw-empty">
+          <span className="ring">
+            <Glyph d={ICONS.chat} size={20} />
+          </span>
+          <strong>No chats yet</strong>
+          <span>Ask a question or report a bug.</span>
+          <button type="button" className="cw-btn primary" onClick={() => startConv('')}>
+            Start a chat
+          </button>
+        </div>
       ) : (
         <ul className="cw-convs">
           {convs.map((c) => {
@@ -376,8 +376,8 @@ export default function ChatWidget() {
             return (
               <li key={c.id}>
                 <button type="button" onClick={() => setDetail({ kind: 'conv', id: c.id })}>
-                  <span className="cw-avatar">
-                    <Mark size={20} />
+                  <span className="av">
+                    <Mark size={16} />
                   </span>
                   <span className="b">
                     <strong>{c.title}</strong>
@@ -445,13 +445,13 @@ export default function ChatWidget() {
 
   const Help = (
     <div className="cw-pad">
-      <h1>Help &amp; Support</h1>
+      <h1>Help center</h1>
       <label className="cw-search">
-        <Glyph d={ICONS.search} size={18} />
+        <Glyph d={ICONS.search} size={15} />
         <input
           value={helpQ}
           onChange={(e) => setHelpQ(e.target.value)}
-          placeholder="Search help"
+          placeholder="Search articles"
           aria-label="Search help"
         />
       </label>
@@ -471,7 +471,7 @@ export default function ChatWidget() {
                     <strong>{a.title}</strong>
                     <small>{c.title}</small>
                   </span>
-                  <Glyph d={ICONS.chev} size={16} />
+                  <Glyph d={ICONS.chev} size={14} />
                 </button>
               </li>
             ))}
@@ -479,29 +479,26 @@ export default function ChatWidget() {
         ) : (
           <div className="cw-empty small">
             <strong>No articles found</strong>
-            <span>Try different words, or send us a message.</span>
+            <span>Try other words, or ask the assistant.</span>
             <button type="button" className="cw-btn" onClick={() => startConv(helpQ)}>
               Ask the assistant
             </button>
           </div>
         )
       ) : (
-        <ul className="cw-list">
+        <div className="cw-grid">
           {HELP.map((c) => (
-            <li key={c.id}>
-              <button type="button" onClick={() => setDetail({ kind: 'cat', id: c.id })}>
-                <span className="ic">
-                  <Glyph d={c.icon} size={20} />
-                </span>
-                <span className="t">
-                  <strong>{c.title}</strong>
-                </span>
-                <em>{c.articles.length}</em>
-                <Glyph d={ICONS.chev} size={16} />
-              </button>
-            </li>
+            <button key={c.id} type="button" onClick={() => setDetail({ kind: 'cat', id: c.id })}>
+              <span className="ic">
+                <Glyph d={c.icon} size={17} />
+              </span>
+              <strong>{c.title}</strong>
+              <small>
+                {c.articles.length} {c.articles.length === 1 ? 'article' : 'articles'}
+              </small>
+            </button>
           ))}
-        </ul>
+        </div>
       )}
     </div>
   );
@@ -519,7 +516,7 @@ export default function ChatWidget() {
               <span className="t">
                 <strong>{a.title}</strong>
               </span>
-              <Glyph d={ICONS.chev} size={16} />
+              <Glyph d={ICONS.chev} size={14} />
             </button>
           </li>
         ))}
@@ -533,13 +530,13 @@ export default function ChatWidget() {
       <h1>{article.title}</h1>
       <p>{article.body}</p>
       <div className="cw-still">
-        <strong>Still need help?</strong>
+        <strong>Still stuck?</strong>
         <button
           type="button"
           className="cw-btn"
           onClick={() => startConv(`I need help with: ${article.title}`)}
         >
-          Send us a message
+          Ask the assistant
         </button>
       </div>
     </div>
@@ -548,30 +545,24 @@ export default function ChatWidget() {
   const Feedback = (
     <div className="cw-pad">
       <div className="cw-titlerow">
-        <h1>Feedback</h1>
-        <button type="button" className="cw-round" aria-label="Filter">
-          <Glyph d={ICONS.sliders} size={18} />
+        <h1>Ideas</h1>
+        <button type="button" className="cw-new" onClick={() => setDetail({ kind: 'idea-new' })}>
+          <Glyph d={ICONS.plus} size={14} />
+          Suggest
         </button>
       </div>
       <label className="cw-search">
-        <Glyph d={ICONS.search} size={18} />
+        <Glyph d={ICONS.search} size={15} />
         <input
           value={ideaQ}
           onChange={(e) => setIdeaQ(e.target.value)}
-          placeholder="Search feedback"
-          aria-label="Search feedback"
+          placeholder="Search ideas"
+          aria-label="Search ideas"
         />
       </label>
       <ul className="cw-ideas">
         {shownIdeas.map((i) => (
           <li key={i.id}>
-            <span className="cw-avatar sm">{i.author[0]}</span>
-            <span className="t">
-              <strong>{i.title}</strong>
-              <small>{i.body}</small>
-              <em className={i.status}>{i.status}</em>
-              <i>{i.author}</i>
-            </span>
             <button
               type="button"
               className={`cw-vote${voted[i.id] ? ' on' : ''}`}
@@ -579,9 +570,17 @@ export default function ChatWidget() {
               aria-label={`Upvote ${i.title}`}
               onClick={() => setVoted((v) => ({ ...v, [i.id]: !v[i.id] }))}
             >
-              <Glyph d={ICONS.up} size={14} />
-              {i.votes + (voted[i.id] ? 1 : 0)}
+              <Glyph d={ICONS.up} size={13} />
+              <b>{i.votes + (voted[i.id] ? 1 : 0)}</b>
             </button>
+            <span className="t">
+              <strong>{i.title}</strong>
+              <small>{i.body}</small>
+              <span className="foot">
+                <em className={i.status}>{i.status}</em>
+                <i>{i.author}</i>
+              </span>
+            </span>
           </li>
         ))}
         {!shownIdeas.length && (
@@ -596,13 +595,13 @@ export default function ChatWidget() {
 
   const IdeaForm = (
     <form className="cw-pad cw-form" onSubmit={submitIdea}>
-      <h1>Submit feedback</h1>
+      <h1>Suggest an idea</h1>
       <label>
         <span>Title</span>
         <input
           value={form.title}
           onChange={(e) => setForm({ ...form, title: e.target.value })}
-          placeholder="What would you like to see?"
+          placeholder="What should we build?"
           maxLength={80}
           required
           autoFocus
@@ -613,70 +612,55 @@ export default function ChatWidget() {
         <textarea
           value={form.body}
           onChange={(e) => setForm({ ...form, body: e.target.value })}
-          placeholder="Tell us a bit more (optional)"
-          rows={5}
+          placeholder="Add a bit more (optional)"
+          rows={4}
         />
       </label>
       <button type="submit" className="cw-btn primary" disabled={!form.title.trim()}>
-        Post feedback
+        Post idea
       </button>
     </form>
   );
 
   const Updates = (
     <div className="cw-pad">
-      <h1>Updates</h1>
-      <article className="cw-upd">
-        <UpdateArt kind={UPDATES[0].art} />
-        <div className="meta">
-          <em>{UPDATES[0].date}</em>
-          <i className="tag">{UPDATES[0].tag}</i>
-        </div>
-        <h3>{UPDATES[0].title}</h3>
-        <p>{UPDATES[0].body}</p>
-        <div className="by">
-          <span className="cw-avatar sm">
-            <Mark size={16} />
-          </span>
-          <span>
-            <strong>The autchat team</strong>
-            <small>Product</small>
-          </span>
-        </div>
-      </article>
-      <div className="cw-react">
-        {REACTIONS.map((r, i) => {
-          const on = (picked[UPDATES[0].id] ?? []).includes(i);
+      <h1>What’s new</h1>
+      <ol className="cw-tl">
+        {UPDATES.map((u, idx) => {
+          const mine = picked[u.id] ?? [];
           return (
-            <button
-              key={r}
-              type="button"
-              className={on ? 'on' : ''}
-              aria-pressed={on}
-              onClick={() => react(UPDATES[0].id, i)}
-            >
-              <span aria-hidden="true">{r}</span>
-              {UPDATES[0].reactions[i] + (on ? 1 : 0)}
-            </button>
+            <li key={u.id}>
+              <span className="dot" />
+              <div className="meta">
+                <em>{u.date}</em>
+                <i className="tag">{u.tag}</i>
+              </div>
+              <h3>{u.title}</h3>
+              <p>{u.body}</p>
+              {idx === 0 && <Thumb kind={u.art} />}
+              <div className="cw-react">
+                {REACTIONS.map((r, i) => (
+                  <button
+                    key={r}
+                    type="button"
+                    className={mine.includes(i) ? 'on' : ''}
+                    aria-pressed={mine.includes(i)}
+                    onClick={() => react(u.id, i)}
+                  >
+                    <span aria-hidden="true">{r}</span>
+                    {u.reactions[i] + (mine.includes(i) ? 1 : 0)}
+                  </button>
+                ))}
+                {idx === 0 && (
+                  <button type="button" className="link" aria-label="Copy link" onClick={copyLink}>
+                    {copied ? '✓' : <Glyph d={ICONS.link} size={14} />}
+                  </button>
+                )}
+              </div>
+            </li>
           );
         })}
-        <button type="button" className="cw-round" aria-label="Copy link" onClick={copyLink}>
-          {copied ? '✓' : <Glyph d={ICONS.link} size={18} />}
-        </button>
-      </div>
-      <h4 className="cw-earlier">Earlier</h4>
-      <ul className="cw-earl">
-        {UPDATES.slice(1).map((u) => (
-          <li key={u.id}>
-            <span className="meta">
-              <em>{u.date}</em>
-              <i className="tag">{u.tag}</i>
-            </span>
-            <strong>{u.title}</strong>
-            <p>{u.body}</p>
-          </li>
-        ))}
-      </ul>
+      </ol>
     </div>
   );
 
@@ -694,8 +678,8 @@ export default function ChatWidget() {
     if (detail?.kind === 'article') setDetail({ kind: 'cat', id: detail.cat });
     else setDetail(null);
   };
-  const showFab = !detail && ((tab === 'messages' && loaded) || tab === 'feedback');
   const inThread = detail?.kind === 'conv';
+  const onHome = tab === 'home' && !detail;
 
   return (
     <div className="cw-root">
@@ -705,41 +689,42 @@ export default function ChatWidget() {
         aria-label="autchat help"
         aria-hidden={!open}
       >
-        <header className="cw-head">
-          {detail ? (
-            <button type="button" className="cw-ic" aria-label="Back" onClick={back}>
-              <Glyph d={ICONS.back} size={20} />
-            </button>
-          ) : (
-            <span className="cw-logo">
-              <Mark size={26} />
+        <header className={`cw-head${onHome ? ' tall' : ''}`}>
+          <div className="row">
+            {detail ? (
+              <button type="button" className="cw-ic" aria-label="Back" onClick={back}>
+                <Glyph d={ICONS.back} size={17} />
+              </button>
+            ) : (
+              <span className="cw-logo">
+                <Mark size={18} />
+              </span>
+            )}
+            <strong>{detail?.kind === 'conv' ? 'autchat assistant' : 'autchat'}</strong>
+            <span className="cw-online">
+              <i />
+              Online
             </span>
+            <button
+              type="button"
+              className="cw-ic right"
+              aria-label="Close"
+              onClick={() => setOpen(false)}
+            >
+              <Glyph d={ICONS.x} size={17} />
+            </button>
+          </div>
+          {onHome && (
+            <div className="cw-greet">
+              <h2>How can we help?</h2>
+              <p>AI answers instantly. A teammate joins when needed.</p>
+            </div>
           )}
-          <strong>{detail?.kind === 'conv' ? 'autchat assistant' : 'autchat'}</strong>
-          <button
-            type="button"
-            className="cw-ic right"
-            aria-label="Close"
-            onClick={() => setOpen(false)}
-          >
-            <Glyph d={ICONS.x} size={20} />
-          </button>
         </header>
 
         <div className="cw-body" ref={bodyRef}>
           {content}
         </div>
-
-        {showFab && (
-          <button
-            type="button"
-            className="cw-fab"
-            onClick={() => (tab === 'messages' ? startConv('') : setDetail({ kind: 'idea-new' }))}
-          >
-            <Glyph d={tab === 'messages' ? ICONS.pen : ICONS.plus} size={20} />
-            {tab === 'messages' ? 'New conversation' : 'Submit feedback'}
-          </button>
-        )}
 
         {inThread ? (
           <form className="cw-compose" onSubmit={send}>
@@ -751,7 +736,7 @@ export default function ChatWidget() {
               autoFocus
             />
             <button type="submit" aria-label="Send" disabled={!draft.trim()}>
-              <Glyph d={ICONS.arrow} size={18} />
+              <Glyph d={ICONS.arrow} size={15} />
             </button>
           </form>
         ) : (
@@ -764,17 +749,12 @@ export default function ChatWidget() {
                 aria-current={tab === t.id ? 'page' : undefined}
                 onClick={() => go(t.id)}
               >
-                <span className="pill">
-                  <Glyph d={t.icon} size={22} />
-                </span>
+                <Glyph d={t.icon} size={18} />
                 {t.label}
               </button>
             ))}
           </nav>
         )}
-        <div className="cw-powered">
-          Powered by <strong>autchat</strong>
-        </div>
       </div>
 
       <button
@@ -784,7 +764,7 @@ export default function ChatWidget() {
         aria-expanded={open}
         onClick={toggle}
       >
-        {open ? <Glyph d={ICONS.x} size={26} /> : <Mark size={34} />}
+        {open ? <Glyph d={ICONS.x} size={20} /> : <Mark size={24} />}
         {!open && unread > 0 && <span className="dot" aria-label="New message" />}
       </button>
     </div>
