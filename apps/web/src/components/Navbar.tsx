@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
+import { DarkPill, OutlinePill } from './Pills';
 
 const PRODUCTS = [
   { title: 'AI Agents', body: 'Support, payments and sales agents with their own tone, speed and knowledge.', href: '/#features' },
@@ -19,9 +20,9 @@ const LINKS = [
 
 function Logo() {
   return (
-    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.2 0 2.3-.25 3.3-.7l3.7.9-.9-3.4A8.5 8.5 0 0 0 12 3.5Z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
-      <circle cx="12" cy="12" r="1.9" fill="currentColor" />
+    <svg className="orbit-draw" width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path data-orbit-arc pathLength="1" d="M12 3.5a8.5 8.5 0 1 0 0 17c1.2 0 2.3-.25 3.3-.7l3.7.9-.9-3.4A8.5 8.5 0 0 0 12 3.5Z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" strokeLinecap="round" />
+      <circle data-orbit-dot cx="12" cy="12" r="1.9" fill="currentColor" />
     </svg>
   );
 }
@@ -62,8 +63,8 @@ export default function Navbar() {
         </nav>
 
         <div className="hdr-cta">
-          <Link href="/login" className="pill-stroke hide-m">Log in</Link>
-          <Link href="/register" className="pill-dark"><span><b>Get started</b></span></Link>
+          <OutlinePill href="/login" className="hide-m">Log in</OutlinePill>
+          <DarkPill href="/register">Get started</DarkPill>
           <button type="button" className="burger" aria-label="Menu" aria-expanded={mobile} onClick={() => setMobile(!mobile)}>
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               {mobile ? <path d="M6 6l12 12M18 6 6 18" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
@@ -93,8 +94,8 @@ export default function Navbar() {
         {PRODUCTS.map((p) => <Link key={p.title} className="ml" href={p.href} onClick={() => setMobile(false)}>{p.title}</Link>)}
         {LINKS.map((l) => <Link key={l.label} className="ml" href={l.href} onClick={() => setMobile(false)}>{l.label}</Link>)}
         <div className="row">
-          <Link href="/login" className="pill-stroke">Log in</Link>
-          <Link href="/register" className="pill-dark"><span><b>Get started</b></span></Link>
+          <OutlinePill href="/login">Log in</OutlinePill>
+          <DarkPill href="/register">Get started</DarkPill>
         </div>
       </div>
     </header>

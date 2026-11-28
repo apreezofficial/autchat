@@ -1,4 +1,5 @@
-import Link from 'next/link';
+import PixelHeading from './PixelHeading';
+import { DarkPill, OutlinePill } from './Pills';
 
 export default function Hero() {
   return (
@@ -23,16 +24,14 @@ export default function Hero() {
               <svg width="17" height="17" viewBox="0 0 17 17" fill="none"><path d="M1 1l14 5.5-5.8 2.2L6.8 15 1 1Z" fill="#2f5bff" /></svg>
             </div>
 
-            <h1>
-              Conversations handled by<br />AI and your team
-            </h1>
+            <PixelHeading lines={['Conversations handled by', 'AI and your team']} />
             <p className="sub">
               One chat widget for your website and mobile app. AI agents for support, payments and sales, with WhatsApp,
               Telegram and email in the same inbox.
             </p>
             <div className="hero-actions">
-              <Link href="/register" className="pill-dark"><span><b>Get started</b></span></Link>
-              <Link href="/login" className="pill-stroke">Log in</Link>
+              <DarkPill href="/register">Get started</DarkPill>
+              <OutlinePill href="/login">Log in</OutlinePill>
             </div>
           </div>
         </div>
