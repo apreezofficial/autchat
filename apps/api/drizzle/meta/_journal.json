@@ -15,6 +15,13 @@
       "when": 1795868760913,
       "tag": "0001_initial_schema",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795901506423,
+      "tag": "0002_workspace_onboarding",
+      "breakpoints": true
     }
   ]
 }

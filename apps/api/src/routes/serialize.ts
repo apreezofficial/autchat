@@ -23,6 +23,7 @@ export const serializeTenant = (tenant: Tenant) => ({
   name: tenant.name,
   slug: tenant.slug ?? tenant.name.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
   plan: tenant.plan,
+  onboarded: tenant.onboarded,
   website: tenant.website,
   timezone: tenant.timezone,
   locale: tenant.locale,
