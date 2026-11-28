@@ -92,6 +92,7 @@ export const tenants = pgTable('tenants', {
   locale: text('locale').notNull().default('en'),
   retentionDays: integer('retentionDays').notNull().default(365),
   mfaRequired: boolean('mfaRequired').notNull().default(false),
+  onboarded: boolean('onboarded').notNull().default(false),
   allowedDomains: jsonb('allowedDomains').$type<string[]>().notNull().default([]),
   ownerId: text('ownerId')
     .notNull()
@@ -259,4 +260,18 @@ export const chatWebhookDeliveries = pgTable(
   (table) => ({
     dueIdx: index('chat_webhook_deliveries_due_idx').on(table.status, table.nextAttemptAt),
   })
+);
+
+export const workspaceResources = pgTable(
+  'workspaceResources',
+  {
+    id: id(),
+    tenantId: text('tenantId')
+      .notNull()
+      .references(() => tenants.id, { onDelete: 'cascade' }),
+    kind: text('kind').notNull(),
+    data: jsonb('data').$type<Record<string, unknown>>().notNull(),
+    createdAt: createdAt(),
+  },
+  (table) => [index('workspace_resources_tenant_kind_idx').on(table.tenantId, table.kind)]
 );

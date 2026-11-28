@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import CodeTabs from './CodeTabs';
+import { slug } from '@/lib/slug';
 import { ContactForm, ServiceStatus } from './LivePages';
 import { HELP } from '../widget/data';
 import type { Block } from '@/lib/pages/docs';
@@ -34,9 +35,17 @@ export default function DocBlocks({ blocks }: { blocks: Block[] }) {
       {blocks.map((b, i) => {
         switch (b.t) {
           case 'h2':
-            return <h2 key={i}>{b.text}</h2>;
+            return (
+              <h2 key={i} id={slug(b.text)}>
+                {b.text}
+              </h2>
+            );
           case 'h3':
-            return <h3 key={i}>{b.text}</h3>;
+            return (
+              <h3 key={i} id={slug(b.text)}>
+                {b.text}
+              </h3>
+            );
           case 'p':
             return <p key={i}>{rich(b.text)}</p>;
           case 'ul':

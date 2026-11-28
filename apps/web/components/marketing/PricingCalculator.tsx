@@ -2,14 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { PrimaryButton, SecondaryButton } from '../Buttons';
-import {
-  ANNUAL_MONTHS,
-  CURRENCY,
-  PRICES_ARE_PLACEHOLDERS,
-  addOns,
-  freeIncludes,
-  premium,
-} from '@/lib/pricing';
+import { ANNUAL_MONTHS, CURRENCY, addOns, premium } from '@/lib/pricing';
 
 function Stepper({
   label,
@@ -41,7 +34,7 @@ function Stepper({
 // Interactive price builder: start at $0, add only what you need.
 export default function PricingCalculator() {
   const [annual, setAnnual] = useState(false);
-  const [counts, setCounts] = useState<Record<string, number>>({ agent: 0, seat: 0 });
+  const [counts, setCounts] = useState<Record<string, number>>({ live: 0 });
   const [picked, setPicked] = useState<string[]>([]);
 
   const factor = annual ? ANNUAL_MONTHS / 12 : 1;
@@ -50,7 +43,10 @@ export default function PricingCalculator() {
     addOns.forEach(
       (a) =>
         counts[a.id] > 0 &&
-        rows.push({ label: `${counts[a.id]} × ${a.name}`, amount: a.monthly * counts[a.id] })
+        rows.push({
+          label: `${counts[a.id]} ${a.unit}s of ${a.name.toLowerCase()}`,
+          amount: a.monthly * counts[a.id],
+        })
     );
     premium
       .filter((p) => picked.includes(p.id))
@@ -78,16 +74,19 @@ export default function PricingCalculator() {
               <strong>{a.name}</strong>
               <span>{a.blurb}</span>
               <small>
-                {freeIncludes[a.id === 'agent' ? 'agents' : 'seats']} included free · then{' '}
                 {CURRENCY}
-                {(a.monthly * factor).toFixed((a.monthly * factor) % 1 ? 2 : 0)}/{a.unit}/month
+                {(a.monthly * factor).toFixed((a.monthly * factor) % 1 ? 2 : 0)} per {a.unit} · AI
+                agents and seats stay free
               </small>
             </div>
             <Stepper
-              label={`${a.unit}s`}
+              label={`${a.unit}s per month`}
               value={counts[a.id]}
               onStep={(d) =>
-                setCounts((c) => ({ ...c, [a.id]: Math.min(50, Math.max(0, c[a.id] + d)) }))
+                setCounts((c) => ({
+                  ...c,
+                  [a.id]: Math.min(2000, Math.max(0, c[a.id] + d * a.step)),
+                }))
               }
             />
           </div>
@@ -150,11 +149,6 @@ export default function PricingCalculator() {
         </ul>
         <PrimaryButton href="/register">Start free</PrimaryButton>
         <SecondaryButton href="/company/contact">Talk to us</SecondaryButton>
-        {PRICES_ARE_PLACEHOLDERS && (
-          <p className="note">
-            Prices shown are placeholders until launch. You are never charged without confirming.
-          </p>
-        )}
       </aside>
     </div>
   );

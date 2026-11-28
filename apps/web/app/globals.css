@@ -505,3 +505,31 @@ button {
     font-size: clamp(2rem, 9vw, 2.5rem);
   }
 }
+
+/* ---------- plain buttons: the orbiting ring is reserved for the hero ---------- */
+.btn:not(.hero .btn) {
+  animation: none;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: var(--fill);
+  box-shadow: none;
+}
+.btn-primary:not(.hero .btn) {
+  box-shadow: none;
+}
+.btn-primary:not(.hero .btn)::before,
+.btn-primary:not(.hero .btn)::after {
+  display: none;
+}
+.btn-secondary:not(.hero .btn) {
+  border-color: var(--line);
+}
+.btn-secondary.on-dark:not(.hero .btn) {
+  border-color: rgb(255 255 255 / 0.28);
+}
+.btn-secondary:hover:not(:disabled):not(.hero .btn) {
+  --fill: #f4f3f2;
+}
+.btn-secondary.on-dark:hover:not(:disabled):not(.hero .btn) {
+  --fill: #2a2a2c;
+}

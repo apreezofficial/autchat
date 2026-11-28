@@ -1,11 +1,11 @@
-// autchat is free to use. You pay only for extras: more AI agents, more seats, and a few premium features.
+// autchat is free to use, with unlimited AI agents and team seats. You pay only for extras: live agents (real people who answer chats for you) and a few premium features.
 // ALL AMOUNTS AND FREE LIMITS BELOW ARE PLACEHOLDERS until pricing is decided. Change them here and every page updates.
 export const PRICES_ARE_PLACEHOLDERS = true;
 export const CURRENCY = '$';
 /** Annual billing pays for 10 months out of 12. */
 export const ANNUAL_MONTHS = 10;
 
-export const freeIncludes = { agents: 1, seats: 2 };
+export const freeIncludes = { agents: 'Unlimited', seats: 'Unlimited' };
 
 export const included = [
   'Web chat widget and mobile SDK',
@@ -18,21 +18,24 @@ export const included = [
   'Help center and community support',
 ] as const;
 
-export type AddOn = { id: string; name: string; unit: string; monthly: number; blurb: string };
+export type AddOn = {
+  id: string;
+  name: string;
+  unit: string;
+  /** Price per unit. For live agents the unit is an hour. */
+  monthly: number;
+  step: number;
+  blurb: string;
+};
 export const addOns: AddOn[] = [
   {
-    id: 'agent',
-    name: 'Extra AI agent',
-    unit: 'agent',
-    monthly: 12,
-    blurb: 'Each agent has its own tone, response speed, knowledge and tools.',
-  },
-  {
-    id: 'seat',
-    name: 'Extra seat',
-    unit: 'seat',
-    monthly: 6,
-    blurb: 'Invite more teammates to answer conversations and work tickets.',
+    id: 'live',
+    name: 'Live agents',
+    unit: 'hour',
+    monthly: 1,
+    step: 10,
+    blurb:
+      'Trained people answer chats on your behalf, any hour of the day. Pay per hour of coverage, from $1.',
   },
 ];
 
@@ -95,22 +98,11 @@ export function availability(slug: string): {
       label: 'Premium feature',
       detail: `${p.name} is an optional add-on (${CURRENCY}${p.monthly}/month, placeholder price).`,
     };
-  if (
-    slug === 'ai-agents' ||
-    slug === 'agent-builder' ||
-    slug === 'agent-playground' ||
-    slug === 'smart-routing'
-  )
+  if (slug === 'human-handoff' || slug === 'team-inbox' || slug === 'collaboration')
     return {
       kind: 'addon',
-      label: 'First agent free',
-      detail: `${freeIncludes.agents} AI agent is free. Extra agents are ${CURRENCY}${addOns[0].monthly}/month each (placeholder price).`,
-    };
-  if (slug === 'team-inbox' || slug === 'collaboration' || slug === 'roles')
-    return {
-      kind: 'addon',
-      label: 'Seats included',
-      detail: `${freeIncludes.seats} seats are free. Extra seats are ${CURRENCY}${addOns[1].monthly}/month each (placeholder price).`,
+      label: 'Free, with live agents available',
+      detail: `Unlimited AI agents and team seats are free. You can also hire live agents from ${CURRENCY}${addOns[0].monthly} per hour (placeholder price).`,
     };
   return { kind: 'free', label: 'Free', detail: 'Included in the free plan.' };
 }
@@ -118,11 +110,11 @@ export function availability(slug: string): {
 export const faqs: [string, string][] = [
   [
     'Is autchat really free?',
-    'Yes. The widget, every channel, the inbox, tickets, contacts, the knowledge base, webhooks and the API are free. You only pay if you want more AI agents, more seats or a premium feature.',
+    'Yes. The widget, every channel, the inbox, tickets, contacts, the knowledge base, webhooks and the API are free. You only pay if you want live agents or a premium feature.',
   ],
   [
     'What do I get for free?',
-    `One AI agent and two seats, plus everything listed above. There is no trial that expires.`,
+    `Unlimited AI agents and team seats, plus everything listed above. There is no trial that expires.`,
   ],
   [
     'Do channel providers charge extra?',
@@ -130,10 +122,10 @@ export const faqs: [string, string][] = [
   ],
   [
     'Can I add one extra without changing everything else?',
-    'Yes. Add or remove agents, seats and premium features at any time. Changes apply right away and billing is prorated.',
+    'Yes. Add or remove live agents and premium features at any time. Changes apply right away and billing is prorated.',
   ],
   [
     'What happens if I stop paying for an add-on?',
-    'You keep your data. Extra agents and seats are paused, and premium features turn off. Your free agent and seats keep working.',
+    'You keep your data. Live agents stop and premium features turn off. Your AI agents and seats keep working.',
   ],
 ];

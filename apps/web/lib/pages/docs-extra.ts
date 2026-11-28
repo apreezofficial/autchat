@@ -213,7 +213,7 @@ export const extraDocs: Record<string, DocPage> = {
       {
         t: 'ul',
         items: [
-          'Free platform with paid add-ons: extra AI agents, seats and premium features.',
+          'Free platform with unlimited AI agents and seats. Paid add-ons are live agents and premium features.',
           'Installable app and push notifications for the dashboard.',
           'Web push device registration at `POST /me/devices`.',
         ],

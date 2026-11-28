@@ -133,7 +133,7 @@ event_id, status, attempts, next_attempt_at, last_response`. Deliver from a queu
 
 ## Billing, settings, audit
 
-The platform is free. Customers pay only for extras (extra AI agents, seats, premium features) via `subscription_add_items` (add_on_id, quantity, unit_price, currency); `GET/POST /billing/add-ons`. Push registrations: `devices` (user_id, endpoint, keys, platform), `POST /me/devices`.
+The platform is free. Customers pay only for extras (live agents billed per hour, premium features) via `subscription_add_items` (add_on_id, quantity, unit_price, currency); `GET/POST /billing/add-ons`. Push registrations: `devices` (user_id, endpoint, keys, platform), `POST /me/devices`.
 
 `subscriptions` (plan=free, seats_limit, messages_limit, ai_tokens_limit, renews_at), `usage_counters` (per tenant, per day:
 messages, ai_tokens), `widget_settings` (tenant_id, color, greeting, position, logo_url, pre_chat_form, business_hours),

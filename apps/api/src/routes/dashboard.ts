@@ -1,28 +1,5 @@
 import type { FastifyInstance, FastifyPluginAsync } from 'fastify';
-import { createHash } from 'node:crypto';
-import { ApiError } from '../utils/apiError.js';
-
-// The widget embed check is intentionally lightweight for the demo: the third
-// check on a tenant is treated as "detected", matching the frontend fixtures.
-const installChecks = new Map<string, number>();
-
 export const dashboardRoutes: FastifyPluginAsync = async (app: FastifyInstance) => {
-  const tenantId = (request: { user?: { tenantId?: string | null } }): string => {
-    const id = request.user?.tenantId;
-    if (!id) throw new ApiError('No tenant for this account', 403, 'FORBIDDEN');
-    return id;
-  };
-
-  app.get('/v1/widget-settings/install', { onRequest: [app.authenticate] }, async (request) => {
-    const id = tenantId(request);
-    const count = (installChecks.get(id) ?? 0) + 1;
-    installChecks.set(id, count);
-    return {
-      public_key: `pk_live_${createHash('sha256').update(id).digest('hex').slice(0, 16)}`,
-      detected: count > 2,
-    };
-  });
-
   app.get('/v1/analytics/overview', { onRequest: [app.authenticate] }, async (request) => {
     const range = (request.query as { range?: string }).range === '30d' ? '30d' : '7d';
     const k = range === '30d' ? 4 : 1;

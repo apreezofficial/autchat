@@ -398,3 +398,9 @@
     display: none;
   }
 }
+
+@media (hover: hover) and (pointer: fine) {
+  .nb-scrim {
+    pointer-events: none;
+  }
+}

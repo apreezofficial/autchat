@@ -705,7 +705,7 @@ export const products: Record<string, ProductContent> = {
       ['They sign in', 'Using a code or Google or GitHub.'],
       ['Change roles anytime', 'From the Team page.'],
     ],
-    faq: [['How many seats are free?', 'Two. Extra seats are an optional add-on.']],
+    faq: [['How many seats are free?', 'All of them. Team seats are unlimited on the free plan.']],
   },
   'mfa-sso': {
     headline: 'Secure sign-in for your whole team',

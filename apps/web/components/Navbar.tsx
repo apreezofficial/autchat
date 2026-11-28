@@ -39,6 +39,10 @@ export default function Navbar() {
   const [cat, setCat] = useState(0);
   const [mobile, setMobile] = useState(false);
   const ref = useRef<HTMLElement>(null);
+  const leave = useRef<number | undefined>(undefined);
+  const hoverable = () =>
+    typeof window !== 'undefined' &&
+    window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -58,7 +62,15 @@ export default function Navbar() {
     };
   }, []);
 
+  function show(id: string) {
+    window.clearTimeout(leave.current);
+    if (open !== id) setCat(0);
+    setOpen(id);
+    setLast(id);
+  }
+
   function toggle(id: string) {
+    if (hoverable() && open === id) return;
     if (open === id) {
       setOpen(null);
       return;
@@ -76,7 +88,17 @@ export default function Navbar() {
   };
 
   return (
-    <header lang={locale} className="nb" ref={ref}>
+    <header
+      lang={locale}
+      className="nb"
+      ref={ref}
+      onMouseEnter={() => window.clearTimeout(leave.current)}
+      onMouseLeave={() => {
+        if (!hoverable()) return;
+        window.clearTimeout(leave.current);
+        leave.current = window.setTimeout(() => setOpen(null), 140);
+      }}
+    >
       <div className="nb-in">
         <Link href="/" className="nb-brand" aria-label="autchat home">
           <Logo />
@@ -86,7 +108,11 @@ export default function Navbar() {
         <nav aria-label={t('Main')}>
           <ul className="nb-menu">
             <li>
-              <Link href="/pricing" className="nb-link">
+              <Link
+                href="/pricing"
+                className="nb-link"
+                onMouseEnter={() => hoverable() && setOpen(null)}
+              >
                 {t('Pricing')}
               </Link>
             </li>
@@ -97,6 +123,8 @@ export default function Navbar() {
                   className="nb-link"
                   aria-expanded={open === m.id}
                   aria-controls="nb-panel"
+                  onMouseEnter={() => hoverable() && show(m.id)}
+                  onFocus={() => undefined}
                   onClick={() => toggle(m.id)}
                 >
                   {t(m.label)} <Icon name="chevron" size={16} />

@@ -29,6 +29,13 @@
       "when": 1795870252058,
       "tag": "0003_ticket_numbers",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795871478913,
+      "tag": "0004_workspace_onboarding",
+      "breakpoints": true
     }
   ]
 }

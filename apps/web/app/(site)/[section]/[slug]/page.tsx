@@ -6,6 +6,8 @@ import { availability } from '@/lib/pricing';
 import { products, type ProductContent } from '@/lib/pages/products';
 import { solutions } from '@/lib/pages/solutions';
 import { docs } from '@/lib/pages/docs';
+import { slug as hslug } from '@/lib/slug';
+import { DocToc, DocsAgent, type DocIndexItem } from '@/components/marketing/DocTools';
 import {
   Availability,
   Convo,
@@ -203,8 +205,43 @@ export default async function MarketingPage({ params }: Props) {
   const d = docs[`${section}/${slug}`];
   if (d && d.layout === 'doc') {
     const groups = MENUS.find((m) => m.id === section)?.categories ?? [];
+    const headings = d.blocks.flatMap((x) =>
+      x.t === 'h2' || x.t === 'h3'
+        ? [{ id: hslug(x.text), text: x.text, level: x.t === 'h2' ? (2 as const) : (3 as const) }]
+        : []
+    );
+    const plain = (bl: (typeof d.blocks)[number]) =>
+      'text' in bl
+        ? bl.text
+        : 'items' in bl
+          ? bl.items.map((i) => (typeof i === 'string' ? i : i.title + ' ' + i.body)).join(' ')
+          : '';
+    const copy = `${d.title}\n\n${d.intro}\n\n${d.blocks.map(plain).filter(Boolean).join('\n\n')}`;
+    const index: DocIndexItem[] = Object.entries(docs).map(([k, v]) => ({
+      title: v.title,
+      href: `/${k}`,
+      intro: v.intro,
+      text: v.blocks.map(plain).join(' '),
+    }));
+    const tabs = (MENUS.find((m) => m.id === section)?.categories ?? []).slice(0, 5);
     return (
       <div className="mk">
+        <div className="dt-bar">
+          <div className="mk-wrap">
+            <nav aria-label="Sections">
+              {tabs.map((t) => {
+                const first = t.groups[0]?.items[0];
+                const on = t.groups.some((g) => g.items.some((i) => i.href === item.href));
+                return (
+                  <Link key={t.label} href={first?.href ?? '#'} className={on ? 'on' : ''}>
+                    {t.label}
+                  </Link>
+                );
+              })}
+            </nav>
+            <DocsAgent index={index} />
+          </div>
+        </div>
         <div className="mk-wrap mk-doc">
           <nav className="mk-side" aria-label="Developer docs">
             {groups.map((g) => (
@@ -234,6 +271,7 @@ export default async function MarketingPage({ params }: Props) {
             <p className="intro">{d.intro}</p>
             <DocBlocks blocks={d.blocks} />
           </article>
+          <DocToc headings={headings} copy={copy} />
         </div>
       </div>
     );

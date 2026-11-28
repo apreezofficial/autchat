@@ -576,8 +576,11 @@ export function mock(
   if (path === '/billing' || path === '/usage')
     return ok({
       plan: 'free',
+      add_ons: [
+        { id: 'live', name: 'Live agents (hours)', quantity: 40, unit_price: 1, currency: 'USD' },
+      ],
       seats_used: 3,
-      seats_limit: 10,
+      seats_limit: 999,
       messages_used: 8420,
       messages_limit: 20000,
       ai_tokens_used: 1_240_000,
