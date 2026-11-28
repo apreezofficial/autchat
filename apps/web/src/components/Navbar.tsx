@@ -58,10 +58,10 @@ export default function Navbar() {
         </nav>
 
         <div className="nb-right">
-          <Link href="/products/ai-agents" className="nb-ask hide-m"><Icon name="sparkle" size={18} />Ask AI</Link>
+          <Link href="/products/ai-agents" className="btn btn-secondary on-dark btn-sm nb-ask hide-m"><Icon name="sparkle" size={18} />Ask AI</Link>
           <Link href="/" className="nb-ico hide-m" aria-label="Language: English"><Icon name="globe" size={20} />EN</Link>
           <Link href="/login" className="nb-ico hide-m"><Icon name="user" size={20} />Log in</Link>
-          <Link href="/register" className="nb-cta">Get started</Link>
+          <Link href="/register" className="btn btn-primary btn-sm">Get started</Link>
           <button type="button" className="nb-burger" aria-label="Menu" aria-expanded={mobile} onClick={() => setMobile(!mobile)}>
             <Icon name={mobile ? 'close' : 'menu'} size={22} />
           </button>
@@ -121,8 +121,8 @@ export default function Navbar() {
           </details>
         ))}
         <div className="m-row">
-          <Link href="/login" className="nb-ask" onClick={close}>Log in</Link>
-          <Link href="/register" className="nb-cta" onClick={close}>Get started</Link>
+          <Link href="/login" className="btn btn-secondary on-dark btn-sm nb-ask" onClick={close}>Log in</Link>
+          <Link href="/register" className="btn btn-primary btn-sm" onClick={close}>Get started</Link>
         </div>
       </div>
     </header>
