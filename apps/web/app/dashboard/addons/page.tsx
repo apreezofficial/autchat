@@ -70,7 +70,7 @@ export default function AddOns() {
       {items?.length === 0 && <p className="db-empty">No add-ons are available.</p>}
       <div className="ad-grid">
         {(items ?? []).map((c) => (
-          <article key={c.id} className="ad-card">
+          <article id={c.id} key={c.id} className="ad-card">
             <div className={`ad-art blue`} aria-hidden="true">
               <span>{MARK[c.id] ?? '+'}</span>
             </div>
