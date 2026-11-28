@@ -6,9 +6,26 @@ import { HELP } from '../widget/data';
 import type { Block } from '@/lib/pages/docs';
 import './mk.css';
 
-// Inline `code` inside a sentence.
+// Inline `code` and [text](/link) inside a sentence.
 function rich(text: string): ReactNode[] {
-  return text.split('`').map((part, i) => (i % 2 ? <code key={i}>{part}</code> : part));
+  return text.split('`').flatMap((part, i): ReactNode[] => {
+    if (i % 2) return [<code key={`c${i}`}>{part}</code>];
+    const out: ReactNode[] = [];
+    const re = /\[([^\]]+)\]\(([^)]+)\)/g;
+    let last = 0;
+    let m: RegExpExecArray | null;
+    while ((m = re.exec(part))) {
+      if (m.index > last) out.push(part.slice(last, m.index));
+      out.push(
+        <Link key={`l${i}-${m.index}`} href={m[2]}>
+          {m[1]}
+        </Link>
+      );
+      last = m.index + m[0].length;
+    }
+    out.push(part.slice(last));
+    return out;
+  });
 }
 
 export default function DocBlocks({ blocks }: { blocks: Block[] }) {

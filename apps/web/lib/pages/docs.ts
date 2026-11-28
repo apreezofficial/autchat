@@ -1,3 +1,4 @@
+import { extraDocs } from './docs-extra';
 export type Block =
   | { t: 'h2'; text: string }
   | { t: 'h3'; text: string }
@@ -18,7 +19,7 @@ const draft = {
   text: 'This page is a draft and has not been reviewed by a lawyer. It will be replaced before launch.',
 } as const;
 
-export const docs: Record<string, DocPage> = {
+const baseDocs: Record<string, DocPage> = {
   /* ---------------- developers ---------------- */
   'developers/documentation': {
     title: 'Documentation',
@@ -695,3 +696,5 @@ export const docs: Record<string, DocPage> = {
     ],
   },
 };
+
+export const docs: Record<string, DocPage> = { ...baseDocs, ...extraDocs };
