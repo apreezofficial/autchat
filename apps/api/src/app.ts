@@ -1,9 +1,10 @@
-import Fastify, { type FastifyInstance } from 'fastify';
+import Fastify, { type FastifyError, type FastifyInstance } from 'fastify';
 import cors from '@fastify/cors';
 import { auth } from './auth.js';
 import { decorateAuthenticate } from './middleware/authenticate.js';
 import { authRoutes } from './routes/auth.js';
 import { meRoutes } from './routes/me.js';
+import { ApiError, codeForStatus } from './utils/apiError.js';
 
 export async function buildApp(): Promise<FastifyInstance> {
   const app = Fastify({ logger: true });
@@ -15,6 +16,47 @@ export async function buildApp(): Promise<FastifyInstance> {
   });
 
   decorateAuthenticate(app);
+
+  app.addHook('onRequest', async (_request, reply) => {
+    reply.header('X-Request-Id', _request.id);
+  });
+
+  // Every unexpected failure becomes { error: { code, message, request_id } }.
+  // ApiError messages are client-safe; raw 500s are masked in production.
+  app.setErrorHandler((error, request, reply) => {
+    const err = error as FastifyError;
+    const apiError = error instanceof ApiError ? error : null;
+    const statusCode = apiError?.statusCode ?? err.statusCode ?? 500;
+    const message = apiError
+      ? apiError.message
+      : statusCode >= 500 && process.env.NODE_ENV === 'production'
+        ? 'Internal server error'
+        : err.message;
+    const code = apiError?.code ?? codeForStatus(statusCode);
+
+    if (statusCode >= 500) {
+      request.log.error({ err, url: request.url, method: request.method }, 'Request error');
+    }
+
+    return reply.code(statusCode).send({
+      error: {
+        code,
+        message,
+        ...(apiError?.details !== undefined ? { details: apiError.details } : {}),
+        request_id: request.id,
+      },
+    });
+  });
+
+  app.setNotFoundHandler((request, reply) => {
+    return reply.code(404).send({
+      error: {
+        code: 'NOT_FOUND',
+        message: `Not found - ${request.method} ${request.url}`,
+        request_id: request.id,
+      },
+    });
+  });
 
   app.get('/health', async () => ({ status: 'ok', uptime: process.uptime() }));
   app.get('/v1/health', async () => ({ status: 'ok', uptime: process.uptime() }));
