@@ -4,6 +4,7 @@ import { db } from '../../db/index.js';
 import { chatCounters, chatRecords, tenants } from '../../db/schema.js';
 import { addMessage } from './messages.js';
 import { DEFAULT_AUTO_REPLY, renderTicketReply } from '../workspace/ticket-settings.js';
+import { sendTicketReply } from '../../utils/email.js';
 import { ApiError } from '../../utils/apiError.js';
 import {
   bodySchema,
@@ -310,10 +311,11 @@ export const chatRoutes: FastifyPluginAsync = async (app) => {
             ? await findRecord(tenant, 'conversations', text(data.conversation_id))
             : null;
         if (conversation) data.contact_id = conversation.data.contact_id;
-        if (kind === 'tickets' && text(data.contact_id)) {
-          const contact = await findRecord(tenant, 'contacts', text(data.contact_id));
-          data.contact_name = text(contact.data.name);
-        }
+        const ticketContact =
+          kind === 'tickets' && text(data.contact_id)
+            ? await findRecord(tenant, 'contacts', text(data.contact_id))
+            : null;
+        if (ticketContact) data.contact_name = text(ticketContact.data.name);
         if (kind === 'conversations' && !text(data.contact_id)) {
           const contact = await createRecord(
             tenant,
@@ -344,8 +346,8 @@ export const chatRoutes: FastifyPluginAsync = async (app) => {
           `${kind === 'ai-assistants' ? 'agent' : kind.slice(0, -1)}.created`,
           { id: row.id }
         );
-        if (kind === 'tickets' && conversation) {
-          await patchRecord(conversation, { ticket_id: row.id });
+        if (kind === 'tickets' && (conversation || ticketContact?.data.email)) {
+          if (conversation) await patchRecord(conversation, { ticket_id: row.id });
           const workspace = await db.query.tenants.findFirst({ where: eq(tenants.id, tenant) });
           const settings = workspace?.settings.ticket as { auto_reply?: string } | undefined;
           const message = renderTicketReply(
@@ -355,13 +357,21 @@ export const chatRoutes: FastifyPluginAsync = async (app) => {
           ).trim();
           if (message) {
             try {
-              await addMessage(
-                tenant,
-                conversation.id,
-                { text: message, client_msg_id: `ticket-ack:${row.id}` },
-                'system',
-                null
-              );
+              if (conversation && conversation.data.channel !== 'email')
+                await addMessage(
+                  tenant,
+                  conversation.id,
+                  { text: message, client_msg_id: `ticket-ack:${row.id}` },
+                  'system',
+                  null
+                );
+              else if (workspace && typeof ticketContact?.data.email === 'string') {
+                await sendTicketReply(ticketContact.data.email, workspace.name, {
+                  id: row.id,
+                  number: Number(data.number),
+                  message,
+                });
+              }
             } catch (error) {
               request.log.warn(
                 { err: error, ticketId: row.id },

@@ -3,9 +3,17 @@ import { lookup } from 'node:dns/promises';
 import { request as httpsRequest } from 'node:https';
 import { BlockList } from 'node:net';
 import type { FastifyInstance } from 'fastify';
-import { and, eq, lte } from 'drizzle-orm';
+import { and, eq, inArray, lte } from 'drizzle-orm';
 import { db } from '../db/index.js';
-import { chatEvents, chatRecords, chatWebhookDeliveries } from '../db/schema.js';
+import {
+  chatEvents,
+  chatRecords,
+  chatWebhookDeliveries,
+  memberships,
+  tenants,
+  users,
+} from '../db/schema.js';
+import { sendWebhookFailureEmail } from '../utils/email.js';
 import { ApiError } from '../utils/apiError.js';
 import { patchRecord } from '../routes/chat/core.js';
 
@@ -105,7 +113,7 @@ async function postWebhook(
   });
 }
 
-async function deliverOne(id: string): Promise<void> {
+async function deliverOne(id: string, app: FastifyInstance): Promise<void> {
   const [claimed] = await db
     .update(chatWebhookDeliveries)
     .set({ status: 'processing' })
@@ -167,6 +175,28 @@ async function deliverOne(id: string): Promise<void> {
       ? { last_delivery_at: new Date().toISOString() }
       : { failure_count: Number(hook.data.failure_count ?? 0) + 1 }
   );
+  if (!success && !delay) {
+    const admins = await db
+      .select({ id: users.id, email: users.email, workspace: tenants.name })
+      .from(memberships)
+      .innerJoin(users, eq(users.id, memberships.userId))
+      .innerJoin(tenants, eq(tenants.id, memberships.tenantId))
+      .where(
+        and(
+          eq(memberships.tenantId, claimed.tenantId),
+          eq(memberships.status, 'active'),
+          inArray(memberships.role, ['owner', 'admin']),
+          eq(users.emailVerified, true)
+        )
+      );
+    await Promise.all(
+      admins.map((admin) =>
+        sendWebhookFailureEmail(admin.email, admin.workspace, id, admin.id).catch((error) =>
+          app.log.warn({ err: error, deliveryId: id }, 'Webhook failure email could not be queued')
+        )
+      )
+    );
+  }
 }
 
 export function startWebhookWorker(app: FastifyInstance): void {
@@ -190,7 +220,7 @@ export function startWebhookWorker(app: FastifyInstance): void {
           )
         )
         .limit(20);
-      await Promise.all(due.map((row) => deliverOne(row.id)));
+      await Promise.all(due.map((row) => deliverOne(row.id, app)));
     } catch (error) {
       app.log.error({ err: error }, 'Webhook delivery poll failed');
     }
