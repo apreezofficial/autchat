@@ -5,8 +5,8 @@ import { useEffect, useRef } from 'react';
 // Heading that assembles from dot-matrix pixels in the brand palette (left to right, with noise), then crossfades into real text.
 // Real text is in the DOM from the start (SEO, screen readers); a CSS fallback reveals it if JS never runs.
 const PALETTE = [
-  ...Array(12).fill('#386fe2'), ...Array(6).fill('#5b8be8'), ...Array(4).fill('#2a56b8'),
-  ...Array(3).fill('#c95331'), ...Array(3).fill('#bec668'), '#cac7c5',
+  ...Array(12).fill('#1d71ea'), ...Array(6).fill('#6ca3f1'), ...Array(4).fill('#1655b0'),
+  ...Array(3).fill('#d94821'), ...Array(3).fill('#bcc658'), '#cbc7c5',
 ];
 
 type Pixel = { x: number; y: number; t0: number; t1: number; color: string; size: number };

@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Seg, Toggle } from './ui';
 
-const COLORS = ['#386fe2', '#c95331', '#bec668', '#cac7c5', '#141415'];
+const COLORS = ['#1d71ea', '#d94821', '#bcc658', '#cbc7c5', '#141415'];
 
 export default function WidgetView() {
   const [color, setColor] = useState(COLORS[0]);

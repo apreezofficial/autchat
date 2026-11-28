@@ -1,6 +1,6 @@
 /* Dark mega-menu navbar */
 .nb { position: sticky; top: 0; z-index: 50; background: var(--c-black); color: #fff; border-top: 3px solid transparent;
-  border-image: linear-gradient(90deg, #386fe2, #c95331, #bec668) 1; border-bottom: 1px solid #2c2c2f; }
+  border-image: linear-gradient(90deg, #1d71ea, #d94821, #bcc658) 1; border-bottom: 1px solid #2c2c2f; }
 .nb-in { position: relative; z-index: 3; display: flex; align-items: center; gap: 28px; height: 72px; padding: 0 var(--gutter); }
 .nb-brand { display: flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 700; letter-spacing: 0.02em; }
 .nb-menu { display: flex; align-items: center; gap: 6px; list-style: none; margin: 0 auto 0 8px; padding: 0; }
@@ -49,7 +49,7 @@
 .nb-grid:hover .nb-item:not(:hover) { opacity: 0.55; }
 .nb-item strong { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 600; }
 .nb-item span.d { display: block; margin-top: 6px; font-size: 15px; line-height: 1.5; color: rgb(255 255 255 / 0.6); }
-.nb-badge { padding: 2px 9px; border-radius: 8px; background: rgb(190 198 104 / 0.16); color: #bec668; font-size: 12px; font-weight: 600; }
+.nb-badge { padding: 2px 9px; border-radius: 8px; background: rgb(188 198 88 / 0.16); color: #bcc658; font-size: 12px; font-weight: 600; }
 .nb-promo { display: flex; flex-direction: column; padding: 20px; border-radius: 20px; background: #212123; color: #fff; }
 .nb-promo-top { display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 600; letter-spacing: 0.03em; }
 .nb-promo-img { flex: 1; min-height: 170px; margin: 8px 0 14px; background-size: contain, cover; background-position: center; background-repeat: no-repeat; border-radius: 14px; }

@@ -13,10 +13,10 @@ All paths are relative to `apps/web/public/`.
 | Name | Hex | Use |
 |---|---|---|
 | Black | `#141415` | Canvas background. Dark surfaces use lifts of it: `#1f1f21`, `#262629`, borders `#34343a`. |
-| Stone | `#cac7c5` | Neutral: secondary text, tags, dividers, the "resolved" state. |
-| Blue | `#386fe2` | Primary: key buttons, links, the main accent. Lighter tint `#5b8be8`. |
-| Orange | `#c95331` | Emphasis: **at most one orange element per image** (a timer, a ticket tag, a warning). |
-| Lime | `#bec668` | Success and "live" states: AI handled, ticket created, 200 OK. |
+| Stone | `#cbc7c5` | Neutral: secondary text, tags, dividers, the "resolved" state. |
+| Blue | `#1d71ea` | Primary: key buttons, links, the main accent. Lighter tint `#6ca3f1`. |
+| Orange | `#d94821` | Emphasis: **at most one orange element per image** (a timer, a ticket tag, a warning). |
+| Lime | `#bcc658` | Success and "live" states: AI handled, ticket created, 200 OK. |
 | White | `#ffffff` | Headline text on black, highlights. |
 
 Rules: no other hues (no purple, pink, teal, neon, rainbow gradients). Tints and shades of these colors are fine. A very subtle blue glow behind the main card is the only gradient allowed.

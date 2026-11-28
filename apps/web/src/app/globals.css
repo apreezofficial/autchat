@@ -5,10 +5,10 @@
 :root {
   /* ----- color theme: five palette colors + black. Re-theme by editing these. ----- */
   --c-black: #141415;
-  --c-stone: #cac7c5;
-  --c-blue: #386fe2;
-  --c-orange: #c95331;
-  --c-lime: #bec668;
+  --c-stone: #cbc7c5;
+  --c-blue: #1d71ea;
+  --c-orange: #d94821;
+  --c-lime: #bcc658;
 
   --ink: var(--c-black);
   --surface: #fff;
@@ -20,15 +20,15 @@
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 
   --brand: var(--c-blue);
-  --brand-600: #2d5cc4;
-  --brand-soft: #e8effc;
-  --brand-ink: #1c3f8f;
+  --brand-600: #1a63ce;
+  --brand-soft: #e8f1fd;
+  --brand-ink: #103f8c;
   --accent: var(--c-orange);
   --lime: var(--c-lime);
   --ok: #66701b;
   --ok-soft: #f1f3d9;
   --warn: var(--c-orange);
-  --warn-soft: #fbebe5;
+  --warn-soft: #fbede9;
   --danger: #b3261e;
   --muted: #6b6a68;
   --line: #e6e3e0;
@@ -84,8 +84,8 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .start-ring {
   display: block; padding: 1px; border-radius: 9999px;
   background-image:
-    linear-gradient(181deg, rgb(201 83 49 / 0.6) 4%, rgb(190 198 104 / 0.6) 96%),
-    linear-gradient(150deg, #bec668 15%, #386fe2 36%, #c95331 64%, #386fe2 84%);
+    linear-gradient(181deg, rgb(217 72 33 / 0.6) 4%, rgb(188 198 88 / 0.6) 96%),
+    linear-gradient(150deg, #bcc658 15%, #1d71ea 36%, #d94821 64%, #1d71ea 84%);
 }
 .btn-in {
   position: relative; display: flex; align-items: center; height: 36px; padding: 0 20px; overflow: clip;
@@ -103,7 +103,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .hero { position: relative; overflow: hidden; background: var(--c-black); color: #fff; }
 .hero-frame { position: relative; margin: 0 var(--gutter); min-height: min(640px, calc(100svh - 80px)); border-left: 1px solid #2c2c2f; border-right: 1px solid #2c2c2f; }
 .hero-grid { position: absolute; inset: 0; width: 100%; height: 100%; }
-.hero-glow { position: absolute; inset: 0; background: radial-gradient(60% 55% at 50% 38%, rgb(56 111 226 / 0.2), transparent 70%); pointer-events: none; }
+.hero-glow { position: absolute; inset: 0; background: radial-gradient(60% 55% at 50% 38%, rgb(29 113 234 / 0.2), transparent 70%); pointer-events: none; }
 .handle { position: absolute; top: -5px; width: 10px; height: 10px; background: var(--c-black); border: 1px solid #3a3a3e; border-radius: 2px; z-index: 2; }
 .handle.l { left: -6px; } .handle.r { right: -6px; }
 .hero-copy-wrap { position: relative; display: flex; flex-direction: column; align-items: center; padding: min(clamp(5rem, 9vw, 8.5rem), 13svh) 20px 140px; }
@@ -113,7 +113,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .px-text { opacity: 0; }
 .px-canvas { position: absolute; pointer-events: none; }
 @keyframes pixel-fallback { 100% { opacity: 1; } }
-.hero p.sub { margin: 0; max-width: 640px; font-size: clamp(1.125rem, 1.53vw, 1.375rem); line-height: 1.45; color: rgb(202 199 197 / 0.85); }
+.hero p.sub { margin: 0; max-width: 640px; font-size: clamp(1.125rem, 1.53vw, 1.375rem); line-height: 1.45; color: rgb(203 199 197 / 0.85); }
 .hero-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; }
 
 /* cursor glides in, pauses, then settles at the heading */
@@ -140,7 +140,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 
 /* ---------- pills on black backgrounds ---------- */
 .pill-stroke.on-dark {
-  --pill: #5b8be8; --pill-from: 322deg; color: #fff; height: 42px; gap: 8px;
+  --pill: #6ca3f1; --pill-from: 322deg; color: #fff; height: 42px; gap: 8px;
   background:
     linear-gradient(color-mix(in srgb, var(--pill) var(--pill-tint), transparent), color-mix(in srgb, var(--pill) var(--pill-tint), transparent)) padding-box,
     linear-gradient(#141415, #141415) padding-box,

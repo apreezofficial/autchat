@@ -21,7 +21,7 @@ export default function Hero() {
           <div className="hero-copy">
             <div className="cursor" aria-hidden="true">
               <span className="dot" />
-              <svg width="17" height="17" viewBox="0 0 17 17" fill="none"><path d="M1 1l14 5.5-5.8 2.2L6.8 15 1 1Z" fill="#386fe2" /></svg>
+              <svg width="17" height="17" viewBox="0 0 17 17" fill="none"><path d="M1 1l14 5.5-5.8 2.2L6.8 15 1 1Z" fill="#1d71ea" /></svg>
             </div>
 
             <PixelHeading lines={['Conversations handled by', 'AI and your team']} />
