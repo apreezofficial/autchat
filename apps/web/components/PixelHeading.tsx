@@ -2,16 +2,15 @@
 
 import { useEffect, useRef } from 'react';
 
-// Heading that assembles from blue dot-matrix pixels (left to right, with noise), then crossfades into real text.
+// Heading that assembles from dot-matrix pixels in the brand palette (left to right, with noise), then crossfades into real text.
 // Real text is in the DOM from the start (SEO, screen readers); a CSS fallback reveals it if JS never runs.
 const PALETTE = [
-  ...Array(10).fill('#1e56ff'),
-  ...Array(8).fill('#3960f9'),
-  ...Array(6).fill('#5b86ff'),
-  ...Array(3).fill('#0a1a8c'),
-  '#dc8fff',
-  '#89f4d8',
-  '#c9d6ff',
+  ...Array(12).fill('#1d71ea'),
+  ...Array(6).fill('#6ca3f1'),
+  ...Array(4).fill('#1655b0'),
+  ...Array(3).fill('#d94821'),
+  ...Array(3).fill('#bcc658'),
+  '#cbc7c5',
 ];
 
 type Pixel = { x: number; y: number; t0: number; t1: number; color: string; size: number };
@@ -30,7 +29,7 @@ export default function PixelHeading({ lines }: { lines: string[] }) {
       tx.style.opacity = '1';
       cv.style.display = 'none';
     };
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || window.innerWidth < 640) {
       reveal();
       return;
     }
@@ -149,7 +148,7 @@ export default function PixelHeading({ lines }: { lines: string[] }) {
         style={{ animation: 'pixel-fallback 0.01s 3.2s forwards' }}
       >
         {lines.map((l) => (
-          <span key={l} data-line style={{ display: 'block', whiteSpace: 'pre' }}>
+          <span key={l} data-line className="ph-line">
             <span data-w style={{ display: 'inline-block' }}>
               {l}
             </span>

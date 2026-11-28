@@ -1,0 +1,242 @@
+.footer {
+  background: var(--c-black);
+  color: var(--surface);
+  padding: clamp(48px, 7vw, 96px) var(--gutter) 28px;
+}
+
+.inner {
+  max-width: 1320px;
+  margin-inline: auto;
+}
+
+.directory {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 36px 24px;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+}
+
+.group h2 {
+  margin: 0 0 9px;
+  color: var(--c-stone);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.group ul {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.group a {
+  display: inline-block;
+  padding-block: 7px;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+
+.footer a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.footer a:focus-visible {
+  outline: 2px solid var(--c-lime);
+  outline-offset: 4px;
+  border-radius: 3px;
+}
+
+.bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px 24px;
+  margin-top: clamp(36px, 6vw, 72px);
+  padding-top: 22px;
+  border-top: 1px solid rgb(255 255 255 / 16%);
+}
+
+.bottom small {
+  color: var(--c-stone);
+}
+
+.brand {
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+}
+
+.utility,
+.locale {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.locale {
+  border: 1px solid rgb(255 255 255 / 22%);
+  border-radius: 999px;
+  padding: 9px 14px;
+  font-size: 0.875rem;
+}
+
+.locale span:last-child {
+  color: var(--c-stone);
+}
+
+.cookieButton {
+  font-size: 0.875rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.footer button:focus-visible {
+  outline: 2px solid var(--c-lime);
+  outline-offset: 4px;
+}
+
+.preferencesHeading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.preferencesHeading h2 {
+  font-size: clamp(1.5rem, 4vw, 2rem);
+  letter-spacing: -0.035em;
+  margin: 0;
+}
+
+.dismiss {
+  min-width: 32px;
+  min-height: 32px;
+  border-radius: 50%;
+  background: var(--bg-soft);
+  font-size: 1.25rem;
+}
+
+.preferences p,
+.localeDescription {
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+.policy {
+  color: var(--brand-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.categories {
+  padding: 0;
+  margin: 22px 0 26px;
+  list-style: none;
+}
+
+.categories li {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  align-items: start;
+  gap: 12px;
+  padding: 13px 0;
+  border-top: 1px solid var(--stroke);
+}
+
+.categories label {
+  font-weight: 600;
+}
+
+.categories p {
+  margin: 3px 0 0;
+  font-size: 0.9375rem;
+}
+
+.savePreferences {
+  width: 100%;
+}
+
+.preferences button:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 3px;
+}
+
+.localeDescription {
+  margin-bottom: 0;
+}
+
+@media (max-width: 900px) {
+  .directory {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .directory {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.languagePanel {
+  width: min(440px, calc(100% - 32px));
+}
+
+.languageSrOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.languageOptions {
+  max-height: 46dvh;
+  overflow-y: auto;
+  list-style: none;
+  margin: 18px 0;
+  padding: 4px;
+  border-top: 1px solid var(--stroke);
+}
+
+.languageOptions button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  text-align: start;
+  padding: 12px;
+  border-radius: 10px;
+}
+
+.languageOptions button:hover,
+.languageOptions button[aria-pressed='true'] {
+  background: var(--brand-soft);
+  color: var(--brand-ink);
+}
+
+.languageOptions small {
+  display: block;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.languagePanel input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 16px;
+  font: inherit;
+  border: 1px solid var(--stroke);
+  border-radius: 999px;
+  background: var(--bg-soft);
+  color: var(--ink);
+}

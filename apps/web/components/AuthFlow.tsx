@@ -5,7 +5,9 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { api, ApiError, type AuthResult } from '@/lib/api';
 import { getLastUsed, setLastUsed, type Method } from '@/lib/lastUsed';
+import { homeRoute } from '@/lib/session';
 import OAuthButtons from './OAuthButtons';
+import AuthShell from './auth/AuthShell';
 
 type Step = 'email' | 'code' | 'mfa';
 export const MFA_KEY = 'autchat_mfa_challenge';
@@ -27,6 +29,7 @@ export default function AuthFlow({ mode }: { mode: 'login' | 'register' }) {
 
   useEffect(() => {
     setLast(getLastUsed());
+    sessionStorage.setItem('autchat_intent', mode);
     const c = sessionStorage.getItem(MFA_KEY); // set by the magic link page when MFA is needed
     if (c) {
       sessionStorage.removeItem(MFA_KEY);
@@ -52,13 +55,14 @@ export default function AuthFlow({ mode }: { mode: 'login' | 'register' }) {
       return;
     }
     setLastUsed('email');
-    router.push('/dashboard');
+    router.push(homeRoute());
   }
 
   async function sendCode(e?: FormEvent) {
     e?.preventDefault();
     setError('');
     if (mode === 'register' && !accept) return setError('Please accept the terms to continue.');
+    if (mode === 'register') sessionStorage.setItem('autchat_company', form.tenant_name);
     setLoading(true);
     try {
       const r =
@@ -102,7 +106,7 @@ export default function AuthFlow({ mode }: { mode: 'login' | 'register' }) {
     try {
       await api.verifyMfa({ challenge_token: challenge, method: mfaMethod, code });
       setLastUsed('email');
-      router.push('/dashboard');
+      router.push(homeRoute());
     } catch (err) {
       fail(err);
     } finally {
@@ -113,155 +117,181 @@ export default function AuthFlow({ mode }: { mode: 'login' | 'register' }) {
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) =>
     setForm({ ...form, [k]: e.target.value });
 
+  const Err = () =>
+    error ? (
+      <p className="auth-error" role="alert">
+        {error}
+      </p>
+    ) : null;
+
   if (step === 'mfa') {
     return (
-      <main>
+      <AuthShell>
         <h1>Two-step verification</h1>
+        <p className="auth-sub">Enter the code from your authenticator app, or a backup code.</p>
         <form onSubmit={verifyMfa}>
-          <label>
-            {mfaMethod === 'totp' ? 'Authenticator code' : 'Backup code'}
-            <br />
+          <label className="auth-field">
+            <span>{mfaMethod === 'totp' ? 'Authenticator code' : 'Backup code'}</span>
             <input
+              className="auth-code"
               value={code}
               onChange={(e) => setCode(e.target.value)}
               inputMode="numeric"
               autoComplete="one-time-code"
+              autoFocus
               required
             />
           </label>
-          <br />
-          <button type="submit" disabled={loading}>
-            Verify
-          </button>
+          <div className="auth-actions">
+            <button type="submit" className="btn btn-primary" disabled={loading}>
+              {loading ? 'Verifying…' : 'Verify'}
+            </button>
+            <button
+              type="button"
+              className="btn auth-alt"
+              onClick={() => {
+                setMfaMethod(mfaMethod === 'totp' ? 'backup_code' : 'totp');
+                setCode('');
+              }}
+            >
+              {mfaMethod === 'totp' ? 'Use a backup code' : 'Use authenticator app'}
+            </button>
+          </div>
         </form>
-        <button
-          type="button"
-          onClick={() => {
-            setMfaMethod(mfaMethod === 'totp' ? 'backup_code' : 'totp');
-            setCode('');
-          }}
-        >
-          {mfaMethod === 'totp' ? 'Use a backup code' : 'Use authenticator app'}
-        </button>
-        {error && <p role="alert">{error}</p>}
-      </main>
+        <Err />
+      </AuthShell>
     );
   }
 
   if (step === 'code') {
     return (
-      <main>
+      <AuthShell>
         <h1>Check your email</h1>
-        <p>
-          We sent a 6-digit code to {form.email}. Enter it below, or click the link in the email.
+        <p className="auth-sub">
+          We sent a 6-digit code to <strong style={{ color: 'var(--ink)' }}>{form.email}</strong>.
+          Enter it below, or click the link in the email.
         </p>
         <form onSubmit={verifyCode}>
-          <label>
-            Code
-            <br />
+          <label className="auth-field">
+            <span>Code</span>
             <input
+              className="auth-code"
               value={code}
               onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
               inputMode="numeric"
               autoComplete="one-time-code"
               pattern="\d{6}"
               maxLength={6}
+              placeholder="000000"
               autoFocus
               required
             />
           </label>
-          <br />
-          <button type="submit" disabled={loading || code.length !== 6}>
-            {loading ? 'Verifying…' : mode === 'login' ? 'Log in' : 'Create account'}
-          </button>
+          <div className="auth-actions">
+            <button
+              type="submit"
+              className="btn btn-primary"
+              disabled={loading || code.length !== 6}
+            >
+              {loading ? 'Verifying…' : mode === 'login' ? 'Log in' : 'Create account'}
+            </button>
+            <button
+              type="button"
+              className="btn auth-alt"
+              disabled={resendIn > 0 || loading}
+              onClick={() => sendCode()}
+            >
+              {resendIn > 0 ? `Resend code in ${resendIn}s` : 'Resend code'}
+            </button>
+          </div>
         </form>
-        <p>
-          <button type="button" disabled={resendIn > 0 || loading} onClick={() => sendCode()}>
-            {resendIn > 0 ? `Resend code in ${resendIn}s` : 'Resend code'}
-          </button>{' '}
-          <button
-            type="button"
-            onClick={() => {
+        <Err />
+        <p className="auth-foot">
+          <a
+            href="#change"
+            onClick={(e) => {
+              e.preventDefault();
               setStep('email');
               setCode('');
               setError('');
             }}
           >
-            Change email
-          </button>
+            Use a different email
+          </a>
         </p>
-        {error && <p role="alert">{error}</p>}
-      </main>
+      </AuthShell>
     );
   }
 
   return (
-    <main>
-      <h1>{mode === 'login' ? 'Log in' : 'Create your account'}</h1>
+    <AuthShell>
+      <h1>{mode === 'login' ? 'Welcome back.' : 'Create your account.'}</h1>
+      <p className="auth-sub">
+        {mode === 'login'
+          ? 'Log in with a one-time code. No password to remember.'
+          : 'No password needed. We email you a code to get started.'}
+      </p>
       <OAuthButtons lastUsed={lastUsed} />
-      <p>or</p>
+      <div className="auth-or">or use email</div>
       <form onSubmit={sendCode}>
         {mode === 'register' && (
           <>
-            <label>
-              Full name
-              <br />
-              <input value={form.name} onChange={set('name')} autoComplete="name" required />
+            <label className="auth-field">
+              <span>Full name</span>
+              <input
+                value={form.name}
+                onChange={set('name')}
+                placeholder="Ada Obi"
+                autoComplete="name"
+                required
+              />
             </label>
-            <br />
-            <label>
-              Company name
-              <br />
+            <label className="auth-field">
+              <span>Company name</span>
               <input
                 value={form.tenant_name}
                 onChange={set('tenant_name')}
+                placeholder="Acme Ltd"
                 autoComplete="organization"
                 required
               />
             </label>
-            <br />
           </>
         )}
-        <label>
-          Email
-          <br />
+        <label className="auth-field">
+          <span>Email</span>
           <input
             type="email"
             value={form.email}
             onChange={set('email')}
+            placeholder="johndoe@gmail.com"
             autoComplete="email"
             required
           />
         </label>
-        <br />
         {mode === 'register' && (
-          <>
-            <label>
-              <input
-                type="checkbox"
-                checked={accept}
-                onChange={(e) => setAccept(e.target.checked)}
-              />{' '}
-              I agree to the Terms and Privacy Policy
-            </label>
-            <br />
-          </>
+          <label className="auth-check">
+            <input type="checkbox" checked={accept} onChange={(e) => setAccept(e.target.checked)} />
+            <span>I agree to the Terms and Privacy Policy</span>
+          </label>
         )}
-        <button type="submit" disabled={loading}>
-          {loading ? 'Sending…' : 'Email me a code'}
-        </button>
-        {lastUsed === 'email' && <small> (Last used)</small>}
+        <div className="auth-actions">
+          <button type="submit" className="btn btn-primary" disabled={loading}>
+            {loading ? 'Sending…' : 'Email me a code'}
+            {lastUsed === 'email' && <em className="auth-last">Last used</em>}
+          </button>
+        </div>
       </form>
-      {error && <p role="alert">{error}</p>}
+      <Err />
       {mode === 'login' ? (
-        <p>
-          No account? <Link href="/register">Create one</Link>
+        <p className="auth-foot">
+          Need an account? <Link href="/register">Create an account</Link>
         </p>
       ) : (
-        <p>
+        <p className="auth-foot">
           Already have an account? <Link href="/login">Log in</Link>
         </p>
       )}
-    </main>
+    </AuthShell>
   );
 }

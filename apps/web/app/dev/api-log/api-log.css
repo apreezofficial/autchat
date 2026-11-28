@@ -1,0 +1,203 @@
+.al {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 32px 20px 80px;
+  font-size: 14px;
+}
+.al header {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+.al h1 {
+  margin: 0 0 6px;
+  font-size: 26px;
+  letter-spacing: -0.02em;
+}
+.al p {
+  margin: 0;
+  max-width: 620px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.al h2 {
+  margin: 28px 0 10px;
+  font-size: 16px;
+}
+.al h3 {
+  margin: 0 0 6px;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.al .actions {
+  display: flex;
+  gap: 8px;
+}
+.al button {
+  height: 34px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.al button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.al table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.al th,
+.al td {
+  padding: 9px 12px;
+  text-align: left;
+  border-bottom: 1px solid #f0efed;
+}
+.al th {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.al .empty {
+  text-align: center;
+  color: var(--muted);
+  padding: 22px;
+}
+.al .ok {
+  color: var(--ok);
+  font-weight: 600;
+}
+.al .todo {
+  color: #8f2f14;
+  font-weight: 600;
+}
+.al .bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.al .bar input {
+  height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  font: inherit;
+}
+.al .m {
+  display: inline-block;
+  min-width: 54px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  text-align: center;
+  background: var(--brand-soft);
+  color: var(--brand-ink);
+}
+.al .m.POST {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+.al .m.PATCH,
+.al .m.PUT {
+  background: var(--warn-soft);
+  color: #8f2f14;
+}
+.al .m.DELETE {
+  background: #fde4e4;
+  color: var(--danger);
+}
+.al .calls {
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.al .calls > li {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.al .calls > li > button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: auto;
+  padding: 10px 12px;
+  border: 0;
+  background: none;
+  text-align: left;
+  font-weight: 500;
+}
+.al .calls code {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.al .s {
+  padding: 1px 8px;
+  border-radius: 9999px;
+  font-size: 11px;
+  font-weight: 700;
+}
+.al .s.ok {
+  background: var(--ok-soft);
+}
+.al .s.bad {
+  background: #fde4e4;
+  color: var(--danger);
+}
+.al .s.sample {
+  background: var(--warn-soft);
+  color: #8f2f14;
+}
+.al time {
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.al .detail {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding: 0 12px 12px;
+}
+.al pre {
+  margin: 0;
+  max-height: 260px;
+  overflow: auto;
+  padding: 10px;
+  border-radius: 8px;
+  background: var(--c-black);
+  color: #e8e6e4;
+  font-size: 12px;
+}
+.al .copy {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+@media (max-width: 700px) {
+  .al .detail {
+    grid-template-columns: 1fr;
+  }
+}

@@ -4,6 +4,8 @@ import { useEffect, useState, use } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { api, ApiError, type OAuthProvider } from '@/lib/api';
 import { setLastUsed } from '@/lib/lastUsed';
+import { homeRoute } from '@/lib/session';
+import AuthShell from '@/components/auth/AuthShell';
 
 export default function OAuthCallback({ params }: { params: Promise<{ provider: string }> }) {
   const { provider } = use(params);
@@ -29,10 +31,29 @@ export default function OAuthCallback({ params }: { params: Promise<{ provider: 
       })
       .then(() => {
         setLastUsed(p);
-        router.replace('/dashboard');
+        router.replace(homeRoute());
       })
       .catch((e) => setError(e instanceof ApiError ? e.message : 'Sign-in failed.'));
   }, [provider, search, router]);
 
-  return <main>{error ? <p role="alert">{error}</p> : <p>Signing you in…</p>}</main>;
+  return (
+    <AuthShell>
+      {error ? (
+        <>
+          <h1>Sign-in problem</h1>
+          <p className="auth-sub" role="alert">
+            {error}
+          </p>
+          <p className="auth-foot">
+            <a href="/login">Back to log in</a>
+          </p>
+        </>
+      ) : (
+        <>
+          <h1>Signing you in…</h1>
+          <p className="auth-sub">One moment.</p>
+        </>
+      )}
+    </AuthShell>
+  );
 }
