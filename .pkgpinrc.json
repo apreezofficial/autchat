@@ -1,0 +1,12 @@
+{
+  "$schema": "https://unpkg.com/pkgpin/schema.json",
+  "preservePrefix": true,
+  "exclude": [
+    "typescript",
+    "typescript-eslint",
+    "@types/node",
+    "eslint",
+    "eslint-plugin-prettier",
+    "eslint-plugin-react-refresh"
+  ]
+}

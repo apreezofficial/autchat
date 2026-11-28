@@ -1,0 +1,40 @@
+packages:
+  - "apps/api"
+  - "apps/site"
+  - "apps/web"
+  - "packages/*"
+overrides:
+  # One React copy for the whole workspace. packages/ui resolved 19.2.8 via its
+  # @base-ui peer graph while apps/web used 19.3.1, which broke hooks at runtime.
+  react: 19.3.1
+  react-dom: 19.3.1
+  # One CodeMirror state/view copy for the whole workspace to prevent duplicate
+  # instance errors on instanceof Extension/Facet checks.
+  "@codemirror/state": 6.7.6
+  "@codemirror/view": 6.43.15
+allowBuilds:
+  '@parcel/watcher': false
+  cpu-features: false
+  esbuild: true
+  sharp: true
+  ssh2: true
+  unrs-resolver: true
+minimumReleaseAgeExclude:
+  - react-resizable-panels@4.12.3
+  - '@vitejs/plugin-react@6.1.0'
+  - framer-motion@13.1.1
+  - motion-dom@13.1.1
+  - react-dropzone@20.1.1
+  - vite@8.2.2
+  - '@aws-sdk/client-s3@3.1171.0'
+  - '@aws-sdk/s3-request-presigner@3.1171.0'
+  - '@hookform/resolvers@7.0.7'
+  - '@turbo/darwin-64@2.11.12'
+  - '@turbo/darwin-arm64@2.11.12'
+  - '@turbo/linux-64@2.11.12'
+  - '@turbo/linux-arm64@2.11.12'
+  - '@turbo/windows-64@2.11.12'
+  - '@turbo/windows-arm64@2.11.12'
+  - lucide-react@1.74.0
+  - recharts@3.11.0
+  - turbo@2.11.12
