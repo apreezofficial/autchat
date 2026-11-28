@@ -4,7 +4,8 @@ import { test } from 'node:test';
 import { eq } from 'drizzle-orm';
 import Fastify from 'fastify';
 import { db, disconnectDatabase } from '../db/index.js';
-import { tenants, users } from '../db/schema.js';
+import { memberships, tenants, users } from '../db/schema.js';
+import { chatRoutes } from '../routes/chat/index.js';
 import { tenantRoutes } from '../routes/tenant.js';
 
 test(
@@ -26,6 +27,7 @@ test(
       request.user = { id, email: `${id}@example.test`, name: 'Test', tenantId, role };
     });
     await app.register(tenantRoutes);
+    await app.register(chatRoutes);
 
     async function request(
       method: 'GET' | 'POST' | 'PATCH' | 'PUT',
@@ -42,6 +44,7 @@ test(
       await db.insert(users).values({ id, email: `${id}@example.test`, name: 'Test' });
       const [tenant] = await db.insert(tenants).values({ name: 'Test', ownerId: id }).returning();
       tenantId = tenant.id;
+      await db.insert(memberships).values({ tenantId, userId: id, role: 'owner' });
       await request('PATCH', '/tenant', { name: 'Support', website: 'https://example.test' });
       const knowledge = await request('POST', '/knowledge-bases', { name: 'Website' }, 201);
       await request(
@@ -73,6 +76,7 @@ test(
 
       const [other] = await db.insert(tenants).values({ name: 'Other', ownerId: id }).returning();
       tenantId = other.id;
+      await db.insert(memberships).values({ tenantId, userId: id, role: 'owner' });
       await request(
         'POST',
         `/knowledge-bases/${knowledge.id}/sources/url`,

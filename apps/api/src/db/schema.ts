@@ -58,6 +58,7 @@ export const accounts = pgTable(
     providerId: text('providerId').notNull(),
     issuer: text('issuer'),
     accessToken: text('accessToken'),
+    password: text('password'),
     refreshToken: text('refreshToken'),
     accessTokenExpiresAt: timestamp('accessTokenExpiresAt', { mode: 'date' }),
     refreshTokenExpiresAt: timestamp('refreshTokenExpiresAt', { mode: 'date' }),
@@ -302,4 +303,21 @@ export const addOnItems = pgTable(
       table.addOnId
     ),
   })
+);
+
+export const apiKeys = pgTable(
+  'api_keys',
+  {
+    id: id(),
+    tenantId: text('tenantId')
+      .notNull()
+      .references(() => tenants.id, { onDelete: 'cascade' }),
+    name: text('name').notNull(),
+    prefix: text('prefix').notNull(),
+    secretHash: text('secret_hash').notNull().unique(),
+    lastUsedAt: timestamp('last_used_at', { mode: 'date' }),
+    revokedAt: timestamp('revoked_at', { mode: 'date' }),
+    createdAt: createdAt(),
+  },
+  (table) => [index('api_keys_tenant_idx').on(table.tenantId)]
 );

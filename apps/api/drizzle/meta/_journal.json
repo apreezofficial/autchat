@@ -50,6 +50,20 @@
       "when": 1795908063644,
       "tag": "0006_workspace_settings_and_add_ons",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1795908504788,
+      "tag": "0007_workspace_api_keys",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1795908544533,
+      "tag": "0008_better_auth_account_password",
+      "breakpoints": true
     }
   ]
 }

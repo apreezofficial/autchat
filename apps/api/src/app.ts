@@ -2,6 +2,7 @@ import Fastify, { type FastifyError, type FastifyInstance } from 'fastify';
 import cors from '@fastify/cors';
 import { auth } from './auth.js';
 import { decorateAuthenticate } from './middleware/authenticate.js';
+import { apiKeyRoutes } from './routes/api-keys.js';
 import { authRoutes } from './routes/auth.js';
 import { dashboardRoutes } from './routes/dashboard.js';
 import { meRoutes } from './routes/me.js';
@@ -109,6 +110,7 @@ export async function buildApp(): Promise<FastifyInstance> {
 
   // Contract endpoints the web client already uses.
   await app.register(authRoutes);
+  await app.register(apiKeyRoutes);
   await app.register(meRoutes);
   await app.register(tenantRoutes);
   await app.register(dashboardRoutes);
