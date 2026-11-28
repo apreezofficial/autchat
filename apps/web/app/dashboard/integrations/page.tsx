@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { PageHead } from '@/components/dashboard/ui';
 
@@ -39,7 +40,17 @@ export default function Integrations() {
   const [q, setQ] = useState('');
   const [cat, setCat] = useState('All');
   const [sort, setSort] = useState('az');
-  const [connected, setConnected] = useState<Record<string, boolean>>({});
+  const routes: Record<string, string> = {
+    WhatsApp: '/dashboard/channels',
+    Telegram: '/dashboard/channels',
+    Messenger: '/dashboard/channels',
+    Instagram: '/dashboard/channels',
+    SMS: '/dashboard/channels',
+    'Email (IMAP + SMTP)': '/dashboard/channels',
+    WordPress: '/dashboard/widget',
+    Webflow: '/dashboard/widget',
+    Webhooks: '/dashboard/webhooks',
+  };
   const rows = useMemo(() => {
     const r = ITEMS.filter(
       (i) => (cat === 'All' || i.cat === cat) && i.name.toLowerCase().includes(q.toLowerCase())
@@ -78,14 +89,12 @@ export default function Integrations() {
             <span className={`in-mark ${TONE[i.cat]}`}>{i.name[0]}</span>
             <strong>{i.name}</strong>
             <small>{i.cat}</small>
-            {!i.status && (
-              <button
-                type="button"
-                className={`btn btn-sm ${connected[i.name] ? 'btn-secondary' : 'btn-primary'}`}
-                onClick={() => setConnected((p) => ({ ...p, [i.name]: !p[i.name] }))}
-              >
-                {connected[i.name] ? 'Connected' : 'Connect'}
-              </button>
+            {routes[i.name] ? (
+              <Link className="btn btn-secondary btn-sm" href={routes[i.name]}>
+                Set up
+              </Link>
+            ) : (
+              !i.status && <em>Coming soon</em>
             )}
           </article>
         ))}

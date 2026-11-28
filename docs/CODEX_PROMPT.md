@@ -1,24 +1,13 @@
-# Prompt for Codex
+# Autchat dashboard handoff
 
-Copy everything below the line into Codex.
+The `ap_api` branch adds tenant-scoped API keys, database-backed analytics, separate live agent and AI assistant views, ticket acknowledgements, SendByte templates, and API-connected dashboard views. Shared chat routes cover conversations, messages, contacts, tickets, knowledge source records, channels and webhooks. See [API.md](API.md), [data-models.md](data-models.md), and [WEB_INTEGRATION.md](WEB_INTEGRATION.md).
 
----
+## Checks
 
-You are working in the `autchat` monorepo (pnpm + turbo) on branch `ap_dev`. The web app (`apps/web`, Next.js 16) is owned by Claude:
-**do not edit anything under `apps/web`** (the marketing pages, pricing, onboarding, dashboard and PWA were redone and are final for now).
+- Migrations were applied from an empty Postgres database. The API suite covers access key secrecy and revocation, analytics, chat lifecycle, ticket templates, webhook queue/retry, and email payloads sent through a mocked transport.
+- Chrome used a disposable API/database with no mail key. A development OTP registered an account, onboarding was skipped to reach the dashboard, and all 17 dashboard routes rendered without script errors. A separate magic link signed in successfully. Ports 3102/4100 were used because 3000/4000 already had running services.
+- During integration, Better Auth rejected session authentication until the accounts schema declared a nullable password column. Onboarding integration tests also had to register the chat module after routes moved out of the tenant plugin.
 
-## Your job: the backend in `apps/api` (Fastify, TypeScript)
+## Remaining launch work
 
-Today it only has `GET /health`. Build it from these docs, in order:
-
-1. `docs/data-models.md` is the source of truth for tables and the flows the web app already sends. `apps/web/lib/models.ts` has the
-   exact response shapes; match them. `apps/web/lib/fixtures.ts` shows sample payloads. Open `/dev/api-log` in the web app to see
-   every request the UI makes.
-2. Auth: passwordless OTP and magic link, Google and GitHub OAuth, optional MFA, sessions. Tenants and users first.
-3. Core: conversations, messages, contacts, tickets, agents, knowledge base, channels, webhooks (HMAC `X-Signature`, retries).
-4. Billing: the platform is **free**. Customers only pay for extras: live agents (human agents billed per hour) and premium features
-   (`/billing`, `/billing/add-ons`). AI agents and seats are unlimited and free. Prices live in `apps/web/lib/pricing.ts` (placeholders).
-5. Push: `POST /me/devices` stores web push subscriptions; send notifications for new messages and handoff requests.
-
-Rules: validate every body with a schema, return the error envelope in `models.ts`, never expose secrets to the client, write tests
-for auth and webhooks, commit small and push to `ap_dev`. Do not touch `apps/web`.
+Bachs checkout and payment fulfilment, invitation acceptance, MFA setup and enforcement, inbound email, external channel provisioning, the actual knowledge indexing worker, and real widget installation detection require separate work. Configure SendByte verified sender DNS and test inbox delivery before going live. See [EMAIL_DELIVERABILITY.md](EMAIL_DELIVERABILITY.md).

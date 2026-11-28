@@ -15,6 +15,76 @@
       "when": 1795868760913,
       "tag": "0001_initial_schema",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795870003477,
+      "tag": "0002_chat_resources",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1795870252058,
+      "tag": "0003_ticket_numbers",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795871478913,
+      "tag": "0004_workspace_onboarding",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1795874085201,
+      "tag": "0005_user_password_field",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1795908063644,
+      "tag": "0006_workspace_settings_and_add_ons",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1795908504788,
+      "tag": "0007_workspace_api_keys",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1795908544533,
+      "tag": "0008_better_auth_account_password",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1795908653509,
+      "tag": "0009_analytics_conversation_events",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1795908746149,
+      "tag": "0010_live_agent_availability",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1795908746824,
+      "tag": "0011_rename_ai_assistant_records",
+      "breakpoints": true
     }
   ]
 }

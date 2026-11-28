@@ -2,9 +2,21 @@ import Fastify, { type FastifyError, type FastifyInstance } from 'fastify';
 import cors from '@fastify/cors';
 import { auth } from './auth.js';
 import { decorateAuthenticate } from './middleware/authenticate.js';
+import { apiKeyRoutes } from './routes/api-keys.js';
+import { liveAgentRoutes } from './routes/live-agents.js';
 import { authRoutes } from './routes/auth.js';
+import { dashboardRoutes } from './routes/dashboard.js';
 import { meRoutes } from './routes/me.js';
+import { pushRoutes } from './routes/push.js';
 import { tenantRoutes } from './routes/tenant.js';
+import { chatRoutes } from './routes/chat/index.js';
+import { chatMessageRoutes } from './routes/chat/messages.js';
+import { chatWidgetRoutes } from './routes/chat/widget.js';
+import { chatWebhookRoutes } from './routes/webhooks/index.js';
+import { ticketSettingsRoutes } from './routes/workspace/ticket-settings.js';
+import { billingRoutes } from './routes/workspace/billing.js';
+import { attachChatRealtime } from './routes/chat/realtime.js';
+import { startWebhookWorker } from './webhooks/delivery.js';
 import { ApiError, codeForStatus } from './utils/apiError.js';
 
 export async function buildApp(): Promise<FastifyInstance> {
@@ -23,20 +35,30 @@ export async function buildApp(): Promise<FastifyInstance> {
   });
 
   // Every unexpected failure becomes { error: { code, message, request_id } }.
-  // ApiError messages are client-safe; raw 500s are masked in production.
+  // ApiError messages are client-safe; unexpected 5xx errors are always masked.
   app.setErrorHandler((error, request, reply) => {
     const err = error as FastifyError;
     const apiError = error instanceof ApiError ? error : null;
     const statusCode = apiError?.statusCode ?? err.statusCode ?? 500;
     const message = apiError
       ? apiError.message
-      : statusCode >= 500 && process.env.NODE_ENV === 'production'
+      : statusCode >= 500
         ? 'Internal server error'
         : err.message;
     const code = apiError?.code ?? codeForStatus(statusCode);
 
     if (statusCode >= 500) {
-      request.log.error({ err, url: request.url, method: request.method }, 'Request error');
+      const cause = err.cause as { code?: unknown } | undefined;
+      request.log.error(
+        {
+          errorName: err.name,
+          code,
+          causeCode: typeof cause?.code === 'string' ? cause.code : undefined,
+          route: request.routeOptions.url,
+          method: request.method,
+        },
+        'Request error'
+      );
     }
 
     return reply.code(statusCode).send({
@@ -99,8 +121,20 @@ export async function buildApp(): Promise<FastifyInstance> {
 
   // Contract endpoints the web client already uses.
   await app.register(authRoutes);
+  await app.register(apiKeyRoutes);
+  await app.register(liveAgentRoutes);
   await app.register(meRoutes);
   await app.register(tenantRoutes);
+  await app.register(dashboardRoutes);
+  await app.register(pushRoutes);
+  await app.register(chatRoutes);
+  await app.register(chatMessageRoutes);
+  await app.register(chatWidgetRoutes);
+  await app.register(chatWebhookRoutes);
+  await app.register(ticketSettingsRoutes);
+  await app.register(billingRoutes);
+  attachChatRealtime(app);
+  startWebhookWorker(app);
 
   return app;
 }

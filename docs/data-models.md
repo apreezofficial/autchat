@@ -158,3 +158,13 @@ messages, ai_tokens), `widget_settings` (tenant_id, color, greeting, position, l
 | Help widget                  | `POST /widget/conversations`, `POST /widget/conversations/{id}/messages`, `POST /widget/feedback`, `POST /widget/feedback/{id}/vote`, `POST /widget/updates/{id}/reactions` |
 
 Full endpoint list and error codes: the earlier API briefs (`chat-widget-api.md`, `chat-widget-api-schemas.md`).
+
+## Dashboard API additions
+
+- `api_keys` stores tenant, name, public prefix, SHA-256 hash, creation, last-use and revocation timestamps. `/v1/api-keys` exposes metadata and returns the full secret only on creation.
+- `accounts.password` is nullable for the Better Auth adapter. Autchat's sign-in UI remains passwordless.
+- `memberships.availability` defaults to `offline` and is separate from the membership lifecycle `status`. `/v1/agents` joins active agent/admin memberships with users, open conversations, and live hours from `add_on_items`.
+- AI configuration records now use the `ai-assistants` discriminator in `chat_records`. The data migration preserves existing record IDs and conversation references.
+- Analytics reads `chat_records`, `chat_messages` and `chat_events`. The takeover index covers tenant, event type and record ID. First response is the median from conversation creation to the first public agent or AI message. Handoff measures recorded takeover events. The AI resolution denominator is resolved or closed conversations in the selected cohort.
+- `tenants.settings.ticket` stores the HTML preference and acknowledgement template. Creating a linked ticket inserts a rendered acknowledgement in the conversation, or uses transactional email for an email contact when applicable.
+- `add_on_items` represents workspace add-ons, their quantity, unit price in cents, and currency. It feeds billing and live-agent hours. Bachs payment confirmation is still required before the app can create paid entitlements through checkout.

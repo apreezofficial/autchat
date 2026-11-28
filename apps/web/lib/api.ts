@@ -1,17 +1,9 @@
 // The ONE place the web app talks to the autchat API (paths follow docs/API: /v1/...).
-//
-// While the backend is being built, set NEXT_PUBLIC_API_BYPASS=true (default): every request is still SENT to the
-// real API and recorded in /dev/api-log, so the backend developer can see the intended flows. If the endpoint is
-// missing (404) or the API is unreachable, the app continues with sample data from lib/fixtures.ts. As soon as an
-// endpoint returns a real response, that response is used.
-import { recordCall } from './apiLog';
-import { mock } from './fixtures';
-import { isPreviewWorkspacePath, localPreview } from './local-preview';
+// All requests go to the real API; errors are surfaced to the caller.
 import { getSession, setSession } from './session';
 
 const BASE = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000';
 const V1 = '/v1';
-const BYPASS = process.env.NEXT_PUBLIC_API_BYPASS !== 'false';
 
 export class ApiError extends Error {
   constructor(
@@ -26,86 +18,41 @@ export class ApiError extends Error {
 type Method = 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE';
 
 export async function http<T>(method: Method, path: string, body?: unknown): Promise<T> {
-  const [clean, qs = ''] = path.split('?');
-  const started = performance.now();
   const token = getSession()?.accessToken;
-  const sampleOnly =
-    localPreview &&
-    !token &&
-    typeof window !== 'undefined' &&
-    isPreviewWorkspacePath(window.location.pathname);
-  let status: number | 'network' = 'network';
-  let data: unknown;
-  let reached = false;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 4000);
 
-  if (!sampleOnly) {
-    try {
-      const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 4000);
-      const res = await fetch(`${BASE}${V1}${path}`, {
-        method,
-        credentials: 'include', // refresh token lives in an HttpOnly cookie
-        headers: {
-          ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-        body: body === undefined ? undefined : JSON.stringify(body),
-        signal: ctrl.signal,
-      });
-      clearTimeout(timer);
-      reached = true;
-      status = res.status;
-      data = await res.json().catch(() => ({}));
-      if (res.ok) {
-        recordCall({
-          method,
-          path: clean,
-          query: qs,
-          body,
-          status,
-          bypassed: false,
-          ms: Math.round(performance.now() - started),
-          response: data,
-        });
-        return data as T;
-      }
-    } catch {
-      /* unreachable or timed out: handled below */
-    }
-  }
-
-  const ms = Math.round(performance.now() - started);
-  const missing = !reached || status === 404 || status === 501;
-  if (sampleOnly || (BYPASS && missing)) {
-    const m = mock(method, clean, new URLSearchParams(qs), body);
-    recordCall({
+  let res: Response;
+  try {
+    res = await fetch(`${BASE}${V1}${path}`, {
       method,
-      path: clean,
-      query: qs,
-      body,
-      status: sampleOnly ? m.status : status,
-      bypassed: true,
-      ms,
-      response: m.data,
+      credentials: 'include', // session cookie lives in an HttpOnly cookie
+      headers: {
+        ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      body: body === undefined ? undefined : JSON.stringify(body),
+      signal: controller.signal,
     });
-    if (m.status >= 400) {
-      const e = (m.data as { error?: { code?: string; message?: string } }).error;
-      throw new ApiError(e?.code ?? 'error', e?.message ?? 'Request failed', m.status);
-    }
-    return m.data as T;
+  } catch {
+    throw new ApiError('network_error', 'Cannot reach the server.', 0);
+  } finally {
+    clearTimeout(timer);
   }
 
-  recordCall({ method, path: clean, query: qs, body, status, bypassed: false, ms, response: data });
-  if (!reached) throw new ApiError('network_error', 'Cannot reach the server.', 0);
-  const e = (data as { error?: { code?: string; message?: string } })?.error;
-  throw new ApiError(
-    e?.code ?? 'error',
-    e?.message ?? `Request failed (${status})`,
-    Number(status)
-  );
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const e = (data as { error?: { code?: string; message?: string } })?.error;
+    throw new ApiError(
+      e?.code ?? 'error',
+      e?.message ?? `Request failed (${res.status})`,
+      res.status
+    );
+  }
+  return data as T;
 }
 
-/** Fire-and-forget: sends the request so the backend can see the flow; never blocks or throws. */
+/** Fire-and-forget: sends the request but never throws. */
 export function track(method: Method, path: string, body?: unknown) {
   void http(method, path, body).catch(() => undefined);
 }
@@ -151,8 +98,6 @@ export const api = {
   patch: <T>(path: string, body: unknown) => http<T>('PATCH', path, body),
   del: <T>(path: string) => http<T>('DELETE', path),
 
-  // POST /auth/otp/request: one email with a 6-digit code AND a magic link. Same response whether or not the
-  // account exists (login). For `register`, the account is created when the code or link is verified.
   requestOtp: (b: OtpRequest) =>
     http<{ sent: true; expires_in: number; resend_in: number }>('POST', '/auth/otp/request', b),
   verifyOtp: (b: { email: string; code: string }) =>

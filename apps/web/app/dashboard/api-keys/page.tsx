@@ -15,15 +15,16 @@ export default function ApiKeysPage() {
       fields={[
         { key: 'name', label: 'Name', required: true, placeholder: 'Backend server' },
         {
-          key: 'type',
-          label: 'Type',
+          key: 'mode',
+          label: 'Environment',
           type: 'select',
           options: [
-            { value: 'secret', label: 'secret (server)' },
-            { value: 'public', label: 'public (widget)' },
+            { value: 'test', label: 'Test' },
+            { value: 'live', label: 'Live' },
           ],
         },
       ]}
+      toBody={(values) => ({ name: values.name, mode: values.mode || 'test' })}
       deleteLabel="Revoke"
       columns={[
         { key: 'name', label: 'Name', render: (r) => <strong>{r.name}</strong> },

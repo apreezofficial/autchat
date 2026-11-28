@@ -98,7 +98,7 @@ const STEPS = [
     id: 'goals',
     label: 'Goals',
     title: 'What should autchat handle?',
-    sub: 'Pick one or more. We’ll create a starter AI agent for each.',
+    sub: 'Pick one or more. We’ll create a starter AI assistant for each.',
     optional: false,
   },
   {
@@ -302,7 +302,7 @@ export default function Wizard() {
       for (const id of d.goals) {
         const g = GOALS.find((x) => x.id === id);
         if (g)
-          await api.post('/agents', {
+          await api.post('/ai-assistants', {
             name: g.agent,
             type: id,
             tone: id === 'payment' ? 'empathetic' : 'friendly',
@@ -708,7 +708,7 @@ export default function Wizard() {
             <li>Workspace created</li>
             {agents.length > 0 && (
               <li>
-                {agents.length} starter AI agent{agents.length > 1 ? 's' : ''} ready
+                {agents.length} starter AI assistant{agents.length > 1 ? 's' : ''} ready
               </li>
             )}
             <li>Widget styled and snippet ready</li>
