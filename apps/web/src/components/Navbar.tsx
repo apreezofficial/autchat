@@ -58,7 +58,7 @@ export default function Navbar() {
         </nav>
 
         <div className="nb-right">
-          <Link href="/products/ai-agents" className="pill-stroke on-dark hide-m"><Icon name="sparkle" size={18} />Ask AI</Link>
+          <Link href="/products/ai-agents" className="nb-ask hide-m"><Icon name="sparkle" size={18} />Ask AI</Link>
           <Link href="/" className="nb-ico hide-m" aria-label="Language: English"><Icon name="globe" size={20} />EN</Link>
           <Link href="/login" className="nb-ico hide-m"><Icon name="user" size={20} />Log in</Link>
           <Link href="/register" className="nb-cta">Get started</Link>
@@ -121,7 +121,7 @@ export default function Navbar() {
           </details>
         ))}
         <div className="m-row">
-          <Link href="/login" className="pill-stroke on-dark" onClick={close}>Log in</Link>
+          <Link href="/login" className="nb-ask" onClick={close}>Log in</Link>
           <Link href="/register" className="nb-cta" onClick={close}>Get started</Link>
         </div>
       </div>

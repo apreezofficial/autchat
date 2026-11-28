@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { api, ApiError } from '@/lib/api';
 import { setLastUsed } from '@/lib/lastUsed';
 import { MFA_KEY } from '@/components/AuthFlow';
+import AuthShell from '@/components/auth/AuthShell';
 
 // Landing page for the magic link in the OTP email: /auth/verify?token=...
 function Verify() {
@@ -24,9 +25,9 @@ function Verify() {
       .catch((e) => setError(e instanceof ApiError ? e.message : 'This link is invalid or has expired.'));
   }, [search, router]);
 
-  return error ? <p role="alert">{error} <a href="/login">Back to log in</a></p> : <p>Signing you in…</p>;
+  return error ? <><h1>Link problem</h1><p className="auth-sub">{error}</p><p className="auth-foot"><a href="/login">Back to log in</a></p></> : <><h1>Signing you in…</h1><p className="auth-sub">One moment.</p></>;
 }
 
 export default function VerifyPage() {
-  return <main><Suspense fallback={<p>Signing you in…</p>}><Verify /></Suspense></main>;
+  return <AuthShell><Suspense fallback={<h1>Signing you in…</h1>}><Verify /></Suspense></AuthShell>;
 }

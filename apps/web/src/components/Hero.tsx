@@ -1,5 +1,5 @@
 import PixelHeading from './PixelHeading';
-import { DarkPill, OutlinePill } from './Pills';
+import { PrimaryButton, SecondaryButton } from './Buttons';
 
 export default function Hero() {
   return (
@@ -30,8 +30,8 @@ export default function Hero() {
               Telegram and email in the same inbox.
             </p>
             <div className="hero-actions">
-              <DarkPill href="/register" light>Get started</DarkPill>
-              <OutlinePill href="/login" dark>Log in</OutlinePill>
+              <PrimaryButton href="/register">Get started</PrimaryButton>
+              <SecondaryButton href="/login" dark>Log in</SecondaryButton>
             </div>
           </div>
         </div>

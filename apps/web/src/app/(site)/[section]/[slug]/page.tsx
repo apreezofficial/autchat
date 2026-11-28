@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ALL_PAGES, findPage } from '@/lib/nav';
-import { DarkPill, OutlinePill } from '@/components/Pills';
+import { PrimaryButton, SecondaryButton } from '@/components/Buttons';
 
 export const dynamicParams = false;
 
@@ -31,8 +31,8 @@ export default async function MarketingPage({ params }: { params: Promise<{ sect
       <h1 style={{ margin: '12px 0 16px', fontSize: 'clamp(2.25rem, 4.5vw, 3.75rem)', lineHeight: 1.05, letterSpacing: '-0.028em' }}>{item.title}</h1>
       <p style={{ margin: 0, maxWidth: 640, fontSize: 20, lineHeight: 1.5, color: 'rgb(10 12 16 / 0.66)' }}>{item.desc}</p>
       <div style={{ display: 'flex', gap: 12, margin: '32px 0 48px', flexWrap: 'wrap' }}>
-        <DarkPill href="/register">Get started</DarkPill>
-        <OutlinePill href="/company/contact">Talk to us</OutlinePill>
+        <PrimaryButton href="/register">Get started</PrimaryButton>
+        <SecondaryButton href="/company/contact">Talk to us</SecondaryButton>
       </div>
       <div style={{ height: 340, borderRadius: 24, border: '1px solid var(--stroke)',
         backgroundImage: `url(/images/pages/${section}.png), linear-gradient(135deg, #141415, #1f2a44)`, backgroundSize: 'cover', backgroundPosition: 'center' }} role="img" aria-label="" />
