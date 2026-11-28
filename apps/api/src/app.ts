@@ -35,20 +35,30 @@ export async function buildApp(): Promise<FastifyInstance> {
   });
 
   // Every unexpected failure becomes { error: { code, message, request_id } }.
-  // ApiError messages are client-safe; raw 500s are masked in production.
+  // ApiError messages are client-safe; unexpected 5xx errors are always masked.
   app.setErrorHandler((error, request, reply) => {
     const err = error as FastifyError;
     const apiError = error instanceof ApiError ? error : null;
     const statusCode = apiError?.statusCode ?? err.statusCode ?? 500;
     const message = apiError
       ? apiError.message
-      : statusCode >= 500 && process.env.NODE_ENV === 'production'
+      : statusCode >= 500
         ? 'Internal server error'
         : err.message;
     const code = apiError?.code ?? codeForStatus(statusCode);
 
     if (statusCode >= 500) {
-      request.log.error({ err, url: request.url, method: request.method }, 'Request error');
+      const cause = err.cause as { code?: unknown } | undefined;
+      request.log.error(
+        {
+          errorName: err.name,
+          code,
+          causeCode: typeof cause?.code === 'string' ? cause.code : undefined,
+          route: request.routeOptions.url,
+          method: request.method,
+        },
+        'Request error'
+      );
     }
 
     return reply.code(statusCode).send({
