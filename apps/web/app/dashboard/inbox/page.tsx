@@ -28,7 +28,8 @@ export default function InboxPage() {
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
   const [q, setQ] = useState('');
-  const end = useRef<HTMLDivElement>(null);
+  const box = useRef<HTMLDivElement>(null);
+  const picked = useRef(false);
   const [note, setNote] = useState<{ kind: 'error' | 'ok'; text: string } | null>(null);
   const toast = {
     error: (text: string) => setNote({ kind: 'error', text }),
@@ -71,9 +72,18 @@ export default function InboxPage() {
     return () => clearInterval(t);
   }, [active, loadMsgs]);
 
+  // Scroll only the message box. Scrolling the whole page makes the screen jump on phones.
   useEffect(() => {
-    end.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [msgs.length]);
+    const el = box.current;
+    if (el) el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
+  }, [msgs.length, active]);
+
+  // On a wide screen, open the latest conversation so earlier messages are visible straight away.
+  useEffect(() => {
+    if (picked.current || !convs?.length) return;
+    picked.current = true;
+    if (window.innerWidth > 900) setActive(convs[0].id);
+  }, [convs]);
 
   const conv = convs?.find((c) => c.id === active) ?? null;
   const rows = (convs ?? []).filter((c) =>
@@ -147,7 +157,7 @@ export default function InboxPage() {
   }
 
   return (
-    <div className="db-page ib">
+    <div className={`db-page ib${active ? ' has-active' : ''}`}>
       <header className="db-ph">
         <div>
           <h1>Inbox</h1>
@@ -194,6 +204,9 @@ export default function InboxPage() {
           ) : (
             <>
               <header>
+                <button type="button" className="ib-back" onClick={() => setActive(null)}>
+                  ← Inbox
+                </button>
                 <div>
                   <strong>{conv.contact_name}</strong>
                   <small>
@@ -230,14 +243,13 @@ export default function InboxPage() {
                   {note.text}
                 </p>
               )}
-              <div className="ib-msgs" aria-live="polite">
+              <div className="ib-msgs" aria-live="polite" ref={box}>
                 {msgs.map((m) => (
                   <p key={m.id} className={`ib-msg ${m.sender_type}`}>
                     <em>{WHO[m.sender_type]}</em>
                     {m.text}
                   </p>
                 ))}
-                <div ref={end} />
               </div>
               <form onSubmit={send}>
                 <input

@@ -1519,3 +1519,14 @@
 .ai-form .ai-live { flex-direction: row; align-items: flex-start; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; cursor: pointer; } .ai-live b { display: block; } .ai-live small { color: var(--muted); font-weight: 400; }
 /* Inputs must be at least 16px on phones, otherwise the browser zooms the page when one is focused. */
 @media (max-width: 900px) { input, select, textarea { font-size: 16px !important; } }
+
+/* inbox on phones: list first, then the conversation full width with a back button */
+.ib-back { display: none; border: 0; background: none; font: inherit; font-weight: 600; color: var(--c-blue); cursor: pointer; padding: 4px 0; }
+@media (max-width: 900px) {
+  .ib.has-active .ib-list { display: none; }
+  .ib.has-active .ib-back { display: inline-flex; }
+  .ib.has-active .ib-thread { max-height: calc(100svh - 170px); }
+}
+/* No double-tap zoom on controls, and inputs never trigger the browser's focus zoom on touch screens. */
+a, button, summary, label, input, select, textarea, [role='button'] { touch-action: manipulation; }
+@media (hover: none) and (pointer: coarse) { input, select, textarea { font-size: 16px !important; } }

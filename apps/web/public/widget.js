@@ -67,13 +67,15 @@
   }
   add('bot', 'Hi! How can we help?');
 
-  function poll() {
-    if (!state.conv || !state.open) return;
+  // Loads the conversation from the server. Used on open, every few seconds, and once on page load,
+  // so a returning visitor sees the whole earlier chat (their own messages included).
+  function poll(force) {
+    if (!state.conv || (!state.open && !force)) return;
     call('GET', '/widget/conversations/' + state.conv.id + '/messages?after=' + state.seq, null, state.conv.token).then(function (r) {
       (r.data || []).forEach(function (m) {
         state.seq = Math.max(state.seq, m.seq);
-        if (m.sender_type === 'visitor') return;
-        add(m.sender_type === 'human' ? 'team' : m.sender_type === 'ai' ? 'bot' : 'sys', m.text, m.id);
+        var cls = m.sender_type === 'visitor' ? 'me' : m.sender_type === 'human' ? 'team' : m.sender_type === 'ai' ? 'bot' : 'sys';
+        add(cls, m.text, m.id);
       });
     }).catch(function () {});
   }
@@ -96,6 +98,7 @@
     ensure.then(function () {
       return call('POST', '/widget/conversations/' + state.conv.id + '/messages', { text: text, client_msg_id: 'c' + Date.now() }, state.conv.token);
     }).then(function (r) {
+      if (r.id) state.seen[r.id] = 1;
       if (r.assistant_reply && r.assistant_reply.text) add('bot', r.assistant_reply.text, r.assistant_reply.id);
       else add('sys', 'Sent. A teammate will reply soon.');
     }).catch(function (err) {
@@ -103,5 +106,6 @@
     });
   });
   document.body.appendChild(host);
+  if (state.conv) poll(true);
   if (script.getAttribute('data-open') === 'true') toggle(true);
 })();
