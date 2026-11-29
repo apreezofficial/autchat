@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { CookiePreferences, SiteLanguage } from './FooterPreferences';
+import { SOCIAL } from '@/lib/seo';
 import styles from './Footer.module.css';
 
 type FooterGroupProps = {
@@ -121,6 +122,24 @@ export default function Footer() {
           </Link>
           <div className={styles.utility}>
             <small>© {new Date().getFullYear()} autchat</small>
+            <a
+              href={SOCIAL.x.url}
+              target="_blank"
+              rel="noopener noreferrer me"
+              aria-label="autchat on X"
+              style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
+            >
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                <path d="M18.244 2H21.5l-7.19 8.22L22.75 22h-6.6l-5.17-6.76L5.06 22H1.8l7.7-8.8L1.5 2h6.77l4.67 6.17L18.244 2Zm-1.16 18h1.83L7.01 3.9H5.05L17.084 20Z" />
+              </svg>
+              @{SOCIAL.x.handle}
+            </a>
             <CookiePreferences />
           </div>
           <SiteLanguage />
