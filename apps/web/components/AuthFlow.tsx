@@ -6,7 +6,6 @@ import { useRouter } from 'next/navigation';
 import { api, ApiError, type AuthResult } from '@/lib/api';
 import { getLastUsed, setLastUsed, type Method } from '@/lib/lastUsed';
 import { homeRoute } from '@/lib/session';
-import OAuthButtons from './OAuthButtons';
 import AuthShell from './auth/AuthShell';
 
 type Step = 'email' | 'code' | 'mfa';
@@ -231,8 +230,6 @@ export default function AuthFlow({ mode }: { mode: 'login' | 'register' }) {
           ? 'Log in with a one-time code. No password to remember.'
           : 'No password needed. We email you a code to get started.'}
       </p>
-      <OAuthButtons lastUsed={lastUsed} />
-      <div className="auth-or">or use email</div>
       <form onSubmit={sendCode}>
         {mode === 'register' && (
           <>
