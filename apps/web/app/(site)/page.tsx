@@ -3,6 +3,7 @@ import Hero from '@/components/Hero';
 import FeatureShowcase from '@/components/showcase/FeatureShowcase';
 import { CtaBand, Features, Heading, Section, Visual } from '@/components/marketing/blocks';
 import CodeTabs from '@/components/marketing/CodeTabs';
+import StackFit from '@/components/marketing/StackFit';
 import '@/components/marketing/mk.css';
 import { addOns, CURRENCY, premium } from '@/lib/pricing';
 
@@ -33,6 +34,7 @@ export default function Landing() {
         </Section>
 
         <div className="mk-stack">
+          <StackFit />
           <section id="channels" className="mk-panel p0">
             <div className="mk-wrap in">
               <div>

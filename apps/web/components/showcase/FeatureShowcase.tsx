@@ -57,13 +57,19 @@ const TABS: { id: string; label: string; icon: string; View: ComponentType }[] =
 
 export default function FeatureShowcase() {
   const [tab, setTab] = useState('inbox');
+  // Views mount the first time they are opened, so the page does not build all eight at once.
+  const [seen, setSeen] = useState<Set<string>>(() => new Set(['inbox']));
+  const open = (id: string) => {
+    setTab(id);
+    setSeen((cur) => (cur.has(id) ? cur : new Set(cur).add(id)));
+  };
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
   const idx = TABS.findIndex((t) => t.id === tab);
 
   function onKey(e: KeyboardEvent) {
     if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
     const n = (idx + (e.key === 'ArrowRight' ? 1 : TABS.length - 1)) % TABS.length;
-    setTab(TABS[n].id);
+    open(TABS[n].id);
     refs.current[n]?.focus({ preventScroll: true });
   }
 
@@ -87,7 +93,7 @@ export default function FeatureShowcase() {
             aria-selected={tab === t.id}
             aria-controls={`sc-panel-${t.id}`}
             tabIndex={tab === t.id ? 0 : -1}
-            onClick={() => setTab(t.id)}
+            onClick={() => open(t.id)}
           >
             <Glyph d={t.icon} size={18} />
             {t.label}
@@ -104,7 +110,7 @@ export default function FeatureShowcase() {
             aria-labelledby={`sc-tab-${t.id}`}
             hidden={tab !== t.id}
           >
-            <t.View />
+            {seen.has(t.id) && <t.View />}
           </div>
         ))}
       </div>

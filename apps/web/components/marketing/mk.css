@@ -1481,20 +1481,57 @@ a.mk-card {
   background: rgb(255 255 255 / 0.9);
 }
 @media (max-width: 900px) {
+  /* Phones keep the stacking effect: each panel fills the screen and the next one slides over it. */
   .mk-panel {
-    position: relative;
-    min-height: 0;
-    padding: 56px 0;
+    min-height: 100svh;
+    padding: 28px 0;
+    box-shadow: 0 -14px 30px rgb(20 20 21 / 0.1);
   }
   .mk-panel .in {
     grid-template-columns: 1fr;
+    gap: 22px;
   }
   .mk-panel .in.flip > :first-child {
     order: 0;
   }
+  .mk-panel h3 {
+    font-size: clamp(1.8rem, 8vw, 2.3rem);
+    margin-bottom: 10px;
+  }
+  .mk-panel p {
+    font-size: 16px;
+    margin-bottom: 14px;
+    max-width: none;
+  }
+  .mk-panel .mk-chips {
+    margin: 12px 0 14px;
+    gap: 8px;
+  }
+  .mk-panel .mk-chips a {
+    padding: 6px 12px;
+    font-size: 13.5px;
+  }
   .mk-panel .vis,
   .mk-panel .in.flip .vis {
     transform: none;
+    max-width: 100%;
+  }
+  .mk-panel .vis::before {
+    inset: 12px -6px -10px 6px;
+  }
+  .mk-panel .mk-win .body {
+    padding: 14px;
+    gap: 8px;
+  }
+  .mk-panel .mk-msg {
+    font-size: 14px;
+    padding: 9px 13px;
+  }
+  .mk-panel .vis.price {
+    padding: 20px;
+  }
+  .mk-panel .vis.price .amt {
+    font-size: 48px;
   }
 }
 

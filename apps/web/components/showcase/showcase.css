@@ -1479,3 +1479,18 @@
     justify-content: flex-start;
   }
 }
+
+/* ---- phones: keep the page scrolling smoothly ---- */
+.sc-frame { contain: layout paint; }
+@media (max-width: 860px) {
+  /* One scroll area (the page). The old fixed-height frame trapped touches in nested scroll boxes. */
+  .sc { content-visibility: auto; contain-intrinsic-size: auto 760px; }
+  .sc-frame { height: auto; box-shadow: 0 8px 20px rgb(16 24 64 / 0.07); }
+  .sc-pane { height: auto; overflow: visible; }
+  .sc-thread { min-height: 440px; }
+  .sc-list { max-height: none; }
+  .sc-list ul { max-height: none; overflow: visible; }
+  .sc-try { backdrop-filter: none; box-shadow: none; }
+  .sc-tabs { -webkit-overflow-scrolling: touch; scroll-snap-type: x proximity; }
+  .sc-tabs button { scroll-snap-align: center; }
+}
