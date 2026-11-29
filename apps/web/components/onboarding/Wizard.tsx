@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 're
 import { useRouter } from 'next/navigation';
 import { api, ApiError } from '@/lib/api';
 import { useSiteUrl } from '@/lib/site';
+import { toast } from '@/lib/toast';
 import { localPreview } from '@/lib/local-preview';
 import { setSession, useSession } from '@/lib/session';
 import { Glyph, ChannelIcon, type ChannelId } from '../showcase/ui';
@@ -189,7 +190,10 @@ export default function Wizard() {
   const [step, setStep] = useState(0);
   const [d, setD] = useState<Data>(INITIAL);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
+  const setError = (message: string) => {
+    if (message) toast.error(message);
+  };
+  const error = '';
   const [tab, setTab] = useState('HTML');
   const [key, setKey] = useState('pk_live_…');
   const [copied, setCopied] = useState(false);

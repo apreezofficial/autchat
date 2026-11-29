@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { api, ApiError } from '@/lib/api';
+import { toast } from '@/lib/toast';
 import type { ListResponse } from '@/lib/models';
 import { Glyph } from '../showcase/ui';
 import { ICONS } from '../widget/data';
@@ -59,7 +60,10 @@ export default function ResourcePage<T extends { id: string }>({
   empty,
 }: Props<T>) {
   const [rows, setRows] = useState<T[] | null>(null);
-  const [error, setError] = useState('');
+  const setError = (message: string) => {
+    if (message) toast.error(message);
+  };
+  const error = '';
   const [q, setQ] = useState('');
   const [open, setOpen] = useState(false);
   const [vals, setVals] = useState<Record<string, string>>({});
