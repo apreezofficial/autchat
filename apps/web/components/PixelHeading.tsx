@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type CSSProperties } from 'react';
 
 // Heading that assembles from dot-matrix pixels in the brand palette (left to right, with noise), then crossfades into real text.
 // Real text is in the DOM from the start (SEO, screen readers); a CSS fallback reveals it if JS never runs.
@@ -112,7 +112,7 @@ export default function PixelHeading({ lines }: { lines: string[] }) {
 
       const frame = (now: number) => {
         if (cancelled) return;
-        const t = now - start;
+        const t = (now - start) * 2.3;
         ctx.clearRect(0, 0, W, H);
         for (const p of pixels) {
           const inA = clamp((t - p.t0) / 140);
@@ -147,10 +147,20 @@ export default function PixelHeading({ lines }: { lines: string[] }) {
         className="px-text"
         style={{ animation: 'pixel-fallback 0.01s 3.2s forwards' }}
       >
-        {lines.map((l) => (
+        {lines.map((l, lineIndex) => (
           <span key={l} data-line className="ph-line">
             <span data-w style={{ display: 'inline-block' }}>
-              {l}
+              {l.split(' ').map((word, wordIndex) => (
+                <span key={wordIndex}>
+                  {wordIndex > 0 && ' '}
+                  <span
+                    data-wave-word
+                    style={{ '--wave-index': lineIndex * 4 + wordIndex } as CSSProperties}
+                  >
+                    {word}
+                  </span>
+                </span>
+              ))}
             </span>
           </span>
         ))}

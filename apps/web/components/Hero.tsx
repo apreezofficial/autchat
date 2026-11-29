@@ -1,4 +1,4 @@
-import PixelHeading from './PixelHeading';
+import HeroHeadline from './HeroHeadline';
 import { PrimaryButton, SecondaryButton } from './Buttons';
 
 export default function Hero() {
@@ -24,14 +24,7 @@ export default function Hero() {
 
         <div className="hero-copy-wrap">
           <div className="hero-copy">
-            <div className="cursor" aria-hidden="true">
-              <span className="dot" />
-              <svg width="17" height="17" viewBox="0 0 17 17" fill="none">
-                <path d="M1 1l14 5.5-5.8 2.2L6.8 15 1 1Z" fill="#1d71ea" />
-              </svg>
-            </div>
-
-            <PixelHeading lines={['Conversations handled by', 'AI and your team']} />
+            <HeroHeadline />
             <p className="sub">
               One chat widget for your website and mobile app. AI agents for support, payments and
               sales, with WhatsApp, Telegram and email in the same inbox.
