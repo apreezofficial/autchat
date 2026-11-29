@@ -1,5 +1,6 @@
 'use client';
 
+import { Markdown } from '@/lib/markdown';
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { apiBase, track } from '@/lib/api';
 import { Glyph } from '../showcase/ui';
@@ -441,7 +442,13 @@ export default function ChatWidget() {
       {activeConv.msgs.map((m) => (
         <div key={m.id} className={`cw-m ${m.from}`}>
           {m.from === 'ai' && <b>autchat assistant</b>}
-          <p>{m.text}</p>
+          {m.from === 'you' ? (
+            <p>{m.text}</p>
+          ) : (
+            <div className="md">
+              <Markdown text={m.text} />
+            </div>
+          )}
           <small>{m.time}</small>
         </div>
       ))}

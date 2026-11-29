@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import Chip from '@/components/dashboard/Chip';
 import { api, ApiError } from '@/lib/api';
 import { timeAgo } from '@/lib/format';
+import { Markdown } from '@/lib/markdown';
 import type { Conversation, ListResponse } from '@/lib/models';
 
 type Msg = {
@@ -245,10 +246,10 @@ export default function InboxPage() {
               )}
               <div className="ib-msgs" aria-live="polite" ref={box}>
                 {msgs.map((m) => (
-                  <p key={m.id} className={`ib-msg ${m.sender_type}`}>
+                  <div key={m.id} className={`ib-msg ${m.sender_type}`}>
                     <em>{WHO[m.sender_type]}</em>
-                    {m.text}
-                  </p>
+                    <Markdown text={m.text} />
+                  </div>
                 ))}
               </div>
               <form onSubmit={send}>

@@ -43,7 +43,8 @@
     'header{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;background:#141415;color:#fff;font-weight:700}' +
     'header button{border:0;background:none;color:#fff;cursor:pointer;display:grid;place-items:center;padding:4px}' +
     '.list{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:8px;background:#f6f5f4}' +
-    '.m{margin:0;max-width:84%;padding:9px 13px;border-radius:14px;font-size:14px;line-height:1.45;white-space:pre-wrap;word-break:break-word}' +
+    '.m{margin:0;max-width:84%;padding:9px 13px;border-radius:14px;font-size:14px;line-height:1.45;word-break:break-word}.me{white-space:pre-wrap}' +
+    '.m .p{margin:0 0 6px}.m>:last-child{margin-bottom:0}.m ul,.m ol{margin:4px 0 6px;padding-left:20px}.m li{margin:2px 0}.m code{background:rgba(0,0,0,.07);padding:1px 5px;border-radius:5px;font-size:.92em}.m pre{margin:6px 0;padding:8px 10px;background:#141415;color:#f3f1ef;border-radius:8px;overflow-x:auto;font-size:12px}.m pre code{background:none;padding:0;color:inherit}.m a{color:inherit;text-decoration:underline}' +
     '.me{align-self:flex-end;background:' + color + ';color:#fff}.bot{align-self:flex-start;background:#fff;border:1px solid #e5e2e0}' +
     '.team{align-self:flex-start;background:#eaf2ff;border:1px solid #c9dcfb}.sys{align-self:center;color:#6b6866;font-size:12.5px;text-align:center}' +
     'form{display:flex;gap:8px;padding:10px;border-top:1px solid #e5e2e0}' +
@@ -60,9 +61,67 @@
   var panel = root.querySelector('.panel'), list = root.querySelector('.list'), input = root.querySelector('input');
   var send = root.querySelector('form button'), fab = root.querySelector('.fab');
 
+  // Safe markdown: elements are built with createElement and textContent, never innerHTML.
+  var SAFE = /^(https?:\/\/|mailto:|\/(?!\/))/i;
+  var TOKEN = /(\*\*[^*\n]+\*\*|__[^_\n]+__|`[^`\n]+`|\*[^*\s][^*\n]*\*|\[[^\]\n]+\]\([^)\s]+\)|https?:\/\/[^\s<>()]+)/g;
+  function el(tag, text) { var e = document.createElement(tag); if (text != null) e.textContent = text; return e; }
+  function link(href, label) { var a = el('a', label); a.href = href; a.target = '_blank'; a.rel = 'noopener noreferrer'; return a; }
+  function inline(parent, text) {
+    var last = 0, m; TOKEN.lastIndex = 0;
+    while ((m = TOKEN.exec(text))) {
+      if (m.index > last) parent.appendChild(document.createTextNode(text.slice(last, m.index)));
+      var t = m[0];
+      if (t.indexOf('**') === 0 || t.indexOf('__') === 0) parent.appendChild(el('strong', t.slice(2, -2)));
+      else if (t.charAt(0) === '`') parent.appendChild(el('code', t.slice(1, -1)));
+      else if (t.charAt(0) === '*') parent.appendChild(el('em', t.slice(1, -1)));
+      else if (t.charAt(0) === '[') {
+        var mm = /^\[([^\]]+)\]\(([^)]+)\)$/.exec(t);
+        if (mm && SAFE.test(mm[2])) parent.appendChild(link(mm[2], mm[1])); else parent.appendChild(document.createTextNode(t));
+      } else {
+        var url = t.replace(/[.,;:!?]+$/, ''); parent.appendChild(link(url, url));
+        if (url.length < t.length) parent.appendChild(document.createTextNode(t.slice(url.length)));
+      }
+      last = m.index + t.length;
+    }
+    if (last < text.length) parent.appendChild(document.createTextNode(text.slice(last)));
+  }
+  function splitSteps(text) {
+    if (/\n\s*\d{1,2}[.)]\s/.test(text)) return text;
+    var hits = text.match(/(?:^|[\s:;])\d{1,2}[.)]\s+\S/g);
+    if (!hits || hits.length < 2) return text;
+    return text.replace(/([^\n])\s+(\d{1,2}[.)])\s+(?=\S)/g, '$1\n$2 ');
+  }
+  function render(parent, source) {
+    var lines = splitSteps(String(source).replace(/\r\n/g, '\n')).split('\n'), i = 0;
+    var ol = /^\s*(?:\*{2})?\d{1,3}[.)](?:\*{2})?\s+(.*)$/, ul = /^\s*[-*•]\s+(.*)$/;
+    while (i < lines.length) {
+      var line = lines[i];
+      if (!line.trim()) { i++; continue; }
+      if (line.trim().indexOf('```') === 0) {
+        var body = []; i++;
+        while (i < lines.length && lines[i].trim().indexOf('```') !== 0) body.push(lines[i++]);
+        i++; var pre = el('pre'); pre.appendChild(el('code', body.join('\n'))); parent.appendChild(pre); continue;
+      }
+      var h = /^#{1,6}\s+(.*)$/.exec(line);
+      if (h) { var hd = el('div'); hd.className = 'p'; var st = el('strong'); inline(st, h[1]); hd.appendChild(st); parent.appendChild(hd); i++; continue; }
+      if (ol.test(line) || ul.test(line)) {
+        var ordered = ol.test(line), re = ordered ? ol : ul, list = el(ordered ? 'ol' : 'ul');
+        while (i < lines.length && re.test(lines[i])) { var li = el('li'); inline(li, re.exec(lines[i])[1]); list.appendChild(li); i++; }
+        parent.appendChild(list); continue;
+      }
+      var p = el('div'); p.className = 'p'; var first = true;
+      while (i < lines.length && lines[i].trim() && !ol.test(lines[i]) && !ul.test(lines[i]) && !/^#{1,6}\s/.test(lines[i]) && lines[i].trim().indexOf('```') !== 0) {
+        if (!first) p.appendChild(document.createElement('br')); first = false; inline(p, lines[i]); i++;
+      }
+      parent.appendChild(p);
+    }
+  }
+
   function add(cls, text, id) {
     if (id) { if (state.seen[id]) return; state.seen[id] = 1; }
-    var p = document.createElement('p'); p.className = 'm ' + cls; p.textContent = text; list.appendChild(p);
+    var p = document.createElement('div'); p.className = 'm ' + cls;
+    if (cls === 'me') p.textContent = text; else render(p, text);
+    list.appendChild(p);
     list.scrollTop = list.scrollHeight;
   }
   add('bot', 'Hi! How can we help?');

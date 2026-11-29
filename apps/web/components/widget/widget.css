@@ -505,7 +505,8 @@
   flex-direction: column;
   gap: 2px;
 }
-.cw-m p {
+.cw-m p,
+.cw-m .md {
   margin: 0;
   padding: 8px 11px;
   border-radius: 13px;
@@ -528,12 +529,14 @@
   align-self: flex-end;
   align-items: flex-end;
 }
-.cw-m.you p {
+.cw-m.you p,
+.cw-m.you .md {
   background: var(--c-blue);
   color: #fff;
   border-bottom-right-radius: 4px;
 }
-.cw-m.ai p {
+.cw-m.ai p,
+.cw-m.ai .md {
   background: #f1f0ee;
   border-bottom-left-radius: 4px;
 }
@@ -542,7 +545,8 @@
   max-width: 94%;
   text-align: center;
 }
-.cw-m.system p {
+.cw-m.system p,
+.cw-m.system .md {
   background: var(--ok-soft);
   color: var(--ok);
   font-size: 11.5px;
