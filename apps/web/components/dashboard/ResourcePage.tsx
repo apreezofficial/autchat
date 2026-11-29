@@ -93,6 +93,7 @@ export default function ResourcePage<T extends { id: string }>({
     const parsed: Record<string, unknown> = {};
     (fields ?? []).forEach((f) => {
       const v = vals[f.key] ?? '';
+      if (f.type === 'select' && !v) return;
       parsed[f.key] = f.parse ? f.parse(v) : v;
     });
     try {

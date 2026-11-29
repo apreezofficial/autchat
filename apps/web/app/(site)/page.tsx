@@ -139,7 +139,7 @@ export default function Landing() {
                   tabs={[
                     {
                       label: 'Send a message',
-                      code: `curl -X POST https://api.autchat.com/v1/conversations/conv_123/messages \\\n  -H "Authorization: Bearer $AUTCHAT_SECRET_KEY" \\\n  -H "Content-Type: application/json" \\\n  -d '{ "text": "Your order ships today." }'`,
+                      code: `curl https://autchat.apcodesphere.xyz/v1/api/conversations \\n  -H "Authorization: Bearer $AUTCHAT_SECRET_KEY"`,
                     },
                     {
                       label: 'Verify a webhook',

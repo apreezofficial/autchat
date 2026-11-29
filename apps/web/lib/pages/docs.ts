@@ -12,7 +12,7 @@ export type Block =
 
 export type DocPage = { title: string; intro: string; layout: 'doc' | 'prose'; blocks: Block[] };
 
-const BASE = 'https://api.autchat.com/v1';
+const BASE = 'https://autchat.apcodesphere.xyz/v1/api';
 const draft = {
   t: 'callout',
   warn: true,
@@ -75,30 +75,21 @@ const baseDocs: Record<string, DocPage> = {
         t: 'p',
         text: 'In your dashboard open API keys. Your public key starts with `pk_` and is safe to put in a web page or mobile app.',
       },
-      { t: 'h2', text: '2. Add the widget' },
+      { t: 'h2', text: '2. Open a visitor conversation' },
       {
         t: 'code',
         tabs: [
           {
-            label: 'HTML',
-            code: '<script src="https://cdn.autchat.com/widget.js" data-key="pk_live_xxxxxxxx" async></script>',
-          },
-          {
-            label: 'React',
-            code: "import { useEffect } from 'react';\n\nexport function Chat() {\n  useEffect(() => { window.ChatWidget?.init({ publicKey: 'pk_live_xxxxxxxx' }); }, []);\n  return null;\n}",
-          },
-          {
-            label: 'Next.js',
-            code: 'import Script from \'next/script\';\n\n<Script src="https://cdn.autchat.com/widget.js" data-key="pk_live_xxxxxxxx" strategy="afterInteractive" />',
+            label: 'curl',
+            code: `curl -X POST ${BASE}/widget/conversations \\\n  -H "X-Public-Key: $AUTCHAT_WIDGET_KEY" \\\n  -H "Content-Type: application/json" \\\n  -d '{}'`,
           },
         ],
       },
-      { t: 'h2', text: '3. Identify signed-in users' },
       {
         t: 'p',
-        text: 'Sign the user id on your server with your secret key, then pass it to the widget. See Authentication.',
+        text: 'Send messages to `/widget/conversations/{id}/messages` with the same public key, the returned visitor token as a bearer credential, and a JSON body containing `text` and `client_msg_id`. Keep the visitor token private.',
       },
-      { t: 'h2', text: '4. Receive a webhook' },
+      { t: 'h2', text: '3. Receive a webhook' },
       {
         t: 'p',
         text: 'Add an endpoint under Webhooks in your dashboard and subscribe to `ticket.created`. Verify the signature before you trust a request.',
@@ -122,7 +113,7 @@ const baseDocs: Record<string, DocPage> = {
           'Authenticate with a bearer token or a secret key.',
           'Fields are `snake_case`. Dates are ISO 8601 in UTC.',
           'Lists are cursor-paginated: `{ "data": [], "next_cursor": null, "has_more": false }`.',
-          'Send an `Idempotency-Key` header on requests that create things.',
+          'Use `client_msg_id` in the body to retry a message safely.',
           'Errors look like `{ "error": { "code", "message", "request_id" } }`.',
         ],
       },
@@ -139,12 +130,11 @@ const baseDocs: Record<string, DocPage> = {
           ['PATCH', '/tickets/{id}', 'Change status, priority or assignee'],
           ['GET', '/contacts', 'Search contacts'],
           ['POST', '/contacts/{id}/merge', 'Merge duplicate contacts'],
-          ['GET', '/agents', 'List AI agents'],
-          ['POST', '/agents/{id}/publish', 'Publish an agent version'],
+          ['GET', '/agents', 'List live agents'],
+          ['POST', '/ai-assistants/{id}/publish', 'Publish AI assistant instructions'],
           ['POST', '/knowledge-bases/{id}/sources/url', 'Add a website to crawl'],
           ['GET', '/channels', 'List connected channels'],
           ['POST', '/webhooks', 'Create a webhook endpoint'],
-          ['POST', '/tools', 'Register a custom tool'],
           ['GET', '/analytics/overview', 'Response time, resolution and CSAT'],
         ],
       },
@@ -164,41 +154,14 @@ const baseDocs: Record<string, DocPage> = {
         head: ['Credential', 'Starts with', 'Use it for'],
         rows: [
           ['Public key', 'pk_', 'The web widget and mobile SDK. Safe in client code.'],
-          ['Secret key', 'sk_', 'Your server calling the API. Never expose it.'],
+          ['Secret key', 'sk_', 'Read conversations, tickets and contacts from your server.'],
           [
             'Widget session token',
-            '(short-lived)',
+            '(visitor token)',
             'Issued to a visitor’s browser from the public key.',
           ],
-          [
-            'User access token',
-            '(JWT, 15 minutes)',
-            'Dashboard and agent app, refreshed automatically.',
-          ],
+          ['User access token', '(session token)', 'Authenticated workspace operations.'],
         ],
-      },
-      { t: 'h2', text: 'Verify your signed-in users' },
-      {
-        t: 'p',
-        text: 'Sign the user id on your server with your secret key and pass the result to the widget. This stops anyone from pretending to be another user.',
-      },
-      {
-        t: 'code',
-        tabs: [
-          {
-            label: 'Node',
-            code: "import { createHmac } from 'node:crypto';\n\nexport const signature = (userId: string) =>\n  createHmac('sha256', process.env.AUTCHAT_SECRET_KEY!).update(userId).digest('hex');",
-          },
-          {
-            label: 'Python',
-            code: 'import hmac, hashlib, os\n\ndef signature(user_id: str) -> str:\n    key = os.environ["AUTCHAT_SECRET_KEY"].encode()\n    return hmac.new(key, user_id.encode(), hashlib.sha256).hexdigest()',
-          },
-          {
-            t: undefined as never,
-            label: 'PHP',
-            code: '<?php\nfunction signature(string $userId): string {\n    return hash_hmac("sha256", $userId, getenv("AUTCHAT_SECRET_KEY"));\n}',
-          },
-        ].map(({ label, code }) => ({ label, code })),
       },
       {
         t: 'callout',
@@ -267,68 +230,6 @@ const baseDocs: Record<string, DocPage> = {
           'Failures retry after 1 minute, 5 minutes, 30 minutes, 2 hours and 12 hours.',
           'Delivery is at least once, so deduplicate on `event_id`.',
           'See every attempt, and resend one, from the Webhooks page.',
-        ],
-      },
-    ],
-  },
-  'developers/custom-tools': {
-    title: 'Custom tools',
-    layout: 'doc',
-    intro: 'Give an AI agent safe access to your own systems, such as an order lookup.',
-    blocks: [
-      {
-        t: 'p',
-        text: 'A tool is an HTTPS endpoint plus a description and an input schema. When a customer asks something the tool can answer, the agent calls it with the right inputs and uses the result in its reply.',
-      },
-      {
-        t: 'code',
-        tabs: [
-          {
-            label: 'Register',
-            code: `POST ${BASE}/tools\n{\n  "name": "get_order_status",\n  "description": "Look up an order by id",\n  "url": "https://acme.com/api/orders/status",\n  "input_schema": {\n    "type": "object",\n    "properties": { "order_id": { "type": "string" } },\n    "required": ["order_id"]\n  },\n  "agent_ids": ["agt_payments"]\n}`,
-          },
-        ],
-      },
-      { t: 'h2', text: 'Safety' },
-      {
-        t: 'ul',
-        items: [
-          'A tool only runs for the agents you assign it to.',
-          'Inputs are validated against your schema before the call.',
-          'Calls are signed so your server can verify them, and time out after 10 seconds.',
-          'Every call, input, result and duration is logged.',
-        ],
-      },
-    ],
-  },
-  'developers/realtime': {
-    title: 'Realtime API',
-    layout: 'doc',
-    intro: 'Live conversation events over a WebSocket, with a server-sent events fallback.',
-    blocks: [
-      {
-        t: 'code',
-        tabs: [
-          { label: 'Connect', code: 'wss://rt.autchat.com/v1?token=<access or session token>' },
-        ],
-      },
-      {
-        t: 'table',
-        head: ['Direction', 'Events'],
-        rows: [
-          [
-            'Server to client',
-            'message.created, message.status, typing, presence, conversation.updated, handoff.requested, ticket.updated, unread.count',
-          ],
-          ['Client to server', 'message.send, typing.start, typing.stop, read, subscribe, ping'],
-        ],
-      },
-      {
-        t: 'ul',
-        items: [
-          'Messages are ordered per conversation by `seq`.',
-          'Send your last `seq` when reconnecting to resume without gaps.',
-          'Sends are idempotent on `client_msg_id`.',
         ],
       },
     ],

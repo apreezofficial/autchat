@@ -41,7 +41,7 @@ export async function addMessage(
   tenant: string,
   conversationId: string,
   body: Record<string, unknown>,
-  senderType: 'visitor' | 'human' | 'system',
+  senderType: 'visitor' | 'human' | 'system' | 'ai',
   senderId: string | null
 ) {
   const messageText = text(body.text);
@@ -76,6 +76,11 @@ export async function addMessage(
         .limit(1);
       if (existing) return { message: existing, duplicate: true };
     }
+    if (
+      senderType === 'ai' &&
+      (lockedConversation.data.mode !== 'ai' || lockedConversation.data.status !== 'open')
+    )
+      throw new ApiError('The conversation is no longer assigned to the assistant', 409);
     if (['closed', 'resolved'].includes(String(lockedConversation.data.status)))
       throw new ApiError('Conversation is closed', 409, 'CONVERSATION_CLOSED');
     if (

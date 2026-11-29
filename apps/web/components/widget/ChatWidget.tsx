@@ -1,9 +1,9 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
-import { track } from '@/lib/api';
+import { apiBase, track } from '@/lib/api';
 import { Glyph } from '../showcase/ui';
-import { HELP, ICONS, IDEAS, REACTIONS, UPDATES, reply, type Idea, type Update } from './data';
+import { HELP, ICONS, IDEAS, REACTIONS, UPDATES, type Idea, type Update } from './data';
 import './widget.css';
 
 type Tab = 'home' | 'messages' | 'help' | 'feedback' | 'updates';
@@ -124,39 +124,66 @@ export default function ChatWidget() {
     if (!open) setUnread(0);
   };
 
-  function scheduleReply(convId: string, text: string) {
+  const remoteChats = useRef(new Map<string, Promise<{ id: string; visitor_token: string }>>());
+  const sending = useRef(new Set<string>());
+
+  async function scheduleReply(convId: string, text: string) {
+    if (sending.current.has(convId)) return;
+    sending.current.add(convId);
     setTyping(convId);
-    const wait = 900 + Math.min(1600, text.length * 15);
-    timers.current.push(
-      setTimeout(() => {
-        const r = reply(text);
-        setTyping(null);
-        setConvs((all) =>
-          all.map((c) =>
-            c.id === convId
-              ? {
-                  ...c,
-                  updated: Date.now(),
-                  msgs: [
-                    ...c.msgs,
-                    { id: uid++, from: 'ai', text: r, time: now() },
-                    ...(/teammate/.test(r)
-                      ? [
-                          {
-                            id: uid++,
-                            from: 'system' as const,
-                            text: 'A teammate will join shortly.',
-                            time: now(),
-                          },
-                        ]
-                      : []),
-                  ],
-                }
-              : c
-          )
-        );
-      }, wait)
-    );
+    const key = process.env.NEXT_PUBLIC_AUTCHAT_WIDGET_KEY;
+    const append = (message: string, from: Msg['from']) =>
+      setConvs((all) =>
+        all.map((c) =>
+          c.id === convId
+            ? {
+                ...c,
+                updated: Date.now(),
+                msgs: [...c.msgs, { id: uid++, from, text: message, time: now() }],
+              }
+            : c
+        )
+      );
+    async function post<T>(path: string, body: object, token?: string): Promise<T> {
+      const response = await fetch(`${apiBase}${path}`, {
+        method: 'POST',
+        credentials: 'omit',
+        signal: AbortSignal.timeout(15_000),
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Public-Key': key ?? '',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify(body),
+      });
+      if (!response.ok) throw new Error('Chat request failed');
+      return response.json() as Promise<T>;
+    }
+    try {
+      if (!key) {
+        append('Chat is unavailable right now.', 'system');
+        return;
+      }
+      let chat = remoteChats.current.get(convId);
+      if (!chat) {
+        chat = post<{ id: string; visitor_token: string }>('/widget/conversations', {});
+        remoteChats.current.set(convId, chat);
+        void chat.catch(() => remoteChats.current.delete(convId));
+      }
+      const session = await chat;
+      const result = await post<{ assistant_reply: { text: string } | null }>(
+        `/widget/conversations/${session.id}/messages`,
+        { text, client_msg_id: crypto.randomUUID() },
+        session.visitor_token
+      );
+      if (result.assistant_reply) append(result.assistant_reply.text, 'ai');
+      else append('Message received. An assistant reply is unavailable right now.', 'system');
+    } catch {
+      append('Could not confirm your message was sent. Please try again.', 'system');
+    } finally {
+      sending.current.delete(convId);
+      setTyping((current) => (current === convId ? null : current));
+    }
   }
 
   function startConv(text: string) {
@@ -178,9 +205,7 @@ export default function ChatWidget() {
     setLoaded(true);
     setTab('messages');
     setDetail({ kind: 'conv', id });
-    track('POST', '/widget/conversations', {});
     if (text) {
-      track('POST', `/widget/conversations/${id}/messages`, { client_msg_id: id, text });
       scheduleReply(id, text);
     }
   }
@@ -188,7 +213,7 @@ export default function ChatWidget() {
   function send(e: FormEvent) {
     e.preventDefault();
     const t = draft.trim();
-    if (!t || !activeConv) return;
+    if (!t || !activeConv || sending.current.has(activeConv.id)) return;
     setDraft('');
     setConvs((all) =>
       all.map((c) =>
@@ -202,10 +227,6 @@ export default function ChatWidget() {
           : c
       )
     );
-    track('POST', `/widget/conversations/${activeConv.id}/messages`, {
-      client_msg_id: `m${uid}`,
-      text: t,
-    });
     scheduleReply(activeConv.id, t);
   }
 

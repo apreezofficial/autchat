@@ -2,8 +2,8 @@
 // All requests go to the real API; errors are surfaced to the caller.
 import { getSession, setSession } from './session';
 
-const BASE = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000';
-const V1 = '/v1';
+const BASE = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, '');
+export const apiBase = BASE ? (/\/v1(?:\/api)?$/.test(BASE) ? BASE : BASE + '/v1') : '/v1/api';
 
 export class ApiError extends Error {
   constructor(
@@ -24,7 +24,7 @@ export async function http<T>(method: Method, path: string, body?: unknown): Pro
 
   let res: Response;
   try {
-    res = await fetch(`${BASE}${V1}${path}`, {
+    res = await fetch(`${apiBase}${path}`, {
       method,
       credentials: 'include', // session cookie lives in an HttpOnly cookie
       headers: {
