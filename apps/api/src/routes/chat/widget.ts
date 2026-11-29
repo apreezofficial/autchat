@@ -4,6 +4,7 @@ import { and, eq } from 'drizzle-orm';
 import { db } from '../../db/index.js';
 import { chatRecords, tenants } from '../../db/schema.js';
 import { ApiError } from '../../utils/apiError.js';
+import { replyWithGroq } from '../../services/groq.js';
 import { addMessage } from './messages.js';
 import {
   bodySchema,
@@ -116,7 +117,28 @@ export const chatWidgetRoutes: FastifyPluginAsync = async (app) => {
       );
       verifyVisitor(request, conversation.data.visitor_token_hash);
       reply.code(201);
-      return addMessage(tenant, conversation.id, object(request.body), 'visitor', null);
+      const message = await addMessage(
+        tenant,
+        conversation.id,
+        object(request.body),
+        'visitor',
+        null
+      );
+      try {
+        return {
+          ...message,
+          assistant_reply: await replyWithGroq(tenant, conversation, message.id),
+        };
+      } catch (error) {
+        request.log.warn(
+          {
+            conversationId: conversation.id,
+            errorName: error instanceof Error ? error.name : 'Error',
+          },
+          'Assistant reply unavailable'
+        );
+        return { ...message, assistant_reply: null };
+      }
     }
   );
   app.post(

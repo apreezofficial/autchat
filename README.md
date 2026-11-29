@@ -25,7 +25,6 @@ cp apps/api/.env.example apps/api/.env
 # In apps/api/.env use your local DATABASE_URL and set BETTER_AUTH_SECRET
 # to the output of the following command:
 openssl rand -hex 32
-printf 'NEXT_PUBLIC_API_URL=http://localhost:4000\n' > apps/web/.env.local
 pnpm --filter @autchat/api db:migrate
 ```
 

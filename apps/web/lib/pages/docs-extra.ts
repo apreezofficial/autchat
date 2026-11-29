@@ -1,6 +1,6 @@
 import type { DocPage } from './docs';
 
-const BASE = 'https://api.autchat.com/v1';
+const BASE = 'https://autchat.apcodesphere.xyz/v1/api';
 
 /** Fuller versions of the thinner pages. These override entries of the same key in docs.ts. */
 export const extraDocs: Record<string, DocPage> = {
@@ -85,7 +85,7 @@ export const extraDocs: Record<string, DocPage> = {
           ['IDs', 'Prefixed strings such as `conv_`, `msg_`, `tkt_`'],
           ['Timestamps', 'ISO 8601 in UTC'],
           ['Errors', 'One envelope: `{ error: { code, message, request_id } }`'],
-          ['Versioning', 'In the path: `/v1`'],
+          ['Production API prefix', '`/v1/api`'],
         ],
       },
     ],
@@ -94,26 +94,27 @@ export const extraDocs: Record<string, DocPage> = {
     title: 'Realtime',
     layout: 'doc',
     intro:
-      'Open one WebSocket and receive conversation events the moment they happen. Use it to build a custom inbox or a live wallboard.',
+      'Receive workspace conversation events with Socket.IO and an authenticated session cookie.',
     blocks: [
-      { t: 'h2', text: 'Connect' },
+      { t: 'h2', text: 'Connect locally' },
       {
         t: 'code',
         tabs: [
           {
-            label: 'Node',
-            code: `import WebSocket from 'ws';\n\nconst ws = new WebSocket('wss://api.autchat.com/v1/realtime', {\n  headers: { Authorization: 'Bearer ' + process.env.AUTCHAT_SECRET_KEY },\n});\n\nws.on('message', (raw) => {\n  const event = JSON.parse(raw.toString());\n  console.log(event.type, event.data);\n});`,
-          },
-          {
-            label: 'Browser',
-            code: `// Use a short-lived token from your server, never a secret key.\nconst ws = new WebSocket('wss://api.autchat.com/v1/realtime?token=' + token);\nws.onmessage = (e) => console.log(JSON.parse(e.data));`,
+            label: 'JavaScript',
+            code: `import { io } from 'socket.io-client';
+
+const socket = io('http://localhost:4000', {
+  path: '/v1/realtime',
+  withCredentials: true,
+});
+socket.on('event', (event) => console.log(event.type, event.data));`,
           },
         ],
       },
       {
-        t: 'callout',
-        warn: true,
-        text: 'Never put a secret key in browser code. Ask your server for a short-lived token instead.',
+        t: 'p',
+        text: 'Production deployments must forward Socket.IO polling and WebSocket upgrades from /v1/api/realtime to the backend /v1/realtime path. Developer API keys do not authenticate this connection.',
       },
       { t: 'h2', text: 'Events' },
       {
@@ -122,17 +123,14 @@ export const extraDocs: Record<string, DocPage> = {
         rows: [
           ['message.created', 'A visitor, agent or AI sends a message'],
           ['conversation.updated', 'Status, assignee or labels change'],
-          ['typing', 'Someone starts or stops typing'],
-          ['presence', 'A teammate goes online or offline'],
         ],
       },
       { t: 'h2', text: 'Staying connected' },
       {
         t: 'ul',
         items: [
-          'We send a `ping` every 25 seconds. Reply with `pong` or the connection closes.',
-          'On disconnect, reconnect with exponential backoff and pass `?since=<last_event_id>` to replay what you missed.',
-          'Events are at-least-once. Use `event_id` to ignore duplicates.',
+          'After reconnecting, emit `events:catchup` with `{ after_id: lastEventId }`.',
+          'Deduplicate using the event object’s `id`.',
         ],
       },
     ],
@@ -140,42 +138,15 @@ export const extraDocs: Record<string, DocPage> = {
   'developers/sdks': {
     title: 'SDKs',
     layout: 'doc',
-    intro:
-      'Drop-in libraries for every place your customers chat. Each one handles sessions, retries and offline queueing for you.',
+    intro: 'Connect web and mobile clients through the widget REST endpoints.',
     blocks: [
       {
-        t: 'table',
-        head: ['Platform', 'Package', 'Offline mode'],
-        rows: [
-          ['Web (script tag)', '`widget.js`', 'Queues messages in the browser'],
-          ['React', '`@autchat/react`', 'Queues messages in the browser'],
-          ['React Native', '`@autchat/react-native`', 'Stored on device and sent on reconnect'],
-          ['iOS (Swift)', '`Autchat`', 'Stored on device and sent on reconnect'],
-          ['Android (Kotlin)', '`com.autchat:sdk`', 'Stored on device and sent on reconnect'],
-        ],
+        t: 'p',
+        text: 'Use the [widget quickstart](/developers/quickstarts) to open a conversation and send a message with a public widget key and a visitor token.',
       },
-      { t: 'h2', text: 'Install the web widget' },
-      {
-        t: 'code',
-        tabs: [
-          {
-            label: 'HTML',
-            code: `<script src="https://cdn.autchat.com/widget.js" data-key="pk_live_…" async></script>`,
-          },
-          {
-            label: 'React',
-            code: `import { useEffect } from 'react';\n\nexport function Chat() {\n  useEffect(() => { window.ChatWidget?.init({ publicKey: 'pk_live_…' }); }, []);\n  return null;\n}`,
-          },
-        ],
-      },
-      { t: 'h2', text: 'Identify a signed-in user' },
       {
         t: 'p',
-        text: 'Send your own user id and a signed token from your server so conversations follow the person across devices. See [Authentication](/developers/authentication).',
-      },
-      {
-        t: 'callout',
-        text: 'The SDK packages are being published as the backend lands. The widget script above is the supported install today.',
+        text: 'Hosted widget scripts and packaged mobile SDKs require a separate release.',
       },
     ],
   },
@@ -291,44 +262,11 @@ export const extraDocs: Record<string, DocPage> = {
   'developers/custom-tools': {
     title: 'Custom tools',
     layout: 'doc',
-    intro:
-      'Give an AI agent the ability to do things in your systems, like look up an order or start a refund.',
+    intro: 'AI assistants currently reply using workspace instructions and recent text messages.',
     blocks: [
-      { t: 'h2', text: 'How it works' },
       {
-        t: 'ol',
-        items: [
-          'You register a tool with a name, a description and a JSON schema for its inputs.',
-          'When a customer asks something the tool can answer, the agent calls your endpoint.',
-          'Your endpoint returns JSON. The agent turns it into a plain reply.',
-          'Sensitive tools can require a person to approve before they run.',
-        ],
-      },
-      { t: 'h2', text: 'Register a tool' },
-      {
-        t: 'code',
-        tabs: [
-          {
-            label: 'curl',
-            code: `curl -X POST ${BASE}/tools \\\n  -H "Authorization: Bearer $AUTCHAT_SECRET_KEY" \\\n  -H "Content-Type: application/json" \\\n  -d '{\n    "name": "order_status",\n    "description": "Look up an order by its number.",\n    "url": "https://shop.example.com/autchat/order",\n    "input_schema": { "type": "object", "required": ["order_number"],\n      "properties": { "order_number": { "type": "string" } } }\n  }'`,
-          },
-        ],
-      },
-      { t: 'h2', text: 'Your endpoint' },
-      {
-        t: 'code',
-        tabs: [
-          {
-            label: 'Node',
-            code: `app.post('/autchat/order', verifySignature, async (req, res) => {\n  const order = await db.orders.find(req.body.order_number);\n  res.json({ status: order.status, eta: order.eta });\n});`,
-          },
-        ],
-        caption: 'Requests are signed the same way as webhooks. Respond within 10 seconds.',
-      },
-      {
-        t: 'callout',
-        warn: true,
-        text: 'Only expose what the customer is allowed to see. Check the signed user id before returning personal data.',
+        t: 'p',
+        text: 'External tool calls are unavailable. In the dashboard, open AI assistant to configure and publish instructions for customer chats.',
       },
     ],
   },

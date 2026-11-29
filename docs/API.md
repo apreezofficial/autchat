@@ -1,6 +1,6 @@
 # Autchat API
 
-Base URL for local development: `http://localhost:4000`. Unless marked public, routes need a Better Auth session cookie or session bearer token and use the authenticated workspace. Owner and admin operations also require active membership. Workspace API keys are read-only and authorize GET requests under conversations, tickets, and contacts in the key's workspace. Both key prefixes use the environment in which they were issued.
+The public REST base is `https://autchat.apcodesphere.xyz/v1/api`. The examples below use Fastify paths. Replace the leading `/v1` with `/v1/api` on the public frontend. For direct local API access, use `http://localhost:4000` with the paths as written. Unless marked public, routes need a Better Auth session cookie or session bearer token and use the authenticated workspace. Owner and admin operations also require active membership. Workspace API keys are read-only and authorize GET requests under conversations, tickets, and contacts in the key's workspace. Both key prefixes use the environment in which they were issued.
 
 Errors use `{"error":{"code":"NOT_FOUND","message":"...","request_id":"req-1"}}`. Common responses are 401 for missing or revoked credentials, 403 for insufficient permission, 404 for a missing resource, 409 for conflicts, 422 for invalid input, 429 for rate limits, and 503 for unavailable integrations. List responses use `{"data":[],"next_cursor":null,"has_more":false}`.
 
@@ -29,14 +29,14 @@ Errors use `{"error":{"code":"NOT_FOUND","message":"...","request_id":"req-1"}}`
 
 ## Chat and dashboard
 
-The collection routes share GET list, GET `/:id`, POST, PATCH `/:id`, and DELETE `/:id` under `/v1`. Lists accept `q`, `cursor`, and `limit`. Viewers cannot mutate resources and channel edits require an administrator. A create or update returns the saved record with `id` and timestamps.
+The collection routes share GET list, GET `/:id`, POST, PATCH `/:id`, and DELETE `/:id` under `/v1`. Lists accept `q`, `cursor`, and `limit`. Viewers cannot mutate resources and channel and AI assistant edits require an administrator. A create or update returns the saved record with `id` and timestamps.
 
 | Collection        | Example POST body                                    | Other accepted input                                                                                           |
 | ----------------- | ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
 | `conversations`   | `{"contact_name":"Ada","channel":"web"}`             | Existing contact ID and initial message; PATCH status, mode, assignee, assistant, priority, tags, unread count |
 | `tickets`         | `{"subject":"Billing question","priority":"normal"}` | Contact or conversation ID and description; PATCH subject, status, priority, category, assignee, tags          |
 | `contacts`        | `{"name":"Ada","email":"ada@example.test"}`          | Phone, external ID, attributes, tags                                                                           |
-| `ai-assistants`   | `{"name":"Billing","type":"payment"}`                | Tone, response delay, languages, model, knowledge sources, tools, status                                       |
+| `ai-assistants`   | `{"name":"Billing","type":"payment"}`                | Admin writes. Set `instructions` for Groq replies, then publish.                                               |
 | `knowledge-bases` | `{"name":"Help center"}`                             | Offline-safe flag                                                                                              |
 | `channels`        | `{"name":"Telegram","type":"telegram"}`              | Default assistant; a saved channel alone does not provision credentials at the provider                        |
 
