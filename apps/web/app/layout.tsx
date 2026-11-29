@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import type { Metadata, Viewport } from 'next';
 import { Archivo } from 'next/font/google';
 import PwaRegister from '@/components/pwa/PwaRegister';
+import Toaster from '@/components/ui/Toaster';
 import './globals.css';
 
 const archivo = Archivo({ subsets: ['latin'], variable: '--font-archivo', display: 'swap' });
@@ -27,6 +28,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body>
         {children}
         <PwaRegister />
+        <Toaster />
       </body>
     </html>
   );

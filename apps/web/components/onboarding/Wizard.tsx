@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import { api, ApiError } from '@/lib/api';
+import { toast } from '@/lib/toast';
 import { localPreview } from '@/lib/local-preview';
 import { setSession, useSession } from '@/lib/session';
 import { Glyph, ChannelIcon, type ChannelId } from '../showcase/ui';
@@ -98,7 +99,7 @@ const STEPS = [
     id: 'goals',
     label: 'Goals',
     title: 'What should autchat handle?',
-    sub: 'Pick one or more. We’ll create a starter AI agent for each.',
+    sub: 'Pick one or more. We’ll create a starter AI assistant for each.',
     optional: false,
   },
   {
@@ -189,7 +190,10 @@ export default function Wizard() {
   const [step, setStep] = useState(0);
   const [d, setD] = useState<Data>(INITIAL);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
+  const setError = (message: string) => {
+    if (message) toast.error(message);
+  };
+  const error = '';
   const [tab, setTab] = useState('HTML');
   const [key, setKey] = useState('pk_live_…');
   const [copied, setCopied] = useState(false);
@@ -302,7 +306,7 @@ export default function Wizard() {
       for (const id of d.goals) {
         const g = GOALS.find((x) => x.id === id);
         if (g)
-          await api.post('/agents', {
+          await api.post('/ai-assistants', {
             name: g.agent,
             type: id,
             tone: id === 'payment' ? 'empathetic' : 'friendly',
@@ -708,7 +712,7 @@ export default function Wizard() {
             <li>Workspace created</li>
             {agents.length > 0 && (
               <li>
-                {agents.length} starter AI agent{agents.length > 1 ? 's' : ''} ready
+                {agents.length} starter AI assistant{agents.length > 1 ? 's' : ''} ready
               </li>
             )}
             <li>Widget styled and snippet ready</li>

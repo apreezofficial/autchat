@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { api, ApiError, type OAuthProvider } from '@/lib/api';
+import { toast } from '@/lib/toast';
 import type { Method } from '@/lib/lastUsed';
 
 const GOOGLE =
@@ -15,7 +16,10 @@ const PROVIDERS: { id: OAuthProvider; label: string; path: string }[] = [
 ];
 
 export default function OAuthButtons({ lastUsed }: { lastUsed: Method | null }) {
-  const [error, setError] = useState('');
+  const setError = (message: string) => {
+    if (message) toast.error(message);
+  };
+  const error = '';
   const [busy, setBusy] = useState<OAuthProvider | null>(null);
 
   async function start(p: OAuthProvider) {

@@ -7,6 +7,7 @@ import { api, ApiError, type AuthResult } from '@/lib/api';
 import { getLastUsed, setLastUsed, type Method } from '@/lib/lastUsed';
 import { homeRoute } from '@/lib/session';
 import OAuthButtons from './OAuthButtons';
+import { toast } from '@/lib/toast';
 import AuthShell from './auth/AuthShell';
 
 type Step = 'email' | 'code' | 'mfa';
@@ -24,7 +25,11 @@ export default function AuthFlow({ mode }: { mode: 'login' | 'register' }) {
   const [challenge, setChallenge] = useState<string | null>(null);
   const [mfaMethod, setMfaMethod] = useState<'totp' | 'backup_code'>('totp');
   const [resendIn, setResendIn] = useState(0);
-  const [error, setError] = useState('');
+  // Errors are shown as toasts, so there is no inline error state.
+  const setError = (message: string) => {
+    if (message) toast.error(message);
+  };
+  const error = '';
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -61,7 +66,13 @@ export default function AuthFlow({ mode }: { mode: 'login' | 'register' }) {
   async function sendCode(e?: FormEvent) {
     e?.preventDefault();
     setError('');
-    if (mode === 'register' && !accept) return setError('Please accept the terms to continue.');
+    if (mode === 'register' && form.name.trim().length < 2)
+      return setError('Enter your full name.');
+    if (mode === 'register' && form.tenant_name.trim().length < 2)
+      return setError('Enter your company name.');
+    if (!/^\S+@\S+\.\S+$/.test(form.email.trim())) return setError('Enter a valid email address.');
+    if (mode === 'register' && !accept)
+      return setError('Please accept the Terms and Privacy Policy to create your account.');
     if (mode === 'register') sessionStorage.setItem('autchat_company', form.tenant_name);
     setLoading(true);
     try {
@@ -233,7 +244,7 @@ export default function AuthFlow({ mode }: { mode: 'login' | 'register' }) {
       </p>
       <OAuthButtons lastUsed={lastUsed} />
       <div className="auth-or">or use email</div>
-      <form onSubmit={sendCode}>
+      <form onSubmit={sendCode} noValidate>
         {mode === 'register' && (
           <>
             <label className="auth-field">
@@ -272,7 +283,16 @@ export default function AuthFlow({ mode }: { mode: 'login' | 'register' }) {
         {mode === 'register' && (
           <label className="auth-check">
             <input type="checkbox" checked={accept} onChange={(e) => setAccept(e.target.checked)} />
-            <span>I agree to the Terms and Privacy Policy</span>
+            <span>
+              I agree to the{' '}
+              <Link href="/company/terms" target="_blank" rel="noopener noreferrer">
+                Terms
+              </Link>{' '}
+              and{' '}
+              <Link href="/company/privacy" target="_blank" rel="noopener noreferrer">
+                Privacy Policy
+              </Link>
+            </span>
           </label>
         )}
         <div className="auth-actions">

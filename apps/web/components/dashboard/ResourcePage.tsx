@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { api, ApiError } from '@/lib/api';
+import { toast } from '@/lib/toast';
 import type { ListResponse } from '@/lib/models';
 import { Glyph } from '../showcase/ui';
 import { ICONS } from '../widget/data';
@@ -39,6 +40,7 @@ const EMPTY_ART: Record<string, string> = {
   '/tickets': 'tickets',
   '/contacts': 'contacts',
   '/agents': 'agents',
+  '/ai-assistants': 'agents',
   '/api-keys': 'api-keys',
   '/webhooks': 'webhooks',
   '/knowledge-bases': 'knowledge',
@@ -58,7 +60,10 @@ export default function ResourcePage<T extends { id: string }>({
   empty,
 }: Props<T>) {
   const [rows, setRows] = useState<T[] | null>(null);
-  const [error, setError] = useState('');
+  const setError = (message: string) => {
+    if (message) toast.error(message);
+  };
+  const error = '';
   const [q, setQ] = useState('');
   const [open, setOpen] = useState(false);
   const [vals, setVals] = useState<Record<string, string>>({});
@@ -92,6 +97,7 @@ export default function ResourcePage<T extends { id: string }>({
     const parsed: Record<string, unknown> = {};
     (fields ?? []).forEach((f) => {
       const v = vals[f.key] ?? '';
+      if (f.type === 'select' && !v) return;
       parsed[f.key] = f.parse ? f.parse(v) : v;
     });
     try {
