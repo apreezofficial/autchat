@@ -102,7 +102,9 @@ export const authRoutes: FastifyPluginAsync = async (app: FastifyInstance) => {
         .send({ error: { code: 'invalid_email', message: 'A valid email is required' } });
     }
 
-    if (body.purpose === 'register') {
+    // Asking for a code with an email that has no account creates the account, with defaults for the
+    // name and workspace. This also means the login form never reveals which emails are registered.
+    if (body.purpose === 'register' || !(await userExists(email))) {
       await db.delete(verifications).where(eq(verifications.identifier, `signup:${email}`));
       if (!(await userExists(email))) {
         await createPendingUser({

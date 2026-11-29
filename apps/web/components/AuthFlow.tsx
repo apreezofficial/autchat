@@ -238,7 +238,7 @@ export default function AuthFlow({ mode }: { mode: 'login' | 'register' }) {
       <h1>{mode === 'login' ? 'Welcome back.' : 'Create your account.'}</h1>
       <p className="auth-sub">
         {mode === 'login'
-          ? 'Log in with a one-time code. No password to remember.'
+          ? 'Enter your email and we send a one-time code. New here? We create your account for you.'
           : 'No password needed. We email you a code to get started.'}
       </p>
       <form onSubmit={sendCode} noValidate>
@@ -302,7 +302,15 @@ export default function AuthFlow({ mode }: { mode: 'login' | 'register' }) {
       <Err />
       {mode === 'login' ? (
         <p className="auth-foot">
-          Need an account? <Link href="/register">Create an account</Link>
+          No account yet? Just continue and we will make one. By continuing you agree to the{' '}
+          <Link href="/company/terms" target="_blank" rel="noopener noreferrer">
+            Terms
+          </Link>{' '}
+          and{' '}
+          <Link href="/company/privacy" target="_blank" rel="noopener noreferrer">
+            Privacy Policy
+          </Link>
+          . Want to set your name and company first? <Link href="/register">Create an account</Link>
         </p>
       ) : (
         <p className="auth-foot">
