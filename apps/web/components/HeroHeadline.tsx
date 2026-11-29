@@ -13,7 +13,7 @@ export default function HeroHeadline() {
   return (
     <>
       <div
-        className={`cursor ${styles.cursor}`}
+        className={`cursor ${styles.cursor}${phase === 'reveal' ? ` ${styles.done}` : ''}`}
         aria-hidden="true"
         onAnimationEnd={(event) => {
           if (event.target === event.currentTarget && event.animationName === 'cursor-wander') {

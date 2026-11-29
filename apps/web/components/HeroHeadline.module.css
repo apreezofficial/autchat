@@ -148,3 +148,16 @@
     transform: translateY(0);
   }
 }
+
+/* Once the whole sequence has played, the cursor and its dot go away for good. */
+.done:global(.cursor) {
+  animation: none;
+  opacity: 0;
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cursor:global(.cursor) {
+    display: none;
+  }
+}
