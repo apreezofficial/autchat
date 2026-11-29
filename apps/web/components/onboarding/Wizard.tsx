@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import { api, ApiError } from '@/lib/api';
+import { useSiteUrl } from '@/lib/site';
 import { localPreview } from '@/lib/local-preview';
 import { setSession, useSession } from '@/lib/session';
 import { Glyph, ChannelIcon, type ChannelId } from '../showcase/ui';
@@ -131,12 +132,11 @@ const STEPS = [
   },
 ] as const;
 
-const CDN = process.env.NEXT_PUBLIC_WIDGET_CDN ?? 'https://cdn.autchat.com/widget.js';
-const snippets = (key: string): Record<string, string> => ({
-  HTML: `<script src="${CDN}" data-key="${key}" async></script>`,
-  React: `import { useEffect } from 'react';\n\nexport function Chat() {\n  useEffect(() => {\n    window.ChatWidget?.init({ publicKey: '${key}' });\n  }, []);\n  return null;\n}`,
-  'Next.js': `import Script from 'next/script';\n\n<Script src="${CDN}" data-key="${key}" strategy="afterInteractive" />`,
-  'React Native': `import { Chat } from '@autchat/react-native';\n\nChat.init({ publicKey: '${key}' });`,
+const snippets = (key: string, site: string): Record<string, string> => ({
+  HTML: `<script src="${site}/widget.js" data-key="${key}" async></script>`,
+  React: `import { useEffect } from 'react';\n\nexport function Chat() {\n  useEffect(() => {\n    const s = document.createElement('script');\n    s.src = '${site}/widget.js';\n    s.dataset.key = '${key}';\n    s.async = true;\n    document.body.appendChild(s);\n    return () => s.remove();\n  }, []);\n  return null;\n}`,
+  'Next.js': `import Script from 'next/script';\n\n<Script src="${site}/widget.js" data-key="${key}" strategy="afterInteractive" />`,
+  'React Native': `// The native SDK is coming soon. Until then use the REST API:\n// POST ${site}/v1/api/widget/conversations\n// headers: { 'x-public-key': '${key}' }`,
 });
 
 function Mark({ size = 24 }: { size?: number }) {
@@ -196,6 +196,7 @@ export default function Wizard() {
   const [check, setCheck] = useState<'idle' | 'checking' | 'live' | 'waiting'>('idle');
   const [sent, setSent] = useState(false);
   const [hydrated, setHydrated] = useState(false);
+  const site = useSiteUrl();
   const [invites, setInvites] = useState([{ email: '', admin: false }]);
   const [done, setDone] = useState(false);
 
@@ -357,7 +358,7 @@ export default function Wizard() {
       await api.post('/invitations', {
         email: d.devEmail.trim(),
         role: 'admin',
-        message: `Please add this snippet to our site:\n${snippets(key).HTML}`,
+        message: `Please add this snippet to our site:\n${snippets(key, site).HTML}`,
       });
       setSent(true);
     } catch (e) {
@@ -375,7 +376,7 @@ export default function Wizard() {
     }
   }
 
-  const code = useMemo(() => snippets(key)[tab], [key, tab]);
+  const code = useMemo(() => snippets(key, site)[tab], [key, site, tab]);
   async function copy() {
     try {
       await navigator.clipboard.writeText(code);
@@ -631,7 +632,7 @@ export default function Wizard() {
     body = (
       <>
         <div className="ob-tabs" role="tablist">
-          {Object.keys(snippets(key)).map((t) => (
+          {Object.keys(snippets(key, site)).map((t) => (
             <button
               key={t}
               type="button"

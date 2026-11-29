@@ -114,9 +114,9 @@ export default function AssistantPage() {
           {
             key: 'response_delay',
             label: 'Response time',
-            render: (r) => r.response_delay.replace('_', ' '),
+            render: (r) => (r.response_delay ?? 'instant').replace('_', ' '),
           },
-          { key: 'version', label: 'Version', render: (r) => `v${r.version}` },
+          { key: 'version', label: 'Version', render: (r) => `v${r.version ?? 1}` },
           { key: 'updated_at', label: 'Updated', render: (r) => timeAgo(r.updated_at) },
         ]}
       />

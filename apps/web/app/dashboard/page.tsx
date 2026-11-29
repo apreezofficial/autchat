@@ -72,7 +72,7 @@ export default function Overview() {
               ))}
             </ol>
             <div className="art">
-              <Link href="/docs/quickstart">
+              <Link href="/developers/quickstarts">
                 <b>Quickstart</b>Put the widget on your site in minutes
               </Link>
               <Link href="/dashboard/ai-assistant">

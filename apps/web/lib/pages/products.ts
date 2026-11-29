@@ -511,7 +511,7 @@ export const products: Record<string, ProductContent> = {
     visual: {
       kind: 'code',
       title: 'Install',
-      code: '<script\n  src="https://cdn.autchat.com/widget.js"\n  data-key="pk_live_xxxxxxxx"\n  async></script>',
+      code: '<script\n  src="https://autchat.apcodesphere.xyz/widget.js"\n  data-key="pk_live_xxxxxxxx"\n  async></script>',
     },
     features: [
       [

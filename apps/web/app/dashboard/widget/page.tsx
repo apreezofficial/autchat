@@ -3,8 +3,8 @@
 import { useEffect, useState } from 'react';
 import { Box, Copy, PageHead, Toggle } from '@/components/dashboard/ui';
 import { api, ApiError } from '@/lib/api';
+import { useSiteUrl } from '@/lib/site';
 
-const CDN = process.env.NEXT_PUBLIC_WIDGET_CDN ?? 'https://cdn.autchat.com/widget.js';
 type S = { color: string; greeting: string; position: string };
 const FLAGS = [
   [
@@ -96,8 +96,9 @@ export default function Widget() {
     };
   }, [attempt]);
 
-  const code = `<script src="${CDN}" data-key="${key}" async></script>`;
-  const link = `https://chat.autchat.com/${key}`;
+  const site = useSiteUrl();
+  const code = `<script src="${site}/widget.js" data-key="${key}" async></script>`;
+  const link = `${site}/chat/${key}`;
   async function save(part: string, body: unknown) {
     setError('');
     try {
