@@ -19,7 +19,6 @@ export default function AuthFlow({ mode }: { mode: 'login' | 'register' }) {
   const [step, setStep] = useState<Step>('email');
   const [lastUsed, setLast] = useState<Method | null>(null);
   const [form, setForm] = useState({ email: '', name: '', tenant_name: '' });
-  const [accept, setAccept] = useState(false);
   const [code, setCode] = useState('');
   const [challenge, setChallenge] = useState<string | null>(null);
   const [mfaMethod, setMfaMethod] = useState<'totp' | 'backup_code'>('totp');
@@ -70,8 +69,6 @@ export default function AuthFlow({ mode }: { mode: 'login' | 'register' }) {
     if (mode === 'register' && form.tenant_name.trim().length < 2)
       return setError('Enter your company name.');
     if (!/^\S+@\S+\.\S+$/.test(form.email.trim())) return setError('Enter a valid email address.');
-    if (mode === 'register' && !accept)
-      return setError('Please accept the Terms and Privacy Policy to create your account.');
     if (mode === 'register') sessionStorage.setItem('autchat_company', form.tenant_name);
     setLoading(true);
     try {
@@ -277,32 +274,14 @@ export default function AuthFlow({ mode }: { mode: 'login' | 'register' }) {
             required
           />
         </label>
-        {mode === 'register' && (
-          <label className="auth-check">
-            <input type="checkbox" checked={accept} onChange={(e) => setAccept(e.target.checked)} />
-            <span>
-              I agree to the{' '}
-              <Link href="/company/terms" target="_blank" rel="noopener noreferrer">
-                Terms
-              </Link>{' '}
-              and{' '}
-              <Link href="/company/privacy" target="_blank" rel="noopener noreferrer">
-                Privacy Policy
-              </Link>
-            </span>
-          </label>
-        )}
         <div className="auth-actions">
           <button type="submit" className="btn btn-primary" disabled={loading}>
             {loading ? 'Sending…' : 'Email me a code'}
             {lastUsed === 'email' && <em className="auth-last">Last used</em>}
           </button>
         </div>
-      </form>
-      <Err />
-      {mode === 'login' ? (
-        <p className="auth-foot">
-          No account yet? Just continue and we will make one. By continuing you agree to the{' '}
+        <p className="auth-consent">
+          By signing in you agree to our{' '}
           <Link href="/company/terms" target="_blank" rel="noopener noreferrer">
             Terms
           </Link>{' '}
@@ -310,7 +289,14 @@ export default function AuthFlow({ mode }: { mode: 'login' | 'register' }) {
           <Link href="/company/privacy" target="_blank" rel="noopener noreferrer">
             Privacy Policy
           </Link>
-          . Want to set your name and company first? <Link href="/register">Create an account</Link>
+          .
+        </p>
+      </form>
+      <Err />
+      {mode === 'login' ? (
+        <p className="auth-foot">
+          No account yet? Just continue and we will make one. Want to set your name and company
+          first? <Link href="/register">Create an account</Link>
         </p>
       ) : (
         <p className="auth-foot">

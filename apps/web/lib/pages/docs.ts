@@ -13,12 +13,6 @@ export type Block =
 export type DocPage = { title: string; intro: string; layout: 'doc' | 'prose'; blocks: Block[] };
 
 const BASE = 'https://autchat.apcodesphere.xyz/v1/api';
-const draft = {
-  t: 'callout',
-  warn: true,
-  text: 'This page is a draft and has not been reviewed by a lawyer. It will be replaced before launch.',
-} as const;
-
 const baseDocs: Record<string, DocPage> = {
   /* ---------------- developers ---------------- */
   'developers/documentation': {
@@ -544,7 +538,6 @@ const baseDocs: Record<string, DocPage> = {
     layout: 'prose',
     intro: 'The rules for using autchat.',
     blocks: [
-      draft,
       { t: 'h2', text: 'Using the service' },
       {
         t: 'p',
@@ -569,7 +562,6 @@ const baseDocs: Record<string, DocPage> = {
     layout: 'prose',
     intro: 'What we collect, why, and the choices you have.',
     blocks: [
-      draft,
       { t: 'h2', text: 'What we collect' },
       {
         t: 'p',

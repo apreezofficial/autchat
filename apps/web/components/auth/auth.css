@@ -424,3 +424,5 @@
     animation: none;
   }
 }
+.auth-consent { margin: 12px 0 0; font-size: 13px; line-height: 1.5; color: var(--muted); text-align: center; }
+.auth-consent a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
