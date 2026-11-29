@@ -1,8 +1,8 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
 import type { FastifyPluginAsync, FastifyRequest } from 'fastify';
-import { and, eq } from 'drizzle-orm';
+import { and, eq, gt } from 'drizzle-orm';
 import { db } from '../../db/index.js';
-import { chatRecords, tenants } from '../../db/schema.js';
+import { chatMessages, chatRecords, tenants } from '../../db/schema.js';
 import { ApiError } from '../../utils/apiError.js';
 import { replyWithGroq } from '../../services/groq.js';
 import { addMessage } from './messages.js';
@@ -10,6 +10,7 @@ import {
   bodySchema,
   createRecord,
   findRecord,
+  list,
   newId,
   now,
   object,
@@ -141,6 +142,52 @@ export const chatWidgetRoutes: FastifyPluginAsync = async (app) => {
         );
         return { ...message, assistant_reply: null };
       }
+    }
+  );
+  // The visitor reads the conversation (including replies from the team) with the same token it was given.
+  app.get(
+    '/v1/widget/conversations/:id/messages',
+    {
+      schema: {
+        params: paramsSchema,
+        querystring: {
+          type: 'object',
+          properties: { after: { type: 'integer', minimum: 0 } },
+        },
+      },
+    },
+    async (request) => {
+      const tenant = await widgetTenant(request);
+      const conversation = await findRecord(
+        tenant,
+        'conversations',
+        (request.params as { id: string }).id
+      );
+      verifyVisitor(request, conversation.data.visitor_token_hash);
+      const after = (request.query as { after?: number }).after;
+      const rows = await db
+        .select()
+        .from(chatMessages)
+        .where(
+          and(
+            eq(chatMessages.tenantId, tenant),
+            eq(chatMessages.conversationId, conversation.id),
+            after ? gt(chatMessages.seq, after) : undefined
+          )
+        )
+        .orderBy(chatMessages.seq)
+        .limit(100);
+      return list(
+        rows
+          .filter((row) => row.contentType === 'text')
+          .map(({ id, seq, senderType, text, createdAt }) => ({
+            id,
+            seq,
+            sender_type: senderType,
+            text,
+            created_at: createdAt.toISOString(),
+          }))
+      );
     }
   );
   app.post(
