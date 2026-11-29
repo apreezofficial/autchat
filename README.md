@@ -12,6 +12,8 @@ This repository is the Autchat monorepo. It uses pnpm workspaces, with the packa
 | Web app        | `apps/web`  | Next.js + TypeScript | http://localhost:3000 |
 | Marketing site | `apps/site` | Next.js + TypeScript | http://localhost:3001 |
 
+The production frontend is [autchat.apcodesphere.xyz](https://autchat.apcodesphere.xyz).
+
 ## Getting started
 
 ```bash

@@ -22,6 +22,8 @@ import {
 
 const hash = (value: string) => createHash('sha256').update(value).digest('hex');
 
+export const widgetPublicKey = (tenantId: string) => `pk_live_${hash(tenantId).slice(0, 16)}`;
+
 async function widgetTenant(request: FastifyRequest): Promise<string> {
   const key =
     text(request.headers['x-public-key']) ||
@@ -30,7 +32,7 @@ async function widgetTenant(request: FastifyRequest): Promise<string> {
   const rows = await db
     .select({ id: tenants.id, allowedDomains: tenants.allowedDomains })
     .from(tenants);
-  const tenant = rows.find((row) => `pk_live_${hash(row.id).slice(0, 16)}` === key);
+  const tenant = rows.find((row) => widgetPublicKey(row.id) === key);
   if (!tenant) throw new ApiError('Invalid public key', 401, 'UNAUTHORIZED');
   const origin = text(request.headers.origin);
   if (origin && tenant.allowedDomains.length) {

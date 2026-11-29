@@ -215,16 +215,18 @@ export default function SettingsPage() {
                   : 'off'}
           </span>
         </header>
-        <p className="db-muted">
-          Get an alert on this device when a customer writes, a conversation is assigned to you, or
-          a ticket is about to miss its SLA.
-        </p>
+        <p className="db-muted">Get an alert on this device when a customer sends a message.</p>
         <div className="db-actions">
-          {notify === 'default' && (
+          {(notify === 'default' || notify === 'granted') && (
             <button
               type="button"
               className="btn btn-primary btn-sm"
-              onClick={async () => setNotify(await enableNotifications())}
+              onClick={() =>
+                wrap(
+                  async () => setNotify(await enableNotifications()),
+                  'Notification settings updated'
+                )
+              }
             >
               Turn on notifications
             </button>
@@ -234,7 +236,7 @@ export default function SettingsPage() {
               <button
                 type="button"
                 className="btn btn-secondary btn-sm"
-                onClick={() => sendTestNotification().then(() => flash('Test sent'))}
+                onClick={() => wrap(sendTestNotification, 'Test accepted by the push service')}
               >
                 Send a test
               </button>

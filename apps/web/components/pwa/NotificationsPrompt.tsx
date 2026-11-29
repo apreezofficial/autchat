@@ -11,6 +11,7 @@ const BELL = 'M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7z M10 20a2 2 0 0 0 4 0';
 export default function NotificationsPrompt() {
   const [status, setStatus] = useState<NotifyStatus | null>(null);
   const [hidden, setHidden] = useState(true);
+  const [error, setError] = useState('');
   const [done, setDone] = useState(false);
 
   useEffect(() => {
@@ -27,9 +28,14 @@ export default function NotificationsPrompt() {
   }
 
   async function turnOn() {
-    const r = await enableNotifications();
-    setStatus(r);
-    if (r === 'granted') setDone(true);
+    setError('');
+    try {
+      const result = await enableNotifications();
+      setStatus(result);
+      if (result === 'granted') setDone(true);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not enable notifications.');
+    }
   }
 
   return (
@@ -39,7 +45,9 @@ export default function NotificationsPrompt() {
       </span>
       <span className="t">
         <strong>Never miss a customer message</strong>
-        <small>Get a notification when someone writes or a ticket is assigned to you.</small>
+        <small role={error ? 'alert' : undefined}>
+          {error || 'Get a notification when a customer sends a message.'}
+        </small>
       </span>
       <button type="button" className="btn btn-primary btn-sm" onClick={turnOn}>
         Turn on
