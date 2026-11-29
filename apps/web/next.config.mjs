@@ -1,11 +1,15 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   async rewrites() {
-    const defaultUpstream =
-      process.env.VERCEL_ENV === 'production'
-        ? 'https://clean-volume.outray.app'
-        : 'http://localhost:4000';
-    const upstream = new URL(process.env.AUTCHAT_API_UPSTREAM || defaultUpstream);
+    // The API origin comes from the environment. There is no built-in production address, so a
+    // production build never silently talks to a tunnel or someone's laptop.
+    const configured = process.env.AUTCHAT_API_UPSTREAM?.trim();
+    if (!configured && process.env.VERCEL_ENV === 'production') {
+      throw new Error(
+        'AUTCHAT_API_UPSTREAM is not set. Set it to your API origin (for example https://api.example.com) in the Vercel Production environment.'
+      );
+    }
+    const upstream = new URL(configured || 'http://localhost:4000');
     if (
       !['http:', 'https:'].includes(upstream.protocol) ||
       upstream.username ||

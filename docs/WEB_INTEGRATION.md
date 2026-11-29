@@ -13,7 +13,7 @@ The production frontend is [autchat.apcodesphere.xyz](https://autchat.apcodesphe
 | `NEXT_PUBLIC_APP_URL`  | Marketing site | `https://autchat.apcodesphere.xyz`                                                            |
 | `APP_URL`              | API            | `https://autchat.apcodesphere.xyz`                                                            |
 | `CORS_ORIGIN`          | API            | `https://autchat.apcodesphere.xyz`, followed by any other explicitly approved browser origins |
-| `AUTCHAT_API_UPSTREAM` | Web server     | Backend origin, such as `https://clean-volume.outray.app`, without a path                     |
+| `AUTCHAT_API_UPSTREAM` | Web server     | Backend origin, such as `https://api.example.com`, without a path. Required for production builds |
 | `NEXT_PUBLIC_API_URL`  | Web build      | Leave unset to use same-origin `/v1/api`                                                      |
 | `BETTER_AUTH_URL`      | API            | The backend origin handling Better Auth callbacks                                             |
 
