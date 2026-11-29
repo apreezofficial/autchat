@@ -35,7 +35,7 @@ Open **Chat widget** on the dashboard and copy the snippet. The snippet requires
 
 ## Configure Groq for chat
 
-Set `GROQ_API_KEY` in the API environment and optionally override `GROQ_MODEL` (default `llama-3.3-70b-versatile`). In **AI assistant**, enter your custom instructions and publish the assistant. Open an AI-mode widget conversation and send a test message. autchat sends recent text turns and the instructions to Groq, and stores the reply in the workspace conversation. Human-mode conversations skip automatic replies.
+Set `GROQ_API_KEY` in the API environment and optionally override `GROQ_MODEL` (default `openai/gpt-oss-20b`). In **AI assistant**, enter your custom instructions and publish the assistant. Open an AI-mode widget conversation and send a test message. autchat sends recent text turns and the instructions to Groq, and stores the reply in the workspace conversation. Human-mode conversations skip automatic replies.
 
 For the built-in help widget, set `NEXT_PUBLIC_AUTCHAT_WIDGET_KEY` to the public widget key for the intended workspace at web build time. Keep the Groq API key on the API server.
 

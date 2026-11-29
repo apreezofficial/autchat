@@ -37,14 +37,17 @@ export async function replyWithGroq(
     .orderBy(desc(chatMessages.seq))
     .limit(16);
 
+  const model = process.env.GROQ_MODEL || 'openai/gpt-oss-20b';
   const result = await fetch('https://api.groq.com/openai/v1/chat/completions', {
     method: 'POST',
     redirect: 'error',
     signal: AbortSignal.timeout(8_000),
     headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      model: process.env.GROQ_MODEL || 'llama-3.3-70b-versatile',
-      max_completion_tokens: 400,
+      model,
+      // Reasoning models spend part of this budget thinking, so leave room for the answer.
+      max_completion_tokens: 800,
+      ...(model.includes('gpt-oss') ? { reasoning_effort: 'low' } : {}),
       messages: [
         {
           role: 'system',

@@ -134,6 +134,8 @@ export const chatWidgetRoutes: FastifyPluginAsync = async (app) => {
           {
             conversationId: conversation.id,
             errorName: error instanceof Error ? error.name : 'Error',
+            // Messages here are short status text such as "Groq returned HTTP 404", never keys.
+            reason: error instanceof Error ? error.message.slice(0, 200) : undefined,
           },
           'Assistant reply unavailable'
         );
