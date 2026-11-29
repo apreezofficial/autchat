@@ -1,0 +1,36 @@
+.page {
+  max-width: 1080px;
+  margin-inline: auto;
+  padding: clamp(32px, 6vw, 80px) var(--gutter);
+}
+
+.page h1 {
+  margin: 0;
+  font-size: clamp(2rem, 6vw, 4rem);
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+}
+
+.page p {
+  color: var(--muted);
+  margin-block: 16px 28px;
+}
+
+.page video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  background: var(--c-black);
+  border-radius: 16px;
+}
+
+.page details {
+  margin-block-start: 24px;
+  line-height: 1.65;
+}
+
+.page summary {
+  width: fit-content;
+  cursor: pointer;
+}
