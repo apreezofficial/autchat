@@ -47,3 +47,11 @@ Open **Chat widget** on the dashboard and copy the snippet. Configure `NEXT_PUBL
 ## WhatsApp provider status
 
 The channel record alone does not connect WhatsApp. Meta Cloud API requires a business phone-number ID, a token authorized to send messages, and a subscribed callback that verifies Meta's signatures. Wawp requires its own instance ID and access token, and its webhook API requires an eligible plan. Both need an Autchat transport and inbound adapter before a saved channel can send or receive in the inbox. Store credentials on the API side only. See [Meta WhatsApp Cloud API](https://developers.facebook.com/documentation/business-messaging/whatsapp/overview) and [Wawp webhook management](https://api.wawp.net/en/docs/v2/webhook).
+
+## Test hourly agent payments
+
+Set `BACHS_API_KEY` to a sandbox key, `BACHS_WEBHOOK_SECRET` to the sandbox signing secret, and `APP_URL` to the web frontend. In Bachs, subscribe an HTTPS API endpoint at `/v1/billing/bachs/webhook` to `collection.succeeded`. From Add-ons, choose the number of live-agent hours and open hosted checkout. Confirm purchased hours in Agents after the webhook arrives.
+
+The webhook validates the raw body signature, requires the recorded amount and currency, and credits hours once per checkout. Choose USD in the sandbox checkout to match the current USD-only settlement check. The integration currently accepts sandbox keys only. Recurring add-ons, currency conversion, refunds, and live activation are separate work. A hosted checkout return does not confirm payment.
+
+See [Bachs checkout](https://docs.bachs.io/guides/checkout/checkout-sessions) and [webhook verification](https://docs.bachs.io/guides/webhooks/overview).
