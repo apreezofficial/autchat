@@ -2,9 +2,9 @@
 
 import { Markdown } from '@/lib/markdown';
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
-import { apiBase, track } from '@/lib/api';
+import { apiBase } from '@/lib/api';
 import { Glyph } from '../showcase/ui';
-import { HELP, ICONS, IDEAS, REACTIONS, UPDATES, type Idea, type Update } from './data';
+import { HELP, ICONS, REACTIONS } from './data';
 import './widget.css';
 
 type Tab = 'home' | 'messages' | 'help' | 'feedback' | 'updates';
@@ -14,7 +14,47 @@ type Detail =
   | { kind: 'article'; cat: string; id: string }
   | { kind: 'idea-new' }
   | null;
-type Msg = { id: number; from: 'you' | 'ai' | 'system'; text: string; time: string };
+type Msg = { id: number; from: 'you' | 'ai' | 'team' | 'system'; text: string; time: string };
+type Idea = {
+  id: string;
+  title: string;
+  body: string;
+  votes: number;
+  status: 'open' | 'planned' | 'shipped';
+};
+type Update = {
+  id: string;
+  date: string;
+  tag: string;
+  title: string;
+  body: string;
+  reactions: Record<string, number>;
+};
+type Remote = { id: string; seq: number; sender_type: string; text: string };
+
+const WIDGET_KEY = process.env.NEXT_PUBLIC_AUTCHAT_WIDGET_KEY;
+async function widgetCall<T>(
+  method: 'GET' | 'POST',
+  path: string,
+  body?: object,
+  token?: string
+): Promise<T> {
+  const response = await fetch(`${apiBase}${path}`, {
+    method,
+    credentials: 'omit',
+    signal: AbortSignal.timeout(15_000),
+    headers: {
+      ...(body ? { 'Content-Type': 'application/json' } : {}),
+      'X-Public-Key': WIDGET_KEY ?? '',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  if (!response.ok) throw new Error('Request failed');
+  return response.json() as Promise<T>;
+}
+const shortDate = (iso: string) =>
+  new Date(iso).toLocaleDateString([], { month: 'short', day: 'numeric' });
 type Conv = { id: string; title: string; msgs: Msg[]; updated: number };
 
 const TABS: { id: Tab; label: string; icon: string }[] = [
@@ -43,30 +83,6 @@ function Mark({ size = 24 }: { size?: number }) {
   );
 }
 
-// Tiny CSS illustrations for news items (no images needed).
-function Thumb({ kind }: { kind: Update['art'] }) {
-  if (kind === 'offline')
-    return (
-      <span className="cw-thumb">
-        <i className="warn">Offline</i>
-        <b>Answered on device</b>
-      </span>
-    );
-  if (kind === 'telegram')
-    return (
-      <span className="cw-thumb">
-        <i className="ok">Connected</i>
-        <b>Bot token saved</b>
-      </span>
-    );
-  return (
-    <span className="cw-thumb">
-      <i>Playground</i>
-      <b>Tone: Empathetic</b>
-    </span>
-  );
-}
-
 export default function ChatWidget() {
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState<Tab>('home');
@@ -78,7 +94,10 @@ export default function ChatWidget() {
   const [homeText, setHomeText] = useState('');
   const [helpQ, setHelpQ] = useState('');
   const [ideaQ, setIdeaQ] = useState('');
-  const [ideas, setIdeas] = useState<Idea[]>(IDEAS);
+  const [ideas, setIdeas] = useState<Idea[]>([]);
+  const [updates, setUpdates] = useState<Update[]>([]);
+  const [boardReady, setBoardReady] = useState(false);
+  const [ideaError, setIdeaError] = useState('');
   const [voted, setVoted] = useState<Record<string, boolean>>({});
   const [picked, setPicked] = useState<Record<string, number[]>>({});
   const [copied, setCopied] = useState(false);
@@ -104,6 +123,74 @@ export default function ChatWidget() {
     return () => document.removeEventListener('keydown', onKey);
   }, []);
 
+  // News and Ideas come from the workspace, not from sample content.
+  const loadBoard = useCallback(async () => {
+    if (!WIDGET_KEY) {
+      setBoardReady(true);
+      return;
+    }
+    try {
+      const [u, f] = await Promise.all([
+        widgetCall<{ data: Update[] }>('GET', '/widget/updates'),
+        widgetCall<{ data: Idea[] }>('GET', '/widget/feedback'),
+      ]);
+      setUpdates(u.data);
+      setIdeas(f.data);
+    } catch {
+      /* the tabs show their empty state */
+    } finally {
+      setBoardReady(true);
+    }
+  }, []);
+  useEffect(() => {
+    if (open && !boardReady) void loadBoard();
+  }, [open, boardReady, loadBoard]);
+
+  // While a chat is open, pick up replies from the team (and anything else added on the server).
+  useEffect(() => {
+    if (!open || detail?.kind !== 'conv') return;
+    const convId = detail.id;
+    let stopped = false;
+    const tick = async () => {
+      const chat = remoteChats.current.get(convId);
+      if (!chat || stopped) return;
+      try {
+        const session = await chat;
+        const r = await widgetCall<{ data: Remote[] }>(
+          'GET',
+          `/widget/conversations/${session.id}/messages?after=${seqs.current[convId] ?? 0}`,
+          undefined,
+          session.visitor_token
+        );
+        const fresh: Msg[] = [];
+        for (const m of r.data) {
+          seqs.current[convId] = Math.max(seqs.current[convId] ?? 0, m.seq);
+          if (m.sender_type === 'visitor' || seenMsg.current.has(m.id)) continue;
+          seenMsg.current.add(m.id);
+          fresh.push({
+            id: uid++,
+            from: m.sender_type === 'human' ? 'team' : m.sender_type === 'ai' ? 'ai' : 'system',
+            text: m.text,
+            time: now(),
+          });
+        }
+        if (fresh.length && !stopped)
+          setConvs((all) =>
+            all.map((c) =>
+              c.id === convId ? { ...c, updated: Date.now(), msgs: [...c.msgs, ...fresh] } : c
+            )
+          );
+      } catch {
+        /* retried on the next tick */
+      }
+    };
+    const t = setInterval(tick, 3000);
+    return () => {
+      stopped = true;
+      clearInterval(t);
+    };
+  }, [open, detail]);
+
   const activeConv = detail?.kind === 'conv' ? convs.find((c) => c.id === detail.id) : undefined;
   useEffect(() => {
     const el = bodyRef.current;
@@ -127,6 +214,8 @@ export default function ChatWidget() {
 
   const remoteChats = useRef(new Map<string, Promise<{ id: string; visitor_token: string }>>());
   const sending = useRef(new Set<string>());
+  const seqs = useRef<Record<string, number>>({});
+  const seenMsg = useRef(new Set<string>());
 
   async function scheduleReply(convId: string, text: string) {
     if (sending.current.has(convId)) return;
@@ -172,13 +261,19 @@ export default function ChatWidget() {
         void chat.catch(() => remoteChats.current.delete(convId));
       }
       const session = await chat;
-      const result = await post<{ assistant_reply: { text: string } | null }>(
+      const result = await post<{
+        id: string;
+        assistant_reply: { id: string; text: string } | null;
+      }>(
         `/widget/conversations/${session.id}/messages`,
         { text, client_msg_id: crypto.randomUUID() },
         session.visitor_token
       );
-      if (result.assistant_reply) append(result.assistant_reply.text, 'ai');
-      else append('Message received. An assistant reply is unavailable right now.', 'system');
+      seenMsg.current.add(result.id);
+      if (result.assistant_reply) {
+        seenMsg.current.add(result.assistant_reply.id);
+        append(result.assistant_reply.text, 'ai');
+      } else append('Message received. An assistant reply is unavailable right now.', 'system');
     } catch {
       append('Could not confirm your message was sent. Please try again.', 'system');
     } finally {
@@ -233,25 +328,28 @@ export default function ChatWidget() {
 
   function submitIdea(e: FormEvent) {
     e.preventDefault();
-    if (!form.title.trim()) return;
-    setIdeas((all) => [
-      {
-        id: `i${uid++}`,
-        title: form.title.trim(),
-        body: form.body.trim() || 'No details added.',
-        author: 'You',
-        votes: 1,
-        status: 'open',
-      },
-      ...all,
-    ]);
-    track('POST', '/widget/feedback', { title: form.title.trim(), body: form.body.trim() });
-    setForm({ title: '', body: '' });
-    setDetail(null);
+    const title = form.title.trim();
+    if (!title) return;
+    setIdeaError('');
+    widgetCall<Idea>('POST', '/widget/feedback', {
+      title,
+      body: form.body.trim() || 'No details added.',
+    })
+      .then((created) => {
+        setIdeas((all) => [{ ...created, votes: created.votes ?? 0, status: 'open' }, ...all]);
+        setForm({ title: '', body: '' });
+        setDetail(null);
+        void loadBoard();
+      })
+      .catch(() => setIdeaError('Could not post your idea. Please try again.'));
   }
 
   function react(id: string, i: number) {
-    track('POST', `/widget/updates/${id}/reactions`, { reaction: REACTIONS[i] });
+    const wasPicked = (picked[id] ?? []).includes(i);
+    void widgetCall('POST', `/widget/updates/${id}/reactions`, {
+      reaction: REACTIONS[i],
+      remove: wasPicked,
+    }).catch(() => undefined);
     setPicked((p) => {
       const cur = p[id] ?? [];
       return { ...p, [id]: cur.includes(i) ? cur.filter((x) => x !== i) : [...cur, i] };
@@ -360,20 +458,22 @@ export default function ChatWidget() {
             <Glyph d={ICONS.chev} size={14} />
           </button>
         </li>
-        <li>
-          <button type="button" onClick={() => go('updates')}>
-            <span className="ic">
-              <Glyph d={ICONS.mega} size={16} />
-            </span>
-            <span>
-              <strong>{UPDATES[0].title}</strong>
-              <small>
-                {UPDATES[0].date} · {UPDATES[0].tag}
-              </small>
-            </span>
-            <Glyph d={ICONS.chev} size={14} />
-          </button>
-        </li>
+        {updates[0] && (
+          <li>
+            <button type="button" onClick={() => go('updates')}>
+              <span className="ic">
+                <Glyph d={ICONS.mega} size={16} />
+              </span>
+              <span>
+                <strong>{updates[0].title}</strong>
+                <small>
+                  {shortDate(updates[0].date)} · {updates[0].tag}
+                </small>
+              </span>
+              <Glyph d={ICONS.chev} size={14} />
+            </button>
+          </li>
+        )}
       </ul>
     </div>
   );
@@ -442,6 +542,7 @@ export default function ChatWidget() {
       {activeConv.msgs.map((m) => (
         <div key={m.id} className={`cw-m ${m.from}`}>
           {m.from === 'ai' && <b>autchat assistant</b>}
+          {m.from === 'team' && <b>Team</b>}
           {m.from === 'you' ? (
             <p>{m.text}</p>
           ) : (
@@ -617,7 +718,9 @@ export default function ChatWidget() {
               aria-label={`Upvote ${i.title}`}
               onClick={() => {
                 setVoted((v) => ({ ...v, [i.id]: !v[i.id] }));
-                track('POST', `/widget/feedback/${i.id}/vote`);
+                void widgetCall('POST', `/widget/feedback/${i.id}/vote`, {
+                  remove: !!voted[i.id],
+                }).catch(() => undefined);
               }}
             >
               <Glyph d={ICONS.up} size={13} />
@@ -628,7 +731,6 @@ export default function ChatWidget() {
               <small>{i.body}</small>
               <span className="foot">
                 <em className={i.status}>{i.status}</em>
-                <i>{i.author}</i>
               </span>
             </span>
           </li>
@@ -666,6 +768,7 @@ export default function ChatWidget() {
           rows={4}
         />
       </label>
+      {ideaError && <p role="alert">{ideaError}</p>}
       <button type="submit" className="cw-btn primary" disabled={!form.title.trim()}>
         Post idea
       </button>
@@ -675,42 +778,53 @@ export default function ChatWidget() {
   const Updates = (
     <div className="cw-pad">
       <h1>What’s new</h1>
-      <ol className="cw-tl">
-        {UPDATES.map((u, idx) => {
-          const mine = picked[u.id] ?? [];
-          return (
-            <li key={u.id}>
-              <span className="dot" />
-              <div className="meta">
-                <em>{u.date}</em>
-                <i className="tag">{u.tag}</i>
-              </div>
-              <h3>{u.title}</h3>
-              <p>{u.body}</p>
-              {idx === 0 && <Thumb kind={u.art} />}
-              <div className="cw-react">
-                {REACTIONS.map((r, i) => (
-                  <button
-                    key={r}
-                    type="button"
-                    className={mine.includes(i) ? 'on' : ''}
-                    aria-pressed={mine.includes(i)}
-                    onClick={() => react(u.id, i)}
-                  >
-                    <span aria-hidden="true">{r}</span>
-                    {u.reactions[i] + (mine.includes(i) ? 1 : 0)}
-                  </button>
-                ))}
-                {idx === 0 && (
-                  <button type="button" className="link" aria-label="Copy link" onClick={copyLink}>
-                    {copied ? '✓' : <Glyph d={ICONS.link} size={14} />}
-                  </button>
-                )}
-              </div>
-            </li>
-          );
-        })}
-      </ol>
+      {updates.length === 0 ? (
+        <div className="cw-empty small">
+          <strong>{boardReady ? 'Nothing new yet' : 'Loading…'}</strong>
+          <span>Product news will show up here.</span>
+        </div>
+      ) : (
+        <ol className="cw-tl">
+          {updates.map((u, idx) => {
+            const mine = picked[u.id] ?? [];
+            return (
+              <li key={u.id}>
+                <span className="dot" />
+                <div className="meta">
+                  <em>{shortDate(u.date)}</em>
+                  <i className="tag">{u.tag}</i>
+                </div>
+                <h3>{u.title}</h3>
+                <p>{u.body}</p>
+                <div className="cw-react">
+                  {REACTIONS.map((r, i) => (
+                    <button
+                      key={r}
+                      type="button"
+                      className={mine.includes(i) ? 'on' : ''}
+                      aria-pressed={mine.includes(i)}
+                      onClick={() => react(u.id, i)}
+                    >
+                      <span aria-hidden="true">{r}</span>
+                      {(u.reactions[r] ?? 0) + (mine.includes(i) ? 1 : 0)}
+                    </button>
+                  ))}
+                  {idx === 0 && (
+                    <button
+                      type="button"
+                      className="link"
+                      aria-label="Copy link"
+                      onClick={copyLink}
+                    >
+                      {copied ? '✓' : <Glyph d={ICONS.link} size={14} />}
+                    </button>
+                  )}
+                </div>
+              </li>
+            );
+          })}
+        </ol>
+      )}
     </div>
   );
 

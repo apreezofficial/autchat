@@ -1,6 +1,6 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
 import type { FastifyPluginAsync, FastifyRequest } from 'fastify';
-import { and, eq, gt } from 'drizzle-orm';
+import { and, desc, eq, gt } from 'drizzle-orm';
 import { db } from '../../db/index.js';
 import { chatMessages, chatRecords, tenants } from '../../db/schema.js';
 import { ApiError } from '../../utils/apiError.js';
@@ -190,6 +190,50 @@ export const chatWidgetRoutes: FastifyPluginAsync = async (app) => {
       );
     }
   );
+  // "What's new": the updates this workspace has published.
+  app.get('/v1/widget/updates', async (request) => {
+    const tenant = await widgetTenant(request);
+    const rows = await db
+      .select()
+      .from(chatRecords)
+      .where(and(eq(chatRecords.tenantId, tenant), eq(chatRecords.kind, 'widget-updates')))
+      .orderBy(desc(chatRecords.createdAt))
+      .limit(20);
+    return list(
+      rows.map((r) => ({
+        id: r.id,
+        title: String(r.data.title ?? ''),
+        body: String(r.data.body ?? ''),
+        tag: String(r.data.tag ?? 'update'),
+        date: r.createdAt.toISOString(),
+        reactions: (r.data.reactions as Record<string, number> | undefined) ?? {},
+      }))
+    );
+  });
+  // Ideas board: what visitors have suggested, most voted first.
+  app.get('/v1/widget/feedback', async (request) => {
+    const tenant = await widgetTenant(request);
+    const rows = await db
+      .select()
+      .from(chatRecords)
+      .where(and(eq(chatRecords.tenantId, tenant), eq(chatRecords.kind, 'feedback')))
+      .orderBy(desc(chatRecords.createdAt))
+      .limit(100);
+    return list(
+      rows
+        .map((r) => ({
+          id: r.id,
+          title: String(r.data.title ?? ''),
+          body: String(r.data.body ?? ''),
+          votes: Number(r.data.votes ?? 0),
+          status: ['planned', 'shipped'].includes(String(r.data.status))
+            ? String(r.data.status)
+            : 'open',
+          created_at: r.createdAt.toISOString(),
+        }))
+        .sort((a, b) => b.votes - a.votes)
+    );
+  });
   app.post(
     '/v1/widget/feedback',
     { schema: { body: bodySchema(['title', 'body']) } },
@@ -212,8 +256,11 @@ export const chatWidgetRoutes: FastifyPluginAsync = async (app) => {
     async (request) => {
       const tenant = await widgetTenant(request);
       const feedback = await findRecord(tenant, 'feedback', (request.params as { id: string }).id);
+      const remove = object(request.body).remove === true;
       return publicRecord(
-        await patchRecord(feedback, { votes: Number(feedback.data.votes ?? 0) + 1 })
+        await patchRecord(feedback, {
+          votes: Math.max(0, Number(feedback.data.votes ?? 0) + (remove ? -1 : 1)),
+        })
       );
     }
   );
@@ -222,11 +269,20 @@ export const chatWidgetRoutes: FastifyPluginAsync = async (app) => {
     { schema: { params: paramsSchema, body: bodySchema(['reaction']) } },
     async (request) => {
       const tenant = await widgetTenant(request);
-      await publishEvent(tenant, 'widget.update.reaction', {
-        update_id: (request.params as { id: string }).id,
-        reaction: text(object(request.body).reaction),
-      });
-      return { ok: true };
+      const body = object(request.body);
+      const reaction = text(body.reaction);
+      if (!['👍', '🎉', '❤️', '🔥'].includes(reaction))
+        throw new ApiError('Unknown reaction', 422, 'VALIDATION_FAILED');
+      const update = await findRecord(
+        tenant,
+        'widget-updates',
+        (request.params as { id: string }).id
+      );
+      const counts = { ...((update.data.reactions as Record<string, number> | undefined) ?? {}) };
+      counts[reaction] = Math.max(0, (counts[reaction] ?? 0) + (body.remove === true ? -1 : 1));
+      await patchRecord(update, { reactions: counts });
+      await publishEvent(tenant, 'widget.update.reaction', { update_id: update.id, reaction });
+      return { ok: true, reactions: counts };
     }
   );
 };

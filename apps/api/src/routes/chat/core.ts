@@ -17,7 +17,8 @@ export type ChatKind =
   | 'knowledge-sources'
   | 'channels'
   | 'webhooks'
-  | 'feedback';
+  | 'feedback'
+  | 'widget-updates';
 export type ChatRecord = typeof chatRecords.$inferSelect;
 export const list = <T>(data: T[], hasMore = false, nextCursor: string | null = null) => ({
   data,

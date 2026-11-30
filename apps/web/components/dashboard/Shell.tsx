@@ -32,6 +32,8 @@ const NAV: { group: string; items: { href: string; label: string; icon: string }
       { href: '/dashboard/knowledge', label: 'Knowledge', icon: ICONS.book },
       { href: '/dashboard/widget', label: 'Chat widget', icon: ICONS.chat },
       { href: '/dashboard/channels', label: 'Channels', icon: ICONS.link },
+      { href: '/dashboard/updates', label: 'Updates', icon: ICONS.mega },
+      { href: '/dashboard/feedback', label: 'Ideas', icon: ICONS.bulb },
       { href: '/dashboard/integrations', label: 'Integrations', icon: ICONS.code },
       { href: '/dashboard/analytics', label: 'Analytics', icon: 'M5 20V10 M12 20V4 M19 20v-7' },
     ],

@@ -536,7 +536,8 @@
   border-bottom-right-radius: 4px;
 }
 .cw-m.ai p,
-.cw-m.ai .md {
+.cw-m.ai .md,
+.cw-m.team .md {
   background: #f1f0ee;
   border-bottom-left-radius: 4px;
 }
