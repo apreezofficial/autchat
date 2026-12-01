@@ -8,5 +8,5 @@ export const DESCRIPTION =
   'autchat is a live chat widget for your website and app. An AI assistant answers visitors in seconds, your team steps in from one inbox, and tickets, webhooks and an API come built in. Free to start.';
 
 export const SOCIAL = {
-  x: { handle: 'ex_developer__', url: 'https://x.com/ex_developer__' },
+  x: { handle: 'exdeveloper__', url: 'https://x.com/exdeveloper__' },
 } as const;

@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState, type ComponentType, type KeyboardEvent } from 'react';
+import { useEffect, useRef, useState, type ComponentType, type KeyboardEvent } from 'react';
 import { Glyph } from './ui';
 import TextAnimate from '../TextAnimate';
 import InboxView from './InboxView';
@@ -56,6 +56,15 @@ const TABS: { id: string; label: string; icon: string; View: ComponentType }[] =
 ];
 
 export default function FeatureShowcase() {
+  // On phones this section is hidden: the demo needs room to be useful and the page is faster without it.
+  const [hide, setHide] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 860px)');
+    const sync = () => setHide(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
   const [tab, setTab] = useState('inbox');
   // Views mount the first time they are opened, so the page does not build all eight at once.
   const [seen, setSeen] = useState<Set<string>>(() => new Set(['inbox']));
@@ -72,6 +81,8 @@ export default function FeatureShowcase() {
     open(TABS[n].id);
     refs.current[n]?.focus({ preventScroll: true });
   }
+
+  if (hide) return null;
 
   return (
     <section className="sc" id="features" aria-labelledby="sc-title">

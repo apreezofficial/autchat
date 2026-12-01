@@ -210,18 +210,37 @@ export default async function MarketingPage({ params }: Props) {
         ? [{ id: hslug(x.text), text: x.text, level: x.t === 'h2' ? (2 as const) : (3 as const) }]
         : []
     );
-    const plain = (bl: (typeof d.blocks)[number]) =>
-      'text' in bl
-        ? bl.text
-        : 'items' in bl
-          ? bl.items.map((i) => (typeof i === 'string' ? i : i.title + ' ' + i.body)).join(' ')
-          : '';
+    // Every kind of block as plain text, including tables and code, so "Copy page" and the docs
+    // assistant see the same facts a reader sees (header names, paths, limits).
+    const plain = (bl: (typeof d.blocks)[number]): string => {
+      switch (bl.t) {
+        case 'h2':
+        case 'h3':
+        case 'p':
+        case 'callout':
+          return bl.text;
+        case 'ul':
+        case 'ol':
+          return bl.items.map((i) => `- ${i}`).join('\n');
+        case 'table':
+          return [bl.head.join(' | '), ...bl.rows.map((r) => r.join(' | '))].join('\n');
+        case 'code':
+          return (
+            bl.tabs.map((t) => `${t.label}:\n${t.code}`).join('\n') +
+            (bl.caption ? `\n${bl.caption}` : '')
+          );
+        case 'cards':
+          return bl.items.map((i) => `${i.title}: ${i.body}`).join('\n');
+        default:
+          return '';
+      }
+    };
     const copy = `${d.title}\n\n${d.intro}\n\n${d.blocks.map(plain).filter(Boolean).join('\n\n')}`;
     const index: DocIndexItem[] = Object.entries(docs).map(([k, v]) => ({
       title: v.title,
       href: `/${k}`,
       intro: v.intro,
-      text: v.blocks.map(plain).join(' '),
+      text: v.blocks.map(plain).filter(Boolean).join('\n').slice(0, 6000),
     }));
     const tabs = (MENUS.find((m) => m.id === section)?.categories ?? []).slice(0, 5);
     return (
