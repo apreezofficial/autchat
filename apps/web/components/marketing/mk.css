@@ -1642,19 +1642,6 @@ a.mk-card {
   color: var(--c-black);
   border-bottom-color: var(--c-black);
 }
-.dt-ask {
-  border: 0;
-  background: var(--c-black);
-  color: #fff;
-  height: 34px;
-  padding: 0 16px;
-  border-radius: 999px;
-  font: inherit;
-  font-weight: 600;
-  font-size: 14px;
-  cursor: pointer;
-  flex: none;
-}
 .mk-doc {
   grid-template-columns: 250px minmax(0, 1fr) 210px;
   gap: clamp(24px, 3.5vw, 52px);
@@ -1749,133 +1736,16 @@ a.mk-card {
   font-size: 13px;
   cursor: pointer;
 }
-.dt-scrim {
-  position: fixed;
-  inset: 0;
-  z-index: 190;
-  background: rgb(20 20 21 / 0.25);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.2s;
-}
-.dt-scrim.open {
-  opacity: 1;
-  pointer-events: auto;
-}
-.dt-agent {
-  position: fixed;
-  z-index: 200;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  width: min(400px, 100vw);
-  background: #fff;
-  border-left: 1px solid var(--line);
-  box-shadow: -20px 0 50px rgb(20 20 21 / 0.12);
-  display: flex;
-  flex-direction: column;
-  transform: translateX(105%);
-  transition: transform 0.28s var(--ease-out);
-}
-.dt-agent.open {
-  transform: none;
-}
-.dt-agent header {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 16px 18px;
-  border-bottom: 1px solid var(--line);
-}
-.dt-agent header strong {
-  flex: 1;
-  font-size: 15px;
-}
-.dt-agent header button {
-  border: 0;
-  background: none;
-  font-size: 17px;
-  cursor: pointer;
-  color: var(--muted);
-  padding: 4px 8px;
-  border-radius: 8px;
-}
 .dt-agent header button:hover {
   background: var(--bg-soft);
-}
-.dt-body {
-  flex: 1;
-  overflow-y: auto;
-  padding: 22px;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  gap: 6px;
 }
 .dt-body h3 {
   margin: 0 0 8px;
   font-size: 24px;
   letter-spacing: -0.02em;
 }
-.dt-body p {
-  color: var(--muted);
-}
-.dt-opt {
-  text-align: left;
-  border: 0;
-  background: none;
-  padding: 12px 8px;
-  border-radius: 10px;
-  font: inherit;
-  font-size: 16px;
-  cursor: pointer;
-}
-.dt-opt:hover {
-  background: var(--bg-soft);
-}
-.dt-hit {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 12px 14px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  text-decoration: none;
-  color: inherit;
-}
-.dt-hit:hover {
-  border-color: var(--c-blue);
-}
-.dt-hit span {
-  color: var(--muted);
-  font-size: 13.5px;
-  line-height: 1.4;
-}
-.dt-agent form {
-  display: flex;
-  gap: 8px;
-  padding: 14px 18px 20px;
-}
-.dt-agent input {
-  flex: 1;
-  min-width: 0;
-  padding: 13px 16px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  font: inherit;
-}
 .dt-agent input:focus {
   outline: 2px solid var(--c-blue);
-}
-.dt-agent form button {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  border: 0;
-  background: var(--c-black);
-  color: #fff;
-  font-size: 18px;
-  cursor: pointer;
 }
 @media (max-width: 1180px) {
   .mk-doc {
@@ -1901,3 +1771,44 @@ a.mk-card {
 body.dt-open .cw-root {
   display: none;
 }
+
+/* ---- docs drawer: "Ask the docs" ---- */
+.dt-ask { display: inline-flex; align-items: center; gap: 7px; border: 0; background: var(--c-black); color: #fff; height: 34px; padding: 0 8px 0 14px; border-radius: 999px; font: inherit; font-weight: 600; font-size: 14px; cursor: pointer; flex: none; transition: transform 0.15s; }
+.dt-ask:hover { transform: translateY(-1px); }
+.dt-ask kbd { font: inherit; font-size: 11px; font-weight: 600; padding: 3px 7px; border-radius: 999px; background: rgb(255 255 255 / 0.16); color: rgb(255 255 255 / 0.85); }
+@media (hover: none) { .dt-ask kbd { display: none; } .dt-ask { padding: 0 14px; } }
+.dt-scrim { position: fixed; inset: 0; z-index: 190; background: rgb(20 20 21 / 0.3); opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+.dt-scrim.open { opacity: 1; pointer-events: auto; }
+.dt-agent { position: fixed; z-index: 200; top: 0; right: 0; bottom: 0; width: min(440px, 100vw); background: #fff; border-left: 1px solid var(--line); box-shadow: -24px 0 60px rgb(20 20 21 / 0.14); display: flex; flex-direction: column; transform: translateX(105%); transition: transform 0.3s var(--ease-out); }
+.dt-agent.open { transform: none; }
+.dt-agent header { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+.dt-mark { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; background: linear-gradient(135deg, var(--c-blue), #6ca3f1); color: #fff; flex: none; }
+.dt-agent header .t { flex: 1; min-width: 0; display: flex; flex-direction: column; } .dt-agent header .t strong { font-size: 15px; } .dt-agent header .t small { color: var(--muted); font-size: 12.5px; }
+.dt-ic { border: 0; background: none; color: var(--muted); width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; cursor: pointer; } .dt-ic:hover { background: var(--bg-soft); color: var(--c-black); }
+.dt-body { flex: 1; overflow-y: auto; padding: 18px 16px; display: flex; flex-direction: column; gap: 14px; background: #fafaf9; overscroll-behavior: contain; }
+.dt-welcome h3 { margin: 6px 0 6px; font-size: 22px; letter-spacing: -0.02em; } .dt-welcome p { margin: 0 0 16px; color: var(--muted); line-height: 1.5; }
+.dt-chips { display: flex; flex-direction: column; gap: 8px; }
+.dt-chips button { text-align: left; border: 1px solid var(--line); background: #fff; border-radius: 14px; padding: 12px 14px; font: inherit; font-size: 14.5px; cursor: pointer; transition: border-color 0.15s, transform 0.15s; } .dt-chips button:hover { border-color: var(--c-blue); transform: translateY(-1px); }
+.dt-turn { display: flex; flex-direction: column; gap: 6px; max-width: 94%; }
+.dt-turn.user { align-self: flex-end; align-items: flex-end; } .dt-turn.assistant { align-self: flex-start; }
+.dt-bubble { padding: 11px 14px; border-radius: 16px; font-size: 14.5px; line-height: 1.55; word-break: break-word; }
+.dt-turn.user .dt-bubble { background: var(--c-black); color: #fff; border-bottom-right-radius: 5px; }
+.dt-turn.assistant .dt-bubble { background: #fff; border: 1px solid var(--line); border-bottom-left-radius: 5px; }
+.dt-turn.failed .dt-bubble { background: #fff7f3; border-color: #f2d2c6; }
+.dt-bubble .md-p { margin: 0 0 8px; } .dt-bubble > :last-child { margin-bottom: 0; }
+.dt-bubble ul, .dt-bubble ol { margin: 4px 0 8px; padding-left: 20px; } .dt-bubble li { margin: 3px 0; }
+.dt-bubble code { background: #f1efed; padding: 1px 6px; border-radius: 6px; font-size: 0.9em; }
+.dt-bubble pre { margin: 8px 0; padding: 10px 12px; background: var(--c-black); color: #f3f1ef; border-radius: 12px; overflow-x: auto; font-size: 12.5px; line-height: 1.5; } .dt-bubble pre code { background: none; padding: 0; color: inherit; }
+.dt-bubble a { color: var(--c-blue); text-decoration: underline; text-underline-offset: 2px; }
+.dt-copyans { align-self: flex-start; border: 0; background: none; color: var(--muted); font: inherit; font-size: 12.5px; cursor: pointer; padding: 0 4px; } .dt-copyans:hover { color: var(--c-black); }
+.dt-src { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; } .dt-src small { color: var(--muted); font-size: 12px; margin-right: 2px; }
+.dt-src a { font-size: 12.5px; padding: 4px 10px; border-radius: 999px; background: #eef3ff; color: #1a4fa8; text-decoration: none; font-weight: 600; } .dt-src a:hover { background: #dfe9ff; }
+.dt-typing { display: inline-flex; gap: 5px; padding: 14px 16px; } .dt-typing i { width: 7px; height: 7px; border-radius: 50%; background: #b9b5b2; animation: dt-bounce 1s infinite; } .dt-typing i:nth-child(2) { animation-delay: 0.15s; } .dt-typing i:nth-child(3) { animation-delay: 0.3s; }
+@keyframes dt-bounce { 0%, 60%, 100% { transform: translateY(0); opacity: 0.5; } 30% { transform: translateY(-5px); opacity: 1; } }
+.dt-agent form { display: flex; align-items: flex-end; gap: 8px; padding: 12px 14px 6px; border-top: 1px solid var(--line); background: #fff; }
+.dt-agent textarea { flex: 1; min-width: 0; resize: none; max-height: 120px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 18px; font: inherit; font-size: 16px; line-height: 1.4; background: #fff; } .dt-agent textarea:focus { outline: 2px solid var(--c-blue); outline-offset: 0; }
+.dt-agent form button { width: 44px; height: 44px; flex: none; border-radius: 50%; border: 0; background: var(--c-black); color: #fff; display: grid; place-items: center; cursor: pointer; } .dt-agent form button:disabled { opacity: 0.35; cursor: default; }
+.dt-foot { text-align: center; color: #8a8685; font-size: 11.5px; padding: 0 12px 12px; background: #fff; }
+@media (max-width: 900px) { .dt-agent { width: 100vw; border-left: 0; } }
+@media (prefers-reduced-motion: reduce) { .dt-agent { transition: none; } .dt-typing i { animation: none; } }
+body.dt-open .cw-root { display: none; }

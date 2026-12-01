@@ -58,7 +58,17 @@ type Block =
   | { k: 'ul'; items: string[] }
   | { k: 'ol'; items: string[] }
   | { k: 'pre'; text: string }
-  | { k: 'h'; text: string };
+  | { k: 'h'; text: string }
+  | { k: 'table'; head: string[]; rows: string[][] };
+
+const isRow = (l: string) => /^\s*\|.*\|\s*$/.test(l);
+const isSep = (l: string) => /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/.test(l);
+const cells = (l: string) =>
+  l
+    .trim()
+    .replace(/^\||\|$/g, '')
+    .split('|')
+    .map((c) => c.trim());
 
 function parse(source: string): Block[] {
   const lines = splitInlineSteps(source.replace(/\r\n/g, '\n')).split('\n');
@@ -76,6 +86,14 @@ function parse(source: string): Block[] {
       while (i < lines.length && !lines[i].trim().startsWith('```')) body.push(lines[i++]);
       i++;
       blocks.push({ k: 'pre', text: body.join('\n') });
+      continue;
+    }
+    if (isRow(line) && i + 1 < lines.length && isSep(lines[i + 1])) {
+      const head = cells(line);
+      const rows: string[][] = [];
+      i += 2;
+      while (i < lines.length && isRow(lines[i])) rows.push(cells(lines[i++]));
+      blocks.push({ k: 'table', head, rows });
       continue;
     }
     const h = /^#{1,6}\s+(.*)$/.exec(line);
@@ -102,6 +120,7 @@ function parse(source: string): Block[] {
       !ol.test(lines[i]) &&
       !ul.test(lines[i]) &&
       !/^#{1,6}\s/.test(lines[i]) &&
+      !isRow(lines[i]) &&
       !lines[i].trim().startsWith('```')
     )
       para.push(lines[i++]);
@@ -130,6 +149,29 @@ export function Markdown({ text }: { text: string }) {
             </List>
           );
         }
+        if (b.k === 'table')
+          return (
+            <div key={i} className="md-table">
+              <table>
+                <thead>
+                  <tr>
+                    {b.head.map((c, j) => (
+                      <th key={j}>{inline(c, `${i}-h${j}`)}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {b.rows.map((r, j) => (
+                    <tr key={j}>
+                      {r.map((c, k) => (
+                        <td key={k}>{inline(c, `${i}-${j}-${k}`)}</td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          );
         if (b.k === 'h')
           return (
             <div key={i} className="md-p">

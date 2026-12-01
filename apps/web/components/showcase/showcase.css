@@ -1494,3 +1494,8 @@
   .sc-tabs { -webkit-overflow-scrolling: touch; scroll-snap-type: x proximity; }
   .sc-tabs button { scroll-snap-align: center; }
 }
+
+/* Phones: the interactive demo is hidden (also removed from the page by the component). */
+@media (max-width: 860px) {
+  .sc { display: none; }
+}
