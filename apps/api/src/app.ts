@@ -1,6 +1,6 @@
 import { bachsRoutes } from './routes/bachs.js';
 import Fastify, { type FastifyError, type FastifyInstance } from 'fastify';
-import cors from '@fastify/cors';
+import cors, { type FastifyCorsOptionsDelegate } from '@fastify/cors';
 import { auth } from './auth.js';
 import { decorateAuthenticate } from './middleware/authenticate.js';
 import { apiKeyRoutes } from './routes/api-keys.js';
@@ -26,11 +26,27 @@ import { authHeaders } from './utils/auth-headers.js';
 export async function buildApp(): Promise<FastifyInstance> {
   const app = Fastify({ logger: true });
 
-  await app.register(cors, {
-    origin: (process.env.CORS_ORIGIN ?? 'http://localhost:3000').split(','),
-    credentials: true,
-    exposedHeaders: ['set-auth-token', 'set-auth-jwt'],
-  });
+  // Two CORS policies:
+  // - The chat widget and the docs assistant are called from customers' own websites, so any site may call
+  //   them. They use a public key and a visitor token in headers, never cookies, so this is safe.
+  //   (A workspace can still limit its widget to certain domains in its settings.)
+  // - Everything else (dashboard, auth, API keys) is limited to the origins in CORS_ORIGIN, with cookies.
+  const allowedOrigins = (process.env.CORS_ORIGIN ?? 'http://localhost:3000')
+    .split(',')
+    .map((o) => o.trim())
+    .filter(Boolean);
+  const openRoutes = /^\/v1\/(widget\/|docs\/ask)/;
+  const corsPolicy: FastifyCorsOptionsDelegate = (request, callback) => {
+    const path = request.url.split('?')[0];
+    if (openRoutes.test(path))
+      return callback(null, { origin: true, credentials: false, maxAge: 86400 });
+    callback(null, {
+      origin: allowedOrigins,
+      credentials: true,
+      exposedHeaders: ['set-auth-token', 'set-auth-jwt'],
+    });
+  };
+  await app.register(cors, () => corsPolicy);
 
   decorateAuthenticate(app);
 
